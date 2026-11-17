@@ -13,7 +13,7 @@ export default function Navbar({ activeTab, setActiveTab }) {
       .then((res) => {
         if (res.data) setStore(res.data);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const handleLogout = async () => {
@@ -54,11 +54,10 @@ export default function Navbar({ activeTab, setActiveTab }) {
           {isAdmin && (
             <button
               onClick={() => setActiveTab('settings')}
-              className={`hidden sm:inline-flex px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors ${
-                activeTab === 'settings'
-                  ? 'bg-amber-50 text-amber-800 border-amber-300'
-                  : 'text-gray-600 border-gray-200 hover:bg-gray-50'
-              }`}
+              className={`hidden sm:inline-flex px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors ${activeTab === 'settings'
+                ? 'bg-amber-50 text-amber-800 border-amber-300'
+                : 'text-gray-600 border-gray-200 hover:bg-gray-50'
+                }`}
             >
               Pengaturan Toko
             </button>

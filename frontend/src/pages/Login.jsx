@@ -129,7 +129,7 @@ export default function Login() {
                 }`}
               >
                 <UserCheck className="w-3.5 h-3.5 text-amber-600" />
-                <span>Kasir (Rina)</span>
+                <span>Kasir</span>
               </button>
               <button
                 type="button"

@@ -11,7 +11,7 @@ export default function BottomNav({ activeTab, setActiveTab }) {
     { id: 'dashboard', label: 'Beranda', icon: Home },
     { id: 'pos', label: 'Kasir', icon: ShoppingBag, badge: itemCount },
     { id: 'transactions', label: 'Transaksi', icon: ReceiptText },
-    { id: 'reports', label: 'Laporan', icon: BarChart3 },
+    ...(isAdmin ? [{ id: 'reports', label: 'Laporan', icon: BarChart3 }] : []),
     { id: 'products', label: 'Menu', icon: UtensilsCrossed },
     ...(isAdmin ? [{ id: 'settings', label: 'Toko', icon: Settings }] : []),
   ];

@@ -255,11 +255,10 @@ export default function Products() {
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           <button
             onClick={() => setSelectedCategory('all')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
-              selectedCategory === 'all'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-            }`}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${selectedCategory === 'all'
+              ? 'bg-amber-600 text-white shadow-xs'
+              : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+              }`}
           >
             Semua ({products.length})
           </button>
@@ -267,11 +266,10 @@ export default function Products() {
             <button
               key={c.id}
               onClick={() => setSelectedCategory(c.id.toString())}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
-                selectedCategory === c.id.toString()
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
-              }`}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${selectedCategory === c.id.toString()
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
+                }`}
             >
               {c.name}
             </button>
@@ -295,9 +293,8 @@ export default function Products() {
           {filteredProducts.map((p) => (
             <div
               key={p.id}
-              className={`bg-white rounded-2xl p-3.5 border shadow-2xs transition-all ${
-                !p.is_available ? 'border-red-200 bg-gray-50/50' : 'border-gray-100'
-              }`}
+              className={`bg-white rounded-2xl p-3.5 border shadow-2xs transition-all ${!p.is_available ? 'border-red-200 bg-gray-50/50' : 'border-gray-100'
+                }`}
             >
               <div className="flex items-start justify-between">
                 <div>
@@ -306,11 +303,10 @@ export default function Products() {
                       {p.name}
                     </h3>
                     <span
-                      className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
-                        p.is_available
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-red-100 text-red-700'
-                      }`}
+                      className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${p.is_available
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-red-100 text-red-700'
+                        }`}
                     >
                       {p.is_available ? 'Tersedia' : 'Habis'}
                     </span>
@@ -341,11 +337,10 @@ export default function Products() {
               <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between">
                 <button
                   onClick={() => handleToggleAvailability(p)}
-                  className={`text-xs font-semibold flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all ${
-                    p.is_available
-                      ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                      : 'bg-red-50 text-red-700 hover:bg-red-100'
-                  }`}
+                  className={`text-xs font-semibold flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all ${p.is_available
+                    ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                    : 'bg-red-50 text-red-700 hover:bg-red-100'
+                    }`}
                   title="Klik untuk ubah status ketersediaan menu"
                 >
                   {p.is_available ? (
