@@ -10,14 +10,19 @@ return new class extends Migration
     {
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
-            $table->string('invoice_number', 50)->unique();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->decimal('subtotal', 12, 2);
-            $table->decimal('total_amount', 12, 2);
-            $table->string('payment_method', 20)->default('cash'); // 'cash' or 'qris'
-            $table->string('payment_status', 20)->default('paid'); // 'paid', 'unpaid', 'cancelled'
+            $table->string('id_transaksi', 50)->unique();
+            $table->date('tanggal_order');
+            $table->time('jam_order');
+            $table->string('metode_pembayaran', 30); // 'Tunai', 'QRIS'
+            $table->string('channel_penjualan', 50)->default('Offline'); // 'Offline', 'GoFood', 'WhatsApp'
+            $table->decimal('total_bayar_transaksi', 12, 2);
+
+            // Kolom pendukung operasional POS & Audit
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->decimal('subtotal', 12, 2)->default(0);
             $table->decimal('cash_amount', 12, 2)->default(0);
             $table->decimal('change_amount', 12, 2)->default(0);
+            $table->string('payment_status', 20)->default('paid'); // 'paid', 'unpaid', 'cancelled'
             $table->dateTime('qris_confirmed_at')->nullable();
             $table->foreignId('qris_confirmed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->text('cancel_reason')->nullable();
@@ -26,8 +31,9 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->index(['created_at', 'payment_status']);
-            $table->index(['payment_method', 'payment_status']);
+            $table->index(['tanggal_order', 'payment_status']);
+            $table->index(['metode_pembayaran', 'payment_status']);
+            $table->index('channel_penjualan');
         });
     }
 

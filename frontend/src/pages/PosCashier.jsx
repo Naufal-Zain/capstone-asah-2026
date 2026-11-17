@@ -49,6 +49,7 @@ export default function PosCashier() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('cash'); // 'cash' or 'qris'
+  const [channelPenjualan, setChannelPenjualan] = useState('Offline'); // 'Offline', 'GoFood', 'WhatsApp'
   const [cashAmount, setCashAmount] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -143,6 +144,7 @@ export default function PosCashier() {
           notes: item.notes || null,
         })),
         payment_method: paymentMethod,
+        channel_penjualan: channelPenjualan,
         cash_amount: paymentMethod === 'cash' ? numCashAmount : cartTotal,
         notes: orderNotes || null,
       };
@@ -534,7 +536,34 @@ export default function PosCashier() {
 
             {/* Payment Method Tabs */}
             <div className="p-4 space-y-4">
-              <div className="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl">
+              {/* Channel Penjualan */}
+              <div>
+                <label className="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                  Channel Penjualan
+                </label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {['Offline', 'GoFood', 'WhatsApp'].map((ch) => (
+                    <button
+                      key={ch}
+                      type="button"
+                      onClick={() => setChannelPenjualan(ch)}
+                      className={`py-1.5 px-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                        channelPenjualan === ch
+                          ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
+                          : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
+                      }`}
+                    >
+                      {ch}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                  Metode Pembayaran
+                </label>
+                <div className="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => {
@@ -563,6 +592,7 @@ export default function PosCashier() {
                   <span>QRIS Statis</span>
                 </button>
               </div>
+            </div>
 
               {/* Error Alert */}
               {errorMessage && (

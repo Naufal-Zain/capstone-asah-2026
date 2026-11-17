@@ -12,56 +12,74 @@ class DashboardController extends Controller
 {
     public function stats(Request $request)
     {
-        $today = Carbon::today('Asia/Jakarta');
+        $todayStr = Carbon::today('Asia/Jakarta')->format('Y-m-d');
+        $targetDate = $request->input('date', $todayStr);
+        $dateCarbon = Carbon::parse($targetDate);
 
         $baseQuery = Transaction::where('payment_status', 'paid')
-            ->whereDate('created_at', $today);
+            ->where('tanggal_order', $targetDate);
 
         // 1. Omzet hari ini & Jumlah Transaksi Lunas
-        $todayOmzet = (clone $baseQuery)->sum('total_amount');
+        $todayOmzet = (clone $baseQuery)->sum('total_bayar_transaksi');
         $todayPaidCount = (clone $baseQuery)->count();
 
         // 2. Rekap Tunai vs QRIS
-        $cashOmzet = (clone $baseQuery)->where('payment_method', 'cash')->sum('total_amount');
-        $cashCount = (clone $baseQuery)->where('payment_method', 'cash')->count();
+        $cashOmzet = (clone $baseQuery)->whereIn('metode_pembayaran', ['Tunai', 'cash'])->sum('total_bayar_transaksi');
+        $cashCount = (clone $baseQuery)->whereIn('metode_pembayaran', ['Tunai', 'cash'])->count();
 
-        $qrisOmzet = (clone $baseQuery)->where('payment_method', 'qris')->sum('total_amount');
-        $qrisCount = (clone $baseQuery)->where('payment_method', 'qris')->count();
+        $qrisOmzet = (clone $baseQuery)->whereIn('metode_pembayaran', ['QRIS', 'qris'])->sum('total_bayar_transaksi');
+        $qrisCount = (clone $baseQuery)->whereIn('metode_pembayaran', ['QRIS', 'qris'])->count();
 
-        // 3. Menu Terlaris (Hari ini atau 7 hari jika hari ini masih sedikit)
-        $topProductsToday = TransactionItem::whereHas('transaction', function ($q) use ($today) {
+        // 3. Rekap Per Channel Penjualan (Offline, GoFood, WhatsApp)
+        $channelStats = (clone $baseQuery)
+            ->selectRaw('channel_penjualan, COUNT(*) as count, SUM(total_bayar_transaksi) as omzet')
+            ->groupBy('channel_penjualan')
+            ->get();
+
+        // 4. Menu Terlaris (Hari target atau fallback ke all-time)
+        $topProducts = TransactionItem::whereHas('transaction', function ($q) use ($targetDate) {
             $q->where('payment_status', 'paid')
-                ->whereDate('created_at', $today);
+                ->where('tanggal_order', $targetDate);
         })
-            ->selectRaw('product_name, SUM(quantity) as total_qty, SUM(subtotal) as total_sales')
-            ->groupBy('product_name')
+            ->selectRaw('nama_produk as product_name, SUM(quantity_produk) as total_qty, SUM(total_harga_item) as total_sales')
+            ->groupBy('nama_produk')
             ->orderByDesc('total_qty')
             ->limit(5)
             ->get();
 
-        // If today is empty, fallback to overall top items so dashboard looks informative
-        if ($topProductsToday->isEmpty()) {
-            $topProductsToday = TransactionItem::whereHas('transaction', function ($q) {
+        if ($topProducts->isEmpty()) {
+            $topProducts = TransactionItem::whereHas('transaction', function ($q) {
                 $q->where('payment_status', 'paid');
             })
-                ->selectRaw('product_name, SUM(quantity) as total_qty, SUM(subtotal) as total_sales')
-                ->groupBy('product_name')
+                ->selectRaw('nama_produk as product_name, SUM(quantity_produk) as total_qty, SUM(total_harga_item) as total_sales')
+                ->groupBy('nama_produk')
                 ->orderByDesc('total_qty')
                 ->limit(5)
                 ->get();
         }
 
-        // 4. Transaksi Terakhir Hari Ini
+        // 5. Transaksi Terkini
         $recentTransactions = Transaction::with(['user:id,name', 'items'])
-            ->latest('created_at')
-            ->limit(5)
+            ->orderByDesc('tanggal_order')
+            ->orderByDesc('jam_order')
+            ->orderByDesc('id')
+            ->limit(10)
             ->get();
 
+        // 6. Ringkasan All-Time & Tanggal Terakhir
+        $allTimeOmzet = Transaction::where('payment_status', 'paid')->sum('total_bayar_transaksi');
+        $allTimeCount = Transaction::where('payment_status', 'paid')->count();
+        $latestTrxDate = Transaction::where('payment_status', 'paid')->orderByDesc('tanggal_order')->value('tanggal_order');
+
         return response()->json([
-            'date' => $today->format('Y-m-d'),
-            'date_formatted' => $today->translatedFormat('l, d F Y'),
+            'date' => $targetDate,
+            'is_today' => ($targetDate === $todayStr),
+            'date_formatted' => $dateCarbon->translatedFormat('l, d F Y'),
             'today_omzet' => (float) $todayOmzet,
             'today_paid_count' => (int) $todayPaidCount,
+            'all_time_omzet' => (float) $allTimeOmzet,
+            'all_time_count' => (int) $allTimeCount,
+            'latest_transaction_date' => $latestTrxDate ? Carbon::parse($latestTrxDate)->format('Y-m-d') : null,
             'recap_cash' => [
                 'omzet' => (float) $cashOmzet,
                 'count' => (int) $cashCount,
@@ -70,7 +88,8 @@ class DashboardController extends Controller
                 'omzet' => (float) $qrisOmzet,
                 'count' => (int) $qrisCount,
             ],
-            'top_products' => $topProductsToday,
+            'channel_stats' => $channelStats,
+            'top_products' => $topProducts,
             'recent_transactions' => $recentTransactions,
         ]);
     }

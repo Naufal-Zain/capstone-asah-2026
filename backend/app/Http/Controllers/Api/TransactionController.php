@@ -17,12 +17,15 @@ class TransactionController extends Controller
     public function index(Request $request)
     {
         $query = Transaction::with(['user:id,name,role', 'items'])
-            ->latest('created_at');
+            ->orderByDesc('tanggal_order')
+            ->orderByDesc('jam_order')
+            ->orderByDesc('id');
 
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('invoice_number', 'like', "%{$search}%")
+                $q->where('id_transaksi', 'like', "%{$search}%")
+                    ->orWhere('channel_penjualan', 'like', "%{$search}%")
                     ->orWhere('notes', 'like', "%{$search}%");
             });
         }
@@ -32,15 +35,26 @@ class TransactionController extends Controller
         }
 
         if ($request->filled('payment_method') && $request->payment_method !== 'all') {
-            $query->where('payment_method', $request->payment_method);
+            $method = strtolower($request->payment_method);
+            if ($method === 'cash' || $method === 'tunai') {
+                $query->whereIn('metode_pembayaran', ['Tunai', 'cash']);
+            } elseif ($method === 'qris') {
+                $query->whereIn('metode_pembayaran', ['QRIS', 'qris']);
+            } else {
+                $query->where('metode_pembayaran', $request->payment_method);
+            }
+        }
+
+        if ($request->filled('channel_penjualan') && $request->channel_penjualan !== 'all') {
+            $query->where('channel_penjualan', $request->channel_penjualan);
         }
 
         if ($request->filled('start_date')) {
-            $query->whereDate('created_at', '>=', $request->start_date);
+            $query->where('tanggal_order', '>=', $request->start_date);
         }
 
         if ($request->filled('end_date')) {
-            $query->whereDate('created_at', '<=', $request->end_date);
+            $query->where('tanggal_order', '<=', $request->end_date);
         }
 
         $perPage = (int) $request->input('per_page', 20);
@@ -56,7 +70,9 @@ class TransactionController extends Controller
             'qrisConfirmer:id,name',
             'canceller:id,name',
             'items.product:id,category_id,name',
-        ])->findOrFail($id);
+        ])->where('id', $id)
+          ->orWhere('id_transaksi', $id)
+          ->firstOrFail();
 
         $storeSetting = StoreSetting::first();
 
@@ -73,7 +89,8 @@ class TransactionController extends Controller
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1',
             'items.*.notes' => 'nullable|string|max:255',
-            'payment_method' => 'required|in:cash,qris',
+            'payment_method' => 'required|string|in:cash,qris,Tunai,QRIS',
+            'channel_penjualan' => 'nullable|string|in:Offline,GoFood,WhatsApp',
             'cash_amount' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string|max:500',
         ]);
@@ -110,11 +127,15 @@ class TransactionController extends Controller
 
                 $itemsData[] = [
                     'product_id' => $product->id,
-                    'product_name' => $product->name,
-                    'price' => $product->price,
+                    'kategori' => $product->category?->name ?? 'Makanan',
+                    'nama_produk' => $product->name,
+                    'quantity_produk' => $qty,
+                    'harga_satuan_produk' => $product->price,
+                    'nama_topping' => 'Tidak Ada',
+                    'quantity_topping' => 0,
+                    'harga_satuan_topping' => 0,
+                    'total_harga_item' => $itemSubtotal,
                     'cost_price' => $product->cost_price,
-                    'quantity' => $qty,
-                    'subtotal' => $itemSubtotal,
                     'notes' => $item['notes'] ?? null,
                 ];
             }
@@ -122,13 +143,18 @@ class TransactionController extends Controller
             $totalAmount = $calculatedSubtotal;
 
             // 3. Payment verification
-            $paymentMethod = $validated['payment_method'];
+            $methodInput = strtolower($validated['payment_method']);
+            $isCash = in_array($methodInput, ['cash', 'tunai']);
+            $metodePembayaran = $isCash ? 'Tunai' : 'QRIS';
+            $channelPenjualan = $validated['channel_penjualan'] ?? 'Offline';
+
             $cashAmount = 0;
             $changeAmount = 0;
+            $now = Carbon::now('Asia/Jakarta');
             $qrisConfirmedAt = null;
             $qrisConfirmedBy = null;
 
-            if ($paymentMethod === 'cash') {
+            if ($isCash) {
                 $cashAmount = (float) ($validated['cash_amount'] ?? 0);
                 if ($cashAmount < $totalAmount) {
                     throw ValidationException::withMessages([
@@ -143,33 +169,36 @@ class TransactionController extends Controller
                 // QRIS statis confirmed manually by cashier
                 $cashAmount = $totalAmount;
                 $changeAmount = 0;
-                $qrisConfirmedAt = Carbon::now('Asia/Jakarta');
+                $qrisConfirmedAt = $now;
                 $qrisConfirmedBy = $user->id;
             }
 
-            // 4. Generate unique sequential invoice number TR-YYYYMMDD-XXXX
-            $todayStr = Carbon::now('Asia/Jakarta')->format('Ymd');
-            $countToday = Transaction::whereDate('created_at', Carbon::today('Asia/Jakarta'))->lockForUpdate()->count();
-            $sequence = str_pad($countToday + 1, 4, '0', STR_PAD_LEFT);
-            $invoiceNumber = "TR-{$todayStr}-{$sequence}";
+            // 4. Generate unique TRX sequential ID
+            $lastTrx = Transaction::where('id_transaksi', 'like', 'TRX%')->orderByDesc('id')->value('id_transaksi');
+            $nextNum = 1;
+            if ($lastTrx && preg_match('/TRX0*(\d+)/', $lastTrx, $m)) {
+                $nextNum = ((int) $m[1]) + 1;
+            }
+            $idTransaksi = 'TRX' . str_pad($nextNum, 5, '0', STR_PAD_LEFT);
 
-            // Guarantee uniqueness in rare collision
-            while (Transaction::where('invoice_number', $invoiceNumber)->exists()) {
-                $countToday++;
-                $sequence = str_pad($countToday + 1, 4, '0', STR_PAD_LEFT);
-                $invoiceNumber = "TR-{$todayStr}-{$sequence}";
+            while (Transaction::where('id_transaksi', $idTransaksi)->exists()) {
+                $nextNum++;
+                $idTransaksi = 'TRX' . str_pad($nextNum, 5, '0', STR_PAD_LEFT);
             }
 
             // 5. Create Transaction record
             $transaction = Transaction::create([
-                'invoice_number' => $invoiceNumber,
+                'id_transaksi' => $idTransaksi,
+                'tanggal_order' => $now->toDateString(),
+                'jam_order' => $now->toTimeString(),
+                'metode_pembayaran' => $metodePembayaran,
+                'channel_penjualan' => $channelPenjualan,
+                'total_bayar_transaksi' => $totalAmount,
                 'user_id' => $user->id,
                 'subtotal' => $calculatedSubtotal,
-                'total_amount' => $totalAmount,
-                'payment_method' => $paymentMethod,
-                'payment_status' => 'paid',
                 'cash_amount' => $cashAmount,
                 'change_amount' => $changeAmount,
+                'payment_status' => 'paid',
                 'qris_confirmed_at' => $qrisConfirmedAt,
                 'qris_confirmed_by' => $qrisConfirmedBy,
                 'notes' => $validated['notes'] ?? null,
@@ -178,6 +207,7 @@ class TransactionController extends Controller
             // 6. Create Transaction Items
             foreach ($itemsData as $itemData) {
                 $itemData['transaction_id'] = $transaction->id;
+                $itemData['id_transaksi'] = $transaction->id_transaksi;
                 TransactionItem::create($itemData);
             }
 
@@ -198,7 +228,10 @@ class TransactionController extends Controller
             'reason' => 'required|string|max:500',
         ]);
 
-        $transaction = Transaction::with('items')->findOrFail($id);
+        $transaction = Transaction::with('items')
+            ->where('id', $id)
+            ->orWhere('id_transaksi', $id)
+            ->firstOrFail();
 
         if ($transaction->payment_status === 'cancelled') {
             return response()->json([

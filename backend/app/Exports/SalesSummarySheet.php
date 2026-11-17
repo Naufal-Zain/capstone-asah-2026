@@ -42,26 +42,36 @@ class SalesSummarySheet implements FromCollection, WithHeadings, WithTitle, Shou
     public function collection(): Enumerable
     {
         $transactionsQuery = Transaction::where('payment_status', 'paid')
-            ->whereDate('created_at', '>=', $this->startDate)
-            ->whereDate('created_at', '<=', $this->endDate);
+            ->where('tanggal_order', '>=', $this->startDate)
+            ->where('tanggal_order', '<=', $this->endDate);
 
-        $totalOmzet = (clone $transactionsQuery)->sum('total_amount');
+        $totalOmzet = (clone $transactionsQuery)->sum('total_bayar_transaksi');
         $totalCount = (clone $transactionsQuery)->count();
 
-        $cashOmzet = (clone $transactionsQuery)->where('payment_method', 'cash')->sum('total_amount');
-        $cashCount = (clone $transactionsQuery)->where('payment_method', 'cash')->count();
+        $cashOmzet = (clone $transactionsQuery)->whereIn('metode_pembayaran', ['Tunai', 'cash'])->sum('total_bayar_transaksi');
+        $cashCount = (clone $transactionsQuery)->whereIn('metode_pembayaran', ['Tunai', 'cash'])->count();
 
-        $qrisOmzet = (clone $transactionsQuery)->where('payment_method', 'qris')->sum('total_amount');
-        $qrisCount = (clone $transactionsQuery)->where('payment_method', 'qris')->count();
+        $qrisOmzet = (clone $transactionsQuery)->whereIn('metode_pembayaran', ['QRIS', 'qris'])->sum('total_bayar_transaksi');
+        $qrisCount = (clone $transactionsQuery)->whereIn('metode_pembayaran', ['QRIS', 'qris'])->count();
+
+        // Channels
+        $offlineOmzet = (clone $transactionsQuery)->where('channel_penjualan', 'Offline')->sum('total_bayar_transaksi');
+        $offlineCount = (clone $transactionsQuery)->where('channel_penjualan', 'Offline')->count();
+
+        $gofoodOmzet = (clone $transactionsQuery)->where('channel_penjualan', 'GoFood')->sum('total_bayar_transaksi');
+        $gofoodCount = (clone $transactionsQuery)->where('channel_penjualan', 'GoFood')->count();
+
+        $waOmzet = (clone $transactionsQuery)->where('channel_penjualan', 'WhatsApp')->sum('total_bayar_transaksi');
+        $waCount = (clone $transactionsQuery)->where('channel_penjualan', 'WhatsApp')->count();
 
         // Top 5 Products
         $topProducts = TransactionItem::whereHas('transaction', function ($q) {
             $q->where('payment_status', 'paid')
-                ->whereDate('created_at', '>=', $this->startDate)
-                ->whereDate('created_at', '<=', $this->endDate);
+                ->where('tanggal_order', '>=', $this->startDate)
+                ->where('tanggal_order', '<=', $this->endDate);
         })
-            ->selectRaw('product_name, SUM(quantity) as total_qty, SUM(subtotal) as total_sales')
-            ->groupBy('product_name')
+            ->selectRaw('nama_produk as product_name, SUM(quantity_produk) as total_qty, SUM(total_harga_item) as total_sales')
+            ->groupBy('nama_produk')
             ->orderByDesc('total_qty')
             ->limit(5)
             ->get();
@@ -71,6 +81,9 @@ class SalesSummarySheet implements FromCollection, WithHeadings, WithTitle, Shou
             ['Total Transaksi Lunas', $totalCount . ' Transaksi'],
             ['Pembayaran Tunai (Cash)', 'Rp ' . number_format($cashOmzet, 0, ',', '.') . " ({$cashCount} Transaksi)"],
             ['Pembayaran QRIS', 'Rp ' . number_format($qrisOmzet, 0, ',', '.') . " ({$qrisCount} Transaksi)"],
+            ['Channel Offline', 'Rp ' . number_format($offlineOmzet, 0, ',', '.') . " ({$offlineCount} Transaksi)"],
+            ['Channel GoFood', 'Rp ' . number_format($gofoodOmzet, 0, ',', '.') . " ({$gofoodCount} Transaksi)"],
+            ['Channel WhatsApp', 'Rp ' . number_format($waOmzet, 0, ',', '.') . " ({$waCount} Transaksi)"],
             [''],
             ['TOP 5 MENU TERLARIS', ''],
             ['Nama Menu', 'Jumlah Terjual & Total'],
@@ -92,7 +105,6 @@ class SalesSummarySheet implements FromCollection, WithHeadings, WithTitle, Shou
             1 => ['font' => ['bold' => true, 'size' => 14]],
             2 => ['font' => ['italic' => true]],
             4 => ['font' => ['bold' => true]],
-            10 => ['font' => ['bold' => true]],
         ];
     }
 }

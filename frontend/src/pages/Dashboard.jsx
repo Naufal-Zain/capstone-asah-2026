@@ -11,6 +11,10 @@ import {
   ArrowRight,
   Flame,
   RefreshCw,
+  Store,
+  Bike,
+  MessageCircle,
+  BarChart3,
 } from 'lucide-react';
 
 export default function Dashboard({ setActiveTab }) {
@@ -34,6 +38,17 @@ export default function Dashboard({ setActiveTab }) {
   useEffect(() => {
     fetchStats();
   }, []);
+
+  const getChannelIcon = (ch) => {
+    switch (ch) {
+      case 'GoFood':
+        return <Bike className="w-3.5 h-3.5 text-emerald-600" />;
+      case 'WhatsApp':
+        return <MessageCircle className="w-3.5 h-3.5 text-teal-600" />;
+      default:
+        return <Store className="w-3.5 h-3.5 text-amber-600" />;
+    }
+  };
 
   return (
     <div className="space-y-4 pb-20">
@@ -125,6 +140,26 @@ export default function Dashboard({ setActiveTab }) {
         </div>
       </div>
 
+      {/* All Time Summary Card */}
+      {stats?.all_time_count > 0 && (
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
+              <BarChart3 className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold text-gray-500">Total Penjualan Keseluruhan</p>
+              <p className="text-base font-black text-gray-900">
+                {formatRupiah(stats.all_time_omzet)}
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-bold px-2.5 py-1 bg-amber-100/70 text-amber-800 rounded-xl">
+            {stats.all_time_count.toLocaleString('id-ID')} Trx
+          </span>
+        </div>
+      )}
+
       {/* Menu Terlaris Section */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4">
         <div className="flex items-center justify-between mb-3">
@@ -194,37 +229,47 @@ export default function Dashboard({ setActiveTab }) {
 
         {stats?.recent_transactions && stats.recent_transactions.length > 0 ? (
           <div className="divide-y divide-gray-100">
-            {stats.recent_transactions.map((trx) => (
-              <div key={trx.id} className="py-2.5 flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-900 font-mono">
-                      {trx.invoice_number}
-                    </span>
-                    <span
-                      className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
-                        trx.payment_status === 'paid'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-red-50 text-red-600'
-                      }`}
-                    >
-                      {trx.payment_status === 'paid' ? 'Lunas' : 'Batal'}
-                    </span>
+            {stats.recent_transactions.map((trx) => {
+              const trxId = trx.id_transaksi || trx.invoice_number;
+              const totalBayar = trx.total_bayar_transaksi ?? trx.total_amount;
+              const isCash = (trx.metode_pembayaran || trx.payment_method || '').toLowerCase() === 'tunai' || (trx.metode_pembayaran || trx.payment_method || '').toLowerCase() === 'cash';
+
+              return (
+                <div key={trx.id} className="py-2.5 flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs font-bold text-gray-900 font-mono">
+                        {trxId}
+                      </span>
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-md bg-gray-100 text-gray-600">
+                        {trx.channel_penjualan || 'Offline'}
+                      </span>
+                      <span
+                        className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
+                          trx.payment_status === 'paid'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-red-50 text-red-600'
+                        }`}
+                      >
+                        {trx.payment_status === 'paid' ? 'Lunas' : 'Batal'}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-gray-400 mt-0.5">
+                      {trx.tanggal_order ? `${trx.tanggal_order} ${trx.jam_order || ''}` : formatDateTime(trx.created_at)}
+                      {trx.user?.name ? ` • Kasir: ${trx.user.name}` : ''}
+                    </p>
                   </div>
-                  <p className="text-[10px] text-gray-400 mt-0.5">
-                    {formatDateTime(trx.created_at)} • Kasir: {trx.user?.name}
-                  </p>
+                  <div className="text-right shrink-0">
+                    <p className="text-xs font-bold text-gray-900">
+                      {formatRupiah(totalBayar)}
+                    </p>
+                    <p className="text-[10px] uppercase text-gray-500 font-medium">
+                      {isCash ? 'Tunai' : 'QRIS'}
+                    </p>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs font-bold text-gray-900">
-                    {formatRupiah(trx.total_amount)}
-                  </p>
-                  <p className="text-[10px] uppercase text-gray-500 font-medium">
-                    {trx.payment_method === 'cash' ? 'Tunai' : 'QRIS'}
-                  </p>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         ) : (
           <div className="py-6 text-center text-xs text-gray-400">

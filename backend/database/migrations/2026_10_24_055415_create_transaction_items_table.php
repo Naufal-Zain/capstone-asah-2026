@@ -10,17 +10,27 @@ return new class extends Migration
     {
         Schema::create('transaction_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('transaction_id')->constrained()->cascadeOnDelete();
+            $table->string('id_transaksi', 50);
+            $table->foreignId('transaction_id')->nullable()->constrained()->cascadeOnDelete();
+            $table->string('kategori', 50);
+            $table->string('nama_produk');
+            $table->integer('quantity_produk');
+            $table->decimal('harga_satuan_produk', 12, 2);
+            $table->string('nama_topping', 100)->default('Tidak Ada');
+            $table->integer('quantity_topping')->default(0);
+            $table->decimal('harga_satuan_topping', 12, 2)->default(0);
+            $table->decimal('total_harga_item', 12, 2);
+
+            // Kolom pendukung relasi & audit operasional
             $table->foreignId('product_id')->nullable()->constrained()->nullOnDelete();
-            $table->string('product_name');
-            $table->decimal('price', 12, 2);
             $table->decimal('cost_price', 12, 2)->nullable();
-            $table->integer('quantity');
-            $table->decimal('subtotal', 12, 2);
             $table->string('notes')->nullable();
             $table->timestamps();
 
-            $table->index(['transaction_id', 'product_id']);
+            $table->index('id_transaksi');
+            $table->index('transaction_id');
+            $table->index('nama_produk');
+            $table->index('kategori');
         });
     }
 

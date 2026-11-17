@@ -11,10 +11,14 @@ import {
   Clock,
   Printer,
   ChevronRight,
+  ChevronLeft,
   AlertTriangle,
   X,
   CreditCard,
   Banknote,
+  Store,
+  Bike,
+  MessageCircle,
 } from 'lucide-react';
 import ReceiptModal from '../components/ReceiptModal';
 
@@ -24,8 +28,19 @@ export default function Transactions() {
   const [search, setSearch] = useState('');
   const [paymentStatus, setPaymentStatus] = useState('all');
   const [paymentMethod, setPaymentMethod] = useState('all');
+  const [channelPenjualan, setChannelPenjualan] = useState('all');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    current_page: 1,
+    last_page: 1,
+    total: 0,
+    from: 0,
+    to: 0,
+  });
 
   // Modals
   const [selectedTx, setSelectedTx] = useState(null);
@@ -38,17 +53,39 @@ export default function Transactions() {
   const [isCancelling, setIsCancelling] = useState(false);
   const [cancelError, setCancelError] = useState('');
 
-  const fetchTransactions = async () => {
+  const fetchTransactions = async (targetPage = page) => {
     setLoading(true);
     try {
       const res = await api.get('/transactions', {
+        page: targetPage,
         search,
         payment_status: paymentStatus,
         payment_method: paymentMethod,
+        channel_penjualan: channelPenjualan,
         start_date: startDate,
         end_date: endDate,
       });
-      setTransactions(res.data || []);
+
+      // Handle Laravel paginated response structure
+      if (res && res.data) {
+        setTransactions(res.data);
+        setPagination({
+          current_page: res.current_page || 1,
+          last_page: res.last_page || 1,
+          total: res.total || res.data.length,
+          from: res.from || 1,
+          to: res.to || res.data.length,
+        });
+      } else if (Array.isArray(res)) {
+        setTransactions(res);
+        setPagination({
+          current_page: 1,
+          last_page: 1,
+          total: res.length,
+          from: 1,
+          to: res.length,
+        });
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -57,12 +94,20 @@ export default function Transactions() {
   };
 
   useEffect(() => {
-    fetchTransactions();
-  }, [paymentStatus, paymentMethod, startDate, endDate]);
+    setPage(1);
+    fetchTransactions(1);
+  }, [paymentStatus, paymentMethod, channelPenjualan, startDate, endDate]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    fetchTransactions();
+    setPage(1);
+    fetchTransactions(1);
+  };
+
+  const handlePageChange = (newPage) => {
+    if (newPage < 1 || newPage > pagination.last_page) return;
+    setPage(newPage);
+    fetchTransactions(newPage);
   };
 
   const handleOpenDetail = async (id) => {
@@ -73,10 +118,6 @@ export default function Transactions() {
     } catch (err) {
       alert('Gagal mengambil detail transaksi.');
     }
-  };
-
-  const handleOpenReceipt = (tx) => {
-    setReceiptTx(tx);
   };
 
   const handleCancelTransaction = async () => {
@@ -109,11 +150,42 @@ export default function Transactions() {
     }
   };
 
+  const getChannelBadge = (channel) => {
+    switch (channel) {
+      case 'GoFood':
+        return (
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <Bike className="w-3 h-3" />
+            GoFood
+          </span>
+        );
+      case 'WhatsApp':
+        return (
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+            <MessageCircle className="w-3 h-3" />
+            WhatsApp
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 border border-gray-200">
+            <Store className="w-3 h-3" />
+            Offline
+          </span>
+        );
+    }
+  };
+
   return (
     <div className="space-y-4 pb-28">
       {/* Header & Search */}
       <div className="bg-white p-4 rounded-3xl border border-gray-100 shadow-xs space-y-3">
-        <h2 className="text-base font-bold text-gray-900">Riwayat Transaksi</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-bold text-gray-900">Riwayat Transaksi</h2>
+          <span className="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
+            Total {pagination.total.toLocaleString('id-ID')} Data
+          </span>
+        </div>
 
         <form onSubmit={handleSearchSubmit} className="relative">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -121,7 +193,7 @@ export default function Transactions() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nomor invoice (cth: TR-20261024-0001)..."
+            placeholder="Cari ID transaksi (cth: TRX00101)..."
             className="w-full pl-9 pr-9 py-2 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500 text-gray-900 font-mono"
           />
           {search && (
@@ -129,7 +201,8 @@ export default function Transactions() {
               type="button"
               onClick={() => {
                 setSearch('');
-                fetchTransactions();
+                setPage(1);
+                fetchTransactions(1);
               }}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
             >
@@ -137,6 +210,34 @@ export default function Transactions() {
             </button>
           )}
         </form>
+
+        {/* Channel Pills Filter */}
+        <div>
+          <label className="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+            Channel Penjualan:
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { id: 'all', label: 'Semua Channel' },
+              { id: 'Offline', label: 'Offline' },
+              { id: 'GoFood', label: 'GoFood' },
+              { id: 'WhatsApp', label: 'WhatsApp' },
+            ].map((ch) => (
+              <button
+                key={ch.id}
+                type="button"
+                onClick={() => setChannelPenjualan(ch.id)}
+                className={`px-3 py-1 rounded-xl text-xs font-bold border transition-all ${
+                  channelPenjualan === ch.id
+                    ? 'bg-amber-600 text-white border-amber-600 shadow-2xs'
+                    : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                }`}
+              >
+                {ch.label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {/* Filters Grid */}
         <div className="grid grid-cols-2 gap-2 text-xs">
@@ -165,8 +266,8 @@ export default function Transactions() {
               className="w-full p-2 bg-gray-50 border border-gray-200 rounded-xl text-gray-700"
             >
               <option value="all">Semua Metode</option>
-              <option value="cash">Tunai (Cash)</option>
-              <option value="qris">QRIS Statis</option>
+              <option value="Tunai">Tunai</option>
+              <option value="QRIS">QRIS</option>
             </select>
           </div>
         </div>
@@ -217,74 +318,112 @@ export default function Transactions() {
         </div>
       ) : (
         <div className="space-y-2.5">
-          {transactions.map((tx) => (
-            <div
-              key={tx.id}
-              className={`bg-white rounded-2xl p-3.5 border shadow-2xs transition-all ${
-                tx.payment_status === 'cancelled'
-                  ? 'border-red-200 bg-red-50/20'
-                  : 'border-gray-100 hover:border-gray-200'
-              }`}
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-900 font-mono">
-                      {tx.invoice_number}
-                    </span>
-                    <span
-                      className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
-                        tx.payment_status === 'paid'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-red-100 text-red-700'
-                      }`}
-                    >
-                      {tx.payment_status === 'paid' ? 'Lunas' : 'Dibatalkan'}
+          {transactions.map((tx) => {
+            const trxId = tx.id_transaksi || tx.invoice_number;
+            const totalBayar = tx.total_bayar_transaksi ?? tx.total_amount;
+            const isCash = (tx.metode_pembayaran || tx.payment_method || '').toLowerCase() === 'tunai' || (tx.metode_pembayaran || tx.payment_method || '').toLowerCase() === 'cash';
+
+            return (
+              <div
+                key={tx.id}
+                className={`bg-white rounded-2xl p-3.5 border shadow-2xs transition-all ${
+                  tx.payment_status === 'cancelled'
+                    ? 'border-red-200 bg-red-50/20'
+                    : 'border-gray-100 hover:border-gray-200'
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-xs font-black text-gray-900 font-mono">
+                        {trxId}
+                      </span>
+                      {getChannelBadge(tx.channel_penjualan || 'Offline')}
+                      <span
+                        className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                          tx.payment_status === 'paid'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-red-100 text-red-700'
+                        }`}
+                      >
+                        {tx.payment_status === 'paid' ? 'Lunas' : 'Dibatalkan'}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-gray-500 mt-1">
+                      {tx.tanggal_order ? `${tx.tanggal_order} ${tx.jam_order || ''}` : formatDateTime(tx.created_at)}
+                      {tx.user?.name ? ` • Kasir: ${tx.user.name}` : ''}
+                    </p>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <p className="text-sm font-black text-amber-900">
+                      {formatRupiah(totalBayar)}
+                    </p>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-gray-600 uppercase mt-0.5">
+                      {isCash ? (
+                        <>
+                          <Banknote className="w-3 h-3 text-emerald-600" />
+                          Tunai
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard className="w-3 h-3 text-blue-600" />
+                          QRIS
+                        </>
+                      )}
                     </span>
                   </div>
-                  <p className="text-[11px] text-gray-500 mt-0.5">
-                    {formatDateTime(tx.created_at)} • Kasir: {tx.user?.name}
-                  </p>
                 </div>
 
-                <div className="text-right">
-                  <p className="text-sm font-black text-gray-900">
-                    {formatRupiah(tx.total_amount)}
-                  </p>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-gray-600 uppercase mt-0.5">
-                    {tx.payment_method === 'cash' ? (
-                      <>
-                        <Banknote className="w-3 h-3 text-emerald-600" />
-                        Tunai
-                      </>
-                    ) : (
-                      <>
-                        <CreditCard className="w-3 h-3 text-blue-600" />
-                        QRIS
-                      </>
-                    )}
+                {/* Items summary or note */}
+                <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
+                  <span className="text-gray-500 line-clamp-1 max-w-[220px]">
+                    {tx.items && tx.items.length > 0
+                      ? tx.items.map((i) => `${i.quantity}x ${i.product_name}`).join(', ')
+                      : tx.notes || `Channel: ${tx.channel_penjualan || 'Offline'}`}
                   </span>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleOpenDetail(tx.id)}
+                      className="text-amber-700 font-semibold hover:underline flex items-center gap-0.5"
+                    >
+                      <span>Detail</span>
+                      <ChevronRight className="w-3 h-3" />
+                    </button>
+                  </div>
                 </div>
               </div>
+            );
+          })}
 
-              {/* Items summary */}
-              <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
-                <span className="text-gray-500 line-clamp-1 max-w-[220px]">
-                  {tx.items?.map((i) => `${i.quantity}x ${i.product_name}`).join(', ')}
-                </span>
+          {/* Pagination Controls */}
+          {pagination.last_page > 1 && (
+            <div className="pt-2 flex items-center justify-between text-xs bg-white p-3 rounded-2xl border border-gray-100">
+              <span className="text-gray-500 text-[11px]">
+                Halaman {pagination.current_page} dari {pagination.last_page} ({pagination.total} total)
+              </span>
 
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleOpenDetail(tx.id)}
-                    className="text-amber-700 font-semibold hover:underline flex items-center gap-0.5"
-                  >
-                    <span>Detail</span>
-                    <ChevronRight className="w-3 h-3" />
-                  </button>
-                </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={pagination.current_page <= 1}
+                  onClick={() => handlePageChange(pagination.current_page - 1)}
+                  className="p-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  disabled={pagination.current_page >= pagination.last_page}
+                  onClick={() => handlePageChange(pagination.current_page + 1)}
+                  className="p-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
-          ))}
+          )}
         </div>
       )}
 
@@ -296,10 +435,12 @@ export default function Transactions() {
             <div className="p-4 border-b border-gray-100 flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-sm text-gray-900">
-                  Detail Transaksi #{selectedTx.invoice_number}
+                  Detail Transaksi #{selectedTx.id_transaksi || selectedTx.invoice_number}
                 </h3>
                 <span className="text-[11px] text-gray-400">
-                  {formatDateTime(selectedTx.created_at)}
+                  {selectedTx.tanggal_order
+                    ? `${selectedTx.tanggal_order} ${selectedTx.jam_order || ''}`
+                    : formatDateTime(selectedTx.created_at)}
                 </span>
               </div>
               <button
@@ -325,11 +466,11 @@ export default function Transactions() {
                     Status: {selectedTx.payment_status === 'paid' ? 'Lunas' : 'Dibatalkan'}
                   </span>
                   <p className="text-[11px] opacity-80 mt-0.5">
-                    Metode: {selectedTx.payment_method === 'cash' ? 'Tunai (Cash)' : 'QRIS Statis'}
+                    Metode: {selectedTx.metode_pembayaran || selectedTx.payment_method} • Channel: {selectedTx.channel_penjualan || 'Offline'}
                   </p>
                 </div>
                 <span className="font-black text-sm">
-                  {formatRupiah(selectedTx.total_amount)}
+                  {formatRupiah(selectedTx.total_bayar_transaksi ?? selectedTx.total_amount)}
                 </span>
               </div>
 
@@ -352,20 +493,37 @@ export default function Transactions() {
                 <p className="font-bold text-gray-700 text-xs pb-1">
                   Daftar Pesanan ({selectedTx.items?.length || 0} item)
                 </p>
-                {selectedTx.items?.map((item) => (
-                  <div key={item.id} className="pt-2 first:pt-0 flex justify-between">
-                    <div>
-                      <p className="font-semibold text-gray-900">{item.product_name}</p>
-                      <p className="text-[11px] text-gray-500">
-                        {item.quantity} x {formatRupiah(item.price)}
-                        {item.notes && <span className="italic"> ({item.notes})</span>}
-                      </p>
-                    </div>
-                    <span className="font-bold text-gray-900">
-                      {formatRupiah(item.subtotal)}
-                    </span>
-                  </div>
-                ))}
+                {selectedTx.items && selectedTx.items.length > 0 ? (
+                  selectedTx.items.map((item) => {
+                    const topping = item.nama_topping && item.nama_topping !== 'Tidak Ada'
+                      ? `${item.nama_topping} (${item.quantity_topping}x)`
+                      : null;
+                    const prodName = item.nama_produk || item.product_name;
+                    const qty = item.quantity_produk || item.quantity;
+                    const unitPrice = item.harga_satuan_produk || item.price;
+                    const itemTotal = item.total_harga_item ?? item.subtotal;
+
+                    return (
+                      <div key={item.id} className="pt-2 first:pt-0 flex justify-between">
+                        <div>
+                          <p className="font-semibold text-gray-900">{prodName}</p>
+                          <p className="text-[11px] text-gray-500">
+                            {qty} x {formatRupiah(unitPrice)}
+                            {topping && <span className="text-amber-800 font-medium"> + Topping: {topping}</span>}
+                            {item.notes && !topping && <span className="italic"> ({item.notes})</span>}
+                          </p>
+                        </div>
+                        <span className="font-bold text-gray-900">
+                          {formatRupiah(itemTotal)}
+                        </span>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="text-gray-400 italic text-[11px] py-2">
+                    Tidak ada rincian item.
+                  </p>
+                )}
               </div>
 
               {/* Payment Details */}
@@ -376,28 +534,21 @@ export default function Transactions() {
                 </div>
                 <div className="flex justify-between font-bold text-gray-900 pt-1 border-t border-gray-200">
                   <span>Total Tagihan:</span>
-                  <span className="text-amber-800">{formatRupiah(selectedTx.total_amount)}</span>
+                  <span className="text-amber-800">
+                    {formatRupiah(selectedTx.total_bayar_transaksi ?? selectedTx.total_amount)}
+                  </span>
                 </div>
-                {selectedTx.payment_method === 'cash' ? (
-                  <>
-                    <div className="flex justify-between text-gray-500">
-                      <span>Uang Tunai Diterima:</span>
-                      <span>{formatRupiah(selectedTx.cash_amount)}</span>
-                    </div>
-                    <div className="flex justify-between text-emerald-700 font-semibold">
-                      <span>Kembalian:</span>
-                      <span>{formatRupiah(selectedTx.change_amount)}</span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex justify-between text-blue-700">
-                    <span>Dikonfirmasi QRIS:</span>
-                    <span>{formatDateTime(selectedTx.qris_confirmed_at)}</span>
-                  </div>
-                )}
+                <div className="flex justify-between text-gray-500">
+                  <span>Channel Penjualan:</span>
+                  <span className="font-semibold text-gray-800">{selectedTx.channel_penjualan || 'Offline'}</span>
+                </div>
+                <div className="flex justify-between text-gray-500">
+                  <span>Metode Pembayaran:</span>
+                  <span className="font-semibold text-gray-800">{selectedTx.metode_pembayaran || selectedTx.payment_method}</span>
+                </div>
                 {selectedTx.notes && (
                   <div className="pt-2 text-[10px] text-gray-500 italic">
-                    Catatan Order: {selectedTx.notes}
+                    Catatan: {selectedTx.notes}
                   </div>
                 )}
               </div>
@@ -437,9 +588,11 @@ export default function Transactions() {
             </div>
 
             <p className="text-xs text-gray-600 leading-relaxed">
-              Anda akan membatalkan invoice{' '}
-              <strong className="font-mono text-gray-900">{txToCancel.invoice_number}</strong>{' '}
-              sebesar <strong>{formatRupiah(txToCancel.total_amount)}</strong>. Transaksi ini akan dikeluarkan dari omzet toko.
+              Anda akan membatalkan ID Transaksi{' '}
+              <strong className="font-mono text-gray-900">
+                {txToCancel.id_transaksi || txToCancel.invoice_number}
+              </strong>{' '}
+              sebesar <strong>{formatRupiah(txToCancel.total_bayar_transaksi ?? txToCancel.total_amount)}</strong>. Transaksi ini akan dikeluarkan dari omzet toko.
             </p>
 
             {cancelError && (
@@ -456,7 +609,7 @@ export default function Transactions() {
                 rows="3"
                 value={cancelReason}
                 onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="Cth: Pelanggan salah pesan / minta retur sebelum dibuatkan..."
+                placeholder="Cth: Pelanggan salah pesan / minta retur..."
                 className="w-full p-2.5 text-xs bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-red-500"
               />
             </div>

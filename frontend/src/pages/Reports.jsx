@@ -12,10 +12,13 @@ import {
   Flame,
   Clock,
   Filter,
+  Store,
+  Bike,
+  MessageCircle,
 } from 'lucide-react';
 
 export default function Reports() {
-  const [period, setPeriod] = useState('today'); // 'today', 'this_week', 'this_month', 'custom'
+  const [period, setPeriod] = useState('all'); // 'all', 'today', 'this_week', 'this_month', 'custom'
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [report, setReport] = useState(null);
@@ -61,6 +64,17 @@ export default function Reports() {
     }
   };
 
+  const getChannelIcon = (ch) => {
+    switch (ch) {
+      case 'GoFood':
+        return <Bike className="w-4 h-4 text-emerald-600" />;
+      case 'WhatsApp':
+        return <MessageCircle className="w-4 h-4 text-teal-600" />;
+      default:
+        return <Store className="w-4 h-4 text-amber-600" />;
+    }
+  };
+
   return (
     <div className="space-y-4 pb-28">
       {/* Period Selection & Export Excel Card */}
@@ -83,19 +97,20 @@ export default function Reports() {
         </div>
 
         {/* Period Chips */}
-        <div className="grid grid-cols-4 gap-1.5 bg-gray-100 p-1 rounded-2xl text-xs font-semibold">
+        <div className="grid grid-cols-5 gap-1 bg-gray-100 p-1 rounded-2xl text-[11px] font-semibold">
           {[
+            { id: 'all', label: 'Semua' },
             { id: 'today', label: 'Hari Ini' },
-            { id: 'this_week', label: 'Minggu Ini' },
-            { id: 'this_month', label: 'Bulan Ini' },
+            { id: 'this_week', label: 'Minggu' },
+            { id: 'this_month', label: 'Bulan' },
             { id: 'custom', label: 'Kustom' },
           ].map((item) => (
             <button
               key={item.id}
               onClick={() => setPeriod(item.id)}
-              className={`py-2 rounded-xl transition-all text-center ${
+              className={`py-1.5 rounded-xl transition-all text-center ${
                 period === item.id
-                  ? 'bg-white text-gray-900 shadow-2xs'
+                  ? 'bg-white text-gray-900 shadow-2xs font-bold'
                   : 'text-gray-500 hover:text-gray-700'
               }`}
             >
@@ -153,7 +168,7 @@ export default function Reports() {
               <div>
                 <span className="text-[11px] text-gray-500 font-medium">Total Transaksi</span>
                 <p className="text-xl sm:text-2xl font-black text-gray-900 mt-1">
-                  {report.total_transactions}
+                  {report.total_transactions.toLocaleString('id-ID')}
                 </p>
               </div>
               <p className="text-[10px] text-emerald-600 font-semibold mt-2">
@@ -174,7 +189,7 @@ export default function Reports() {
                 {formatRupiah(report.recap_cash?.omzet)}
               </p>
               <p className="text-[11px] text-gray-500 mt-1">
-                {report.recap_cash?.count} Transaksi
+                {report.recap_cash?.count.toLocaleString('id-ID')} Transaksi
               </p>
             </div>
 
@@ -188,10 +203,35 @@ export default function Reports() {
                 {formatRupiah(report.recap_qris?.omzet)}
               </p>
               <p className="text-[11px] text-gray-500 mt-1">
-                {report.recap_qris?.count} Transaksi
+                {report.recap_qris?.count.toLocaleString('id-ID')} Transaksi
               </p>
             </div>
           </div>
+
+          {/* Channel Breakdown */}
+          {report.channel_breakdown && report.channel_breakdown.length > 0 && (
+            <div className="bg-white p-4 rounded-3xl border border-gray-100 shadow-xs">
+              <h3 className="font-bold text-sm text-gray-900 mb-3">
+                Rekap Channel Penjualan
+              </h3>
+              <div className="grid grid-cols-3 gap-2 text-xs">
+                {report.channel_breakdown.map((ch) => (
+                  <div key={ch.channel_penjualan} className="p-2.5 rounded-2xl bg-gray-50 border border-gray-100 text-center">
+                    <div className="flex items-center justify-center gap-1 mb-1">
+                      {getChannelIcon(ch.channel_penjualan)}
+                      <span className="font-bold text-gray-800">{ch.channel_penjualan}</span>
+                    </div>
+                    <p className="text-xs font-black text-amber-900">
+                      {formatRupiah(ch.total)}
+                    </p>
+                    <p className="text-[10px] text-gray-500 mt-0.5">
+                      {ch.count.toLocaleString('id-ID')} Trx
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Top Selling Products in Period */}
           <div className="bg-white p-4 rounded-3xl border border-gray-100 shadow-xs">
@@ -225,7 +265,7 @@ export default function Reports() {
               </div>
             ) : (
               <div className="py-6 text-center text-xs text-gray-400">
-                Belum ada produk terjual dalam periode ini.
+                Belum ada rincian produk untuk periode ini.
               </div>
             )}
           </div>
@@ -236,9 +276,9 @@ export default function Reports() {
               <h3 className="font-bold text-sm text-gray-900 mb-3">
                 Rincian Harian
               </h3>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto max-h-80 overflow-y-auto">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-gray-50 text-gray-500 text-[10px] uppercase font-bold">
+                  <thead className="bg-gray-50 text-gray-500 text-[10px] uppercase font-bold sticky top-0">
                     <tr>
                       <th className="p-2 rounded-l-lg">Tanggal</th>
                       <th className="p-2 text-center">Trx</th>

@@ -102,7 +102,7 @@ export default function Settings() {
               onChange={(e) =>
                 setStoreData({ ...storeData, address: e.target.value })
               }
-              placeholder="Masukkan Alamat Toko"
+              placeholder="Jl. Merdeka No. 12, Bandung"
               className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500 text-gray-900"
             />
           </div>
@@ -118,7 +118,7 @@ export default function Settings() {
               onChange={(e) =>
                 setStoreData({ ...storeData, phone: e.target.value })
               }
-              placeholder="Masukkan Nomor Telepon / WhatsApp"
+              placeholder="0812-3456-7890"
               className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-amber-500 text-gray-900"
             />
           </div>

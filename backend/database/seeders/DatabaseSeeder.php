@@ -203,5 +203,11 @@ class DatabaseSeeder extends Seeder
         foreach ($products as $prod) {
             Product::updateOrCreate(['code' => $prod['code']], $prod);
         }
+
+        // 5. Seed Transactions from CSV
+        $this->call(TransactionCsvSeeder::class);
+
+        // 6. Seed Transaction Details from CSV
+        $this->call(TransactionDetailCsvSeeder::class);
     }
 }

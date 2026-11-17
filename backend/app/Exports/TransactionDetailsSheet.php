@@ -31,21 +31,23 @@ class TransactionDetailsSheet implements FromCollection, WithHeadings, WithTitle
     public function headings(): array
     {
         return [
-            ['DETAIL TRANSAKSI PENJUALAN'],
+            ['DETAIL SEMUA TRANSAKSI PENJUALAN'],
             ['Periode: ' . Carbon::parse($this->startDate)->translatedFormat('d F Y') . ' s/d ' . Carbon::parse($this->endDate)->translatedFormat('d F Y')],
             [''],
             [
-                'No.',
-                'No. Invoice',
-                'Waktu Transaksi',
+                'No',
+                'ID Transaksi',
+                'Tanggal Order',
+                'Jam Order',
+                'Channel Penjualan',
                 'Kasir',
                 'Metode Pembayaran',
                 'Status',
-                'Item Pesanan (Menu x Qty @ Harga)',
-                'Subtotal (Rp)',
-                'Total (Rp)',
-                'Uang Diterima (Rp)',
-                'Kembalian (Rp)',
+                'Detail Menu',
+                'Subtotal',
+                'Total Bayar',
+                'Uang Diterima',
+                'Kembalian',
                 'Catatan',
             ],
         ];
@@ -54,17 +56,29 @@ class TransactionDetailsSheet implements FromCollection, WithHeadings, WithTitle
     public function collection(): Enumerable
     {
         $transactions = Transaction::with(['user', 'items'])
-            ->whereDate('created_at', '>=', $this->startDate)
-            ->whereDate('created_at', '<=', $this->endDate)
-            ->orderBy('created_at', 'asc')
+            ->where('tanggal_order', '>=', $this->startDate)
+            ->where('tanggal_order', '<=', $this->endDate)
+            ->orderByDesc('tanggal_order')
+            ->orderByDesc('jam_order')
+            ->orderByDesc('id')
             ->get();
 
         $rows = collect();
 
         foreach ($transactions as $index => $t) {
             $itemList = $t->items->map(function ($item) {
-                return "{$item->product_name} ({$item->quantity}x @Rp" . number_format($item->price, 0, ',', '.') . ")";
+                $topping = ($item->nama_topping && $item->nama_topping !== 'Tidak Ada')
+                    ? " + {$item->nama_topping}"
+                    : '';
+                $name = $item->nama_produk ?? $item->product_name;
+                $qty = $item->quantity_produk ?? $item->quantity;
+                $price = $item->harga_satuan_produk ?? $item->price;
+                return "{$name}{$topping} ({$qty}x @Rp" . number_format($price, 0, ',', '.') . ")";
             })->implode('; ');
+
+            if (empty($itemList)) {
+                $itemList = '-';
+            }
 
             $statusLabel = match ($t->payment_status) {
                 'paid' => 'Lunas',
@@ -73,22 +87,18 @@ class TransactionDetailsSheet implements FromCollection, WithHeadings, WithTitle
                 default => $t->payment_status,
             };
 
-            $methodLabel = match ($t->payment_method) {
-                'cash' => 'Tunai',
-                'qris' => 'QRIS',
-                default => $t->payment_method,
-            };
-
             $rows->push([
                 $index + 1,
-                $t->invoice_number,
-                Carbon::parse($t->created_at)->timezone('Asia/Jakarta')->format('d/m/Y H:i:s'),
+                $t->id_transaksi,
+                $t->tanggal_order ? Carbon::parse($t->tanggal_order)->format('Y-m-d') : '-',
+                $t->jam_order ?? '-',
+                $t->channel_penjualan ?? 'Offline',
                 $t->user?->name ?? 'Kasir',
-                $methodLabel,
+                $t->metode_pembayaran,
                 $statusLabel,
                 $itemList,
                 $t->subtotal,
-                $t->total_amount,
+                $t->total_bayar_transaksi,
                 $t->cash_amount,
                 $t->change_amount,
                 $t->notes ?? ($t->cancel_reason ? 'Batal: ' . $t->cancel_reason : '-'),

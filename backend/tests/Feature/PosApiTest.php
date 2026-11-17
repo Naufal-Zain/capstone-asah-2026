@@ -41,7 +41,8 @@ class PosApiTest extends TestCase
                     'notes' => 'Ekstra pedas',
                 ],
             ],
-            'payment_method' => 'cash',
+            'payment_method' => 'Tunai',
+            'channel_penjualan' => 'Offline',
             'cash_amount' => $product->price * 2 + 10000,
             'notes' => 'Dine in meja 4',
         ]);
@@ -49,13 +50,21 @@ class PosApiTest extends TestCase
         $response->assertStatus(201)
             ->assertJsonPath('data.payment_status', 'paid');
 
-        $this->assertEquals($product->price * 2, $response->json('data.total_amount'));
+        $this->assertEquals($product->price * 2, $response->json('data.total_bayar_transaksi'));
         $this->assertEquals(10000, $response->json('data.change_amount'));
 
         $this->assertDatabaseHas('transactions', [
-            'total_amount' => $product->price * 2,
-            'payment_method' => 'cash',
+            'total_bayar_transaksi' => $product->price * 2,
+            'metode_pembayaran' => 'Tunai',
+            'channel_penjualan' => 'Offline',
             'payment_status' => 'paid',
+        ]);
+
+        $this->assertDatabaseHas('transaction_items', [
+            'nama_produk' => $product->name,
+            'quantity_produk' => 2,
+            'harga_satuan_produk' => $product->price,
+            'total_harga_item' => $product->price * 2,
         ]);
     }
 
@@ -84,6 +93,9 @@ class PosApiTest extends TestCase
         $cashier = User::where('email', 'kasir@basoaci.com')->first();
         $product = Product::where('is_available', true)->first();
 
+        $initialStats = $this->actingAs($cashier, 'sanctum')->getJson('/api/dashboard/stats');
+        $initialOmzet = (float) $initialStats->json('today_omzet');
+
         // 1. Checkout
         $checkout = $this->actingAs($cashier, 'sanctum')->postJson('/api/transactions', [
             'items' => [
@@ -97,7 +109,7 @@ class PosApiTest extends TestCase
         // 2. Check stats -> omzet includes this transaction
         $stats = $this->actingAs($cashier, 'sanctum')->getJson('/api/dashboard/stats');
         $stats->assertStatus(200);
-        $this->assertEquals($product->price, $stats->json('today_omzet'));
+        $this->assertEquals($initialOmzet + $product->price, (float) $stats->json('today_omzet'));
 
         // 3. Cancel transaction
         $cancel = $this->actingAs($cashier, 'sanctum')->postJson("/api/transactions/{$txId}/cancel", [
@@ -105,9 +117,9 @@ class PosApiTest extends TestCase
         ]);
         $cancel->assertStatus(200);
 
-        // 4. Check stats again -> omzet now 0
+        // 4. Check stats again -> omzet returns to initial
         $statsAfter = $this->actingAs($cashier, 'sanctum')->getJson('/api/dashboard/stats');
-        $this->assertEquals(0, $statsAfter->json('today_omzet'));
+        $this->assertEquals($initialOmzet, (float) $statsAfter->json('today_omzet'));
     }
 
     public function test_excel_export_returns_download_stream(): void
