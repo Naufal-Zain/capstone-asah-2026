@@ -45,6 +45,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Store Info
     Route::get('/settings', [StoreSettingController::class, 'index']);
 
+    // AI Assistant
+    Route::post('/ai/chat', [\App\Http\Controllers\Api\AiAssistantController::class, 'chat']);
+
     // Admin-Only Management
     Route::middleware('role:admin')->group(function () {
         // Category Management
