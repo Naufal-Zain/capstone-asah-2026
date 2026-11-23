@@ -41,7 +41,7 @@ class ApiClient {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        const error = new Error(errorData.message || `Request failed with status ${response.status}`);
+        const error = new Error(errorData.message || errorData.response || `Request failed with status ${response.status}`);
         error.status = response.status;
         error.errors = errorData.errors;
         throw error;
