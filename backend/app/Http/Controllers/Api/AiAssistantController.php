@@ -131,7 +131,7 @@ class AiAssistantController extends Controller
                 'total_prediksi_mingguan' => 'Rp ' . number_format($totalPrediksi, 0, ',', '.'),
                 'rata_rata_harian' => 'Rp ' . number_format($rataRataHarian, 0, ',', '.'),
                 'akurasi_model' => 'MAE ±Rp 204.000 (R² = 0.43)',
-                'algoritma' => 'RandomForest Regressor'
+                'algoritma' => 'Linear Regression'
             ];
 
             // Deteksi apakah user meminta prediksi tanggal/hari spesifik (besok, lusa, nama hari, atau angka tanggal)

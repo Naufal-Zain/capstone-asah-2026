@@ -44,8 +44,8 @@ function MainLayout() {
 
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
       
-      {/* AI Assistant Widget - floating di semua halaman */}
-      <AiAssistantWidget />
+      {/* AI Assistant Widget - Admin Only */}
+      {isAdmin && <AiAssistantWidget />}
     </div>
   );
 }

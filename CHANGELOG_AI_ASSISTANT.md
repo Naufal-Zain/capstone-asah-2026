@@ -18,18 +18,27 @@ Menambahkan fitur **Asisten AI** berbasis kombinasi model Machine Learning (**Ra
 **Lokasi model di Backend:**
 - `backend/storage/app/models/model_prediksi_omzet_harian_v2.pkl`
 
-**Arsip model di OneDrive:**
-- `/mnt/c/Users/Asus/OneDrive/File/Program ASAH/Capstone Project/model/model_prediksi_omzet_harian_v2.pkl` (Best model: RandomForest)
-- `/mnt/c/Users/Asus/OneDrive/File/Program ASAH/Capstone Project/model/model_linearregression_v2.pkl`
-- `/mnt/c/Users/Asus/OneDrive/File/Program ASAH/Capstone Project/model/model_randomforest_v2.pkl`
-- `/mnt/c/Users/Asus/OneDrive/File/Program ASAH/Capstone Project/model/model_gradientboosting_v2.pkl`
-- `/mnt/c/Users/Asus/OneDrive/File/Program ASAH/Capstone Project/model/model_info_v2.json`
+**Arsip model lokal di Backend (`backend/storage/app/models/archive/model/`):**
+- `model_linearregression_v2.pkl` (Model terbaik terpilih)
+- `model_randomforest_v2.pkl`
+- `model_gradientboosting_v2.pkl`
+- `model_info_v2.json`
+- `Analisis_Data_Bacitul_CRISP_DM.ipynb` (Notebook pelatihan model CRISP-DM)
+
+**Perbandingan Evaluasi Model (dari notebook):**
+
+| Model | MAE (Rp) | RMSE (Rp) | MAPE (%) | R² |
+|---|---|---|---|---|
+| Baseline (MA-7) | 300.622 | 359.680 | 20.67 | -0.08 |
+| **Linear Regression** | **190.486** | **240.129** | **13.16** | **0.52** |
+| Random Forest | 200.897 | 259.593 | 13.91 | 0.44 |
+| Gradient Boosting | 212.397 | 265.282 | 14.90 | 0.41 |
 
 **Spesifikasi Model:**
-- **Algoritma:** RandomForest Regressor
-- **MAE Test:** Rp 204.002
-- **R² Score:** 0.4276
-- **MAPE:** 14,10%
+- **Algoritma:** Linear Regression (Terbaik dari notebook)
+- **MAE Test:** Rp 190.486
+- **R² Score:** 0.5195
+- **MAPE:** 13.16%
 - **Fitur Input:** `hari_ke`, `hari_minggu`, `adalah_weekend`, `omzet_lag1`, `omzet_lag3`, `omzet_lag7`
 - **Target Output:** Prediksi omzet harian (Rupiah)
 

@@ -189,7 +189,7 @@ export default function AiAssistantWidget() {
               </button>
             </div>
             <p className="text-xs text-gray-400 mt-2 text-center">
-              Didukung oleh model RandomForest ML
+              Didukung oleh model Linear Regression ML
             </p>
           </div>
         </div>

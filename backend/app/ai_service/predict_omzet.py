@@ -19,12 +19,7 @@ MODEL_PATH = Path(__file__).parent.parent.parent / "storage" / "app" / "models" 
 
 def load_model():
     if not MODEL_PATH.exists():
-        # Fallback ke path OneDrive jika belum disalin
-        alt_path = Path("/mnt/c/Users/Asus/OneDrive/File/Program ASAH/Capstone Project/model/model_prediksi_omzet_harian_v2.pkl")
-        if alt_path.exists():
-            with open(alt_path, 'rb') as f:
-                return pickle.load(f)
-        raise FileNotFoundError(f"Model not found at {MODEL_PATH} or {alt_path}")
+        raise FileNotFoundError(f"Model not found at {MODEL_PATH}")
     
     with open(MODEL_PATH, 'rb') as f:
         return pickle.load(f)
