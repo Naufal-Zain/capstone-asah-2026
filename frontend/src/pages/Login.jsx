@@ -42,7 +42,7 @@ export default function Login() {
             <Flame className="w-9 h-9 fill-amber-100 text-white" />
           </div>
           <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">
-            Kasir Baso Aci & Es Segar
+            BACITUL TERASKU
           </h1>
           <p className="mt-1 text-xs text-gray-500">
             Aplikasi Kasir Mobile-First & Pencatatan Penjualan
