@@ -9,6 +9,12 @@ class Transaction extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'id_transaksi';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     protected $fillable = [
         'id_transaksi',
         'tanggal_order',
@@ -101,6 +107,6 @@ class Transaction extends Model
 
     public function items()
     {
-        return $this->hasMany(TransactionItem::class);
+        return $this->hasMany(TransactionItem::class, 'id_transaksi', 'id_transaksi');
     }
 }

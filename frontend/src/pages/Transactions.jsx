@@ -128,15 +128,16 @@ export default function Transactions() {
     setIsCancelling(true);
     setCancelError('');
     try {
-      const res = await api.post(`/transactions/${txToCancel.id}/cancel`, {
+      const txId = txToCancel.id_transaksi || txToCancel.invoice_number;
+      const res = await api.post(`/transactions/${txId}/cancel`, {
         reason: cancelReason,
       });
 
       // Update local state
       setTransactions((prev) =>
-        prev.map((t) => (t.id === txToCancel.id ? res.data : t))
+        prev.map((t) => ((t.id_transaksi || t.invoice_number) === txId ? res.data : t))
       );
-      if (selectedTx && selectedTx.id === txToCancel.id) {
+      if (selectedTx && (selectedTx.id_transaksi || selectedTx.invoice_number) === txId) {
         setSelectedTx(res.data);
       }
 
@@ -325,7 +326,7 @@ export default function Transactions() {
 
             return (
               <div
-                key={tx.id}
+                key={trxId}
                 className={`bg-white rounded-2xl p-3.5 border shadow-2xs transition-all ${
                   tx.payment_status === 'cancelled'
                     ? 'border-red-200 bg-red-50/20'
@@ -385,7 +386,7 @@ export default function Transactions() {
 
                   <div className="flex items-center gap-2">
                     <button
-                      onClick={() => handleOpenDetail(tx.id)}
+                      onClick={() => handleOpenDetail(trxId)}
                       className="text-amber-700 font-semibold hover:underline flex items-center gap-0.5"
                     >
                       <span>Detail</span>

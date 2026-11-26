@@ -104,7 +104,7 @@ class PosApiTest extends TestCase
             'payment_method' => 'cash',
             'cash_amount' => $product->price,
         ]);
-        $txId = $checkout->json('data.id');
+        $txId = $checkout->json('data.id_transaksi');
 
         // 2. Check stats -> omzet includes this transaction
         $stats = $this->actingAs($cashier, 'sanctum')->getJson('/api/dashboard/stats');

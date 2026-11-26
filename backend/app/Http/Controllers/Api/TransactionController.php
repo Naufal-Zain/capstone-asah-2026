@@ -19,7 +19,7 @@ class TransactionController extends Controller
         $query = Transaction::with(['user:id,name,role', 'items'])
             ->orderByDesc('tanggal_order')
             ->orderByDesc('jam_order')
-            ->orderByDesc('id');
+            ->orderByDesc('id_transaksi');
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -70,8 +70,7 @@ class TransactionController extends Controller
             'qrisConfirmer:id,name',
             'canceller:id,name',
             'items.product:id,category_id,name',
-        ])->where('id', $id)
-          ->orWhere('id_transaksi', $id)
+        ])->where('id_transaksi', $id)
           ->firstOrFail();
 
         $storeSetting = StoreSetting::first();
@@ -174,7 +173,10 @@ class TransactionController extends Controller
             }
 
             // 4. Generate unique TRX sequential ID
-            $lastTrx = Transaction::where('id_transaksi', 'like', 'TRX%')->orderByDesc('id')->value('id_transaksi');
+            $lastTrx = Transaction::where('id_transaksi', 'like', 'TRX%')
+                ->orderByRaw('LENGTH(id_transaksi) DESC')
+                ->orderByDesc('id_transaksi')
+                ->value('id_transaksi');
             $nextNum = 1;
             if ($lastTrx && preg_match('/TRX0*(\d+)/', $lastTrx, $m)) {
                 $nextNum = ((int) $m[1]) + 1;
@@ -206,7 +208,6 @@ class TransactionController extends Controller
 
             // 6. Create Transaction Items
             foreach ($itemsData as $itemData) {
-                $itemData['transaction_id'] = $transaction->id;
                 $itemData['id_transaksi'] = $transaction->id_transaksi;
                 TransactionItem::create($itemData);
             }
@@ -229,8 +230,7 @@ class TransactionController extends Controller
         ]);
 
         $transaction = Transaction::with('items')
-            ->where('id', $id)
-            ->orWhere('id_transaksi', $id)
+            ->where('id_transaksi', $id)
             ->firstOrFail();
 
         if ($transaction->payment_status === 'cancelled') {

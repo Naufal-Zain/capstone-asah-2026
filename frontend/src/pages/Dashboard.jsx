@@ -235,7 +235,7 @@ export default function Dashboard({ setActiveTab }) {
               const isCash = (trx.metode_pembayaran || trx.payment_method || '').toLowerCase() === 'tunai' || (trx.metode_pembayaran || trx.payment_method || '').toLowerCase() === 'cash';
 
               return (
-                <div key={trx.id} className="py-2.5 flex items-center justify-between">
+                <div key={trxId} className="py-2.5 flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="text-xs font-bold text-gray-900 font-mono">

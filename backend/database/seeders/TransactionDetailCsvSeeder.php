@@ -25,8 +25,7 @@ class TransactionDetailCsvSeeder extends Seeder
         // Header: id_transaksi,kategori,nama_produk,quantity_produk,harga_satuan_produk,nama_topping,quantity_topping,harga_satuan_topping,total_harga_item
         $header = fgetcsv($handle);
 
-        // Preload transaction map id_transaksi => id and created_at
-        $txMap = DB::table('transactions')->pluck('id', 'id_transaksi')->all();
+        // Preload transaction map id_transaksi => created_at
         $txDateMap = DB::table('transactions')->pluck('created_at', 'id_transaksi')->all();
 
         $batch = [];
@@ -48,12 +47,10 @@ class TransactionDetailCsvSeeder extends Seeder
             $hargaSatuanTopping = (float) trim($row[7]);
             $totalHargaItem = (float) trim($row[8]);
 
-            $txId = $txMap[$idTransaksi] ?? null;
             $createdAt = $txDateMap[$idTransaksi] ?? now()->toDateTimeString();
 
             $batch[] = [
                 'id_transaksi' => $idTransaksi,
-                'transaction_id' => $txId,
                 'kategori' => $kategori,
                 'nama_produk' => $namaProduk,
                 'quantity_produk' => $quantityProduk,

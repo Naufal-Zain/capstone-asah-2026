@@ -11,7 +11,6 @@ class TransactionItem extends Model
 
     protected $fillable = [
         'id_transaksi',
-        'transaction_id',
         'kategori',
         'nama_produk',
         'quantity_produk',
@@ -87,7 +86,7 @@ class TransactionItem extends Model
 
     public function transaction()
     {
-        return $this->belongsTo(Transaction::class);
+        return $this->belongsTo(Transaction::class, 'id_transaksi', 'id_transaksi');
     }
 
     public function product()
