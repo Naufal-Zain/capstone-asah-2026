@@ -79,11 +79,19 @@ cd backend
 # Salin file environment jika belum ada
 cp .env.example .env
 
+# Edit .env: sesuaikan DB_DATABASE, DB_USERNAME, DB_PASSWORD
+
+# Install dependencies
+composer install
+
 # Generate application key
 php artisan key:generate
 
-# Jalankan migrasi dan seeder awal
-php artisan migrate --seed
+# Buat database (via phpMyAdmin / MySQL CLI)
+# CREATE DATABASE pos_baso_aci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+# Jalankan migrasi dan seeder (data transaksi dari CSV)
+php artisan migrate:fresh --seed
 
 # Hubungkan symlink storage publik
 php artisan storage:link
@@ -92,6 +100,8 @@ php artisan storage:link
 php artisan serve --port=8000 --host=0.0.0.0
 ```
 API backend akan aktif pada `http://localhost:8000/api`.
+
+> **Catatan**: Data transaksi awal (25 transaksi + 30 item) di-import otomatis dari CSV di `backend/database/data/` saat seeder dijalankan.
 
 ### 2. Menjalankan Frontend (React + Vite)
 ```bash
@@ -120,7 +130,7 @@ Untuk membawa aplikasi ini online:
    - Clone repo ke `/var/www/pos-baso-aci/backend`.
    - Jalankan `composer install --no-dev --optimize-autoloader`.
    - Setup `.env` dengan kredensial database server, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.namadomain.com`.
-   - Jalankan `php artisan key:generate`, `php artisan migrate --force --seed`, `php artisan storage:link`.
+   - Jalankan `php artisan key:generate`, `php artisan migrate:fresh --seed`, `php artisan storage:link`.
    - Arahkan Nginx root ke `/var/www/pos-baso-aci/backend/public`.
 3. **Frontend**:
    - Di folder `frontend`, atur environment variable `VITE_API_URL=https://api.namadomain.com/api`.
