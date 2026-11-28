@@ -10,7 +10,6 @@ import Products from './pages/Products';
 import Settings from './pages/Settings';
 import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
-import AiAssistantWidget from './components/AiAssistantWidget';
 
 function MainLayout() {
   const { user, loading, isAdmin } = useAuth();
@@ -43,9 +42,6 @@ function MainLayout() {
       </main>
 
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
-      
-      {/* AI Assistant Widget - Admin Only */}
-      {isAdmin && <AiAssistantWidget />}
     </div>
   );
 }
