@@ -10,6 +10,7 @@ import Products from './pages/Products';
 import Settings from './pages/Settings';
 import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
+import AiChatWidget from './components/AiChatWidget';
 
 function MainLayout() {
   const { user, loading, isAdmin } = useAuth();
@@ -41,6 +42,7 @@ function MainLayout() {
         {activeTab === 'settings' && isAdmin && <Settings />}
       </main>
 
+      <AiChatWidget />
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
   );

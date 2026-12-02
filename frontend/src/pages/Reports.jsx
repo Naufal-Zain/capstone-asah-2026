@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/client';
 import { formatRupiah, formatDate } from '../utils/formatters';
+import AiForecastCard from '../components/AiForecastCard';
 import {
   FileSpreadsheet,
   Download,
@@ -207,6 +208,8 @@ export default function Reports() {
               </p>
             </div>
           </div>
+
+          <AiForecastCard />
 
           {/* Channel Breakdown */}
           {report.channel_breakdown && report.channel_breakdown.length > 0 && (

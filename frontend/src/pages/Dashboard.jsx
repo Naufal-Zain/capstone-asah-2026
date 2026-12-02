@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import { formatRupiah, formatDateTime } from '../utils/formatters';
+import AiInsightCard from '../components/AiInsightCard';
 import {
   TrendingUp,
   CreditCard,
@@ -18,6 +20,7 @@ import {
 } from 'lucide-react';
 
 export default function Dashboard({ setActiveTab }) {
+  const { isAdmin } = useAuth();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -94,6 +97,10 @@ export default function Dashboard({ setActiveTab }) {
           </button>
         </div>
       </div>
+
+      {isAdmin && stats && (
+        <AiInsightCard endDate={stats.latest_transaction_date} />
+      )}
 
       {error && (
         <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs">

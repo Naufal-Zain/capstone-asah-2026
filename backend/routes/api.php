@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AiController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\DashboardController;
@@ -41,6 +42,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
     Route::get('/reports/sales', [ReportController::class, 'sales']);
     Route::get('/reports/export-excel', [ReportController::class, 'exportExcel']);
+
+    // AI Assistant (chat tersedia untuk admin & kasir; data penjualan hanya admin)
+    Route::prefix('ai')->middleware('throttle:ai')->group(function () {
+        Route::post('/chat', [AiController::class, 'chat']);
+
+        Route::middleware('role:admin')->group(function () {
+            Route::post('/summary', [AiController::class, 'summary']);
+            Route::post('/forecast', [AiController::class, 'forecast']);
+        });
+    });
 
     // Store Info
     Route::get('/settings', [StoreSettingController::class, 'index']);
