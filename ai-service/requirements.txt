@@ -1,0 +1,37 @@
+# ============================================================================
+# Capstone AI Service - seluruh dependensi (runtime + training + test)
+# Install: pip install -r requirements.txt
+# ============================================================================
+
+# --- Runtime service ---
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.13.3
+pydantic-core==2.46.3
+httpx==0.28.1
+python-dotenv==1.0.1
+groq==1.2.0
+chromadb==1.5.9
+scikit-learn==1.8.0
+numpy==1.26.4
+joblib==1.6.0
+gunicorn==23.0.0
+
+# --- Training model prediksi (`python -m scripts.train_model`) ---
+# Tidak dipakai saat serving; hanya untuk melatih ulang artefak model.
+pandas==2.2.3
+
+# --- Test & tooling pengembangan ---
+pytest==8.3.4
+pytest-cov==6.0.0
+PyMySQL==1.2.4
+
+# --- Opsional: embedding semantik ---
+# Default `EMBEDDING_BACKEND=hashing` tidak membutuhkan paket ini.
+# Aktifkan (hapus tanda #) hanya bila ingin kualitas retrieval lebih tinggi;
+# unduhannya besar (~2 GB bersama PyTorch) dan model diunduh saat pertama dipakai.
+# sentence-transformers==3.3.1
+
+# Catatan:
+# - chromadb 1.5.x memakai wheel prebuilt (tanpa Microsoft C++ Build Tools).
+# - Runtime inference hanya butuh scikit-learn + joblib; pandas hanya untuk latih.

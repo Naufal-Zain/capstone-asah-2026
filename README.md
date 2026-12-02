@@ -13,6 +13,7 @@ Aplikasi kasir (Point of Sale) dan pencatatan penjualan modern khusus kedai baso
 - **Autentikasi**: Laravel Sanctum (Bearer Token)
 - **Database**: MySQL 8.4 (InnoDB, Foreign Key, Database Transaction)
 - **Ekspor Excel**: Laravel Excel (`maatwebsite/excel` v4 + `phpoffice/phpspreadsheet`)
+- **AI Service**: FastAPI (Python 3.12) + Groq LLM + RAG (ChromaDB) + model prediksi omzet (scikit-learn)
 - **Zona Waktu**: `Asia/Jakarta` (WIB) & Format Mata Uang Rupiah (`IDR`)
 
 ---
@@ -114,6 +115,45 @@ npm install
 npm run dev -- --host 0.0.0.0 --port 5173
 ```
 Aplikasi kasir siap dibuka di browser desktop atau HP (melalui IP WiFi yang sama) pada `http://localhost:5173`.
+
+### 3. Menjalankan AI Service (FastAPI)
+
+AI Service berada di folder `ai-service/` dan berjalan di port **8001** karena
+Laravel memakai port 8000.
+
+```bash
+cd ai-service
+
+# Sekali saja: buat virtual environment & install dependensi
+python -m venv .venv
+.venv\Scripts\activate        # Windows
+# source .venv/bin/activate   # macOS/Linux
+pip install -r requirements.txt
+
+# Konfigurasi (isi GROQ_API_KEY & AI_SERVICE_KEY)
+copy .env.example .env         # Windows
+# cp .env.example .env         # macOS/Linux
+
+# Jalankan
+.venv\Scripts\uvicorn app.main:app --reload --port 8001
+```
+
+Cek service:
+
+```bash
+curl http://127.0.0.1:8001/health
+```
+
+Dokumentasi AI Service: `ai-service/README.md` dan `ai-service/PANDUAN_TESTER.md`.
+Model prediksi (`ai-service/models/*.pkl`) sudah ikut repo; arsitektur RAG +
+prediksi dijelaskan di sana.
+
+Untuk menghubungkan Laravel ke AI Service, isi `backend/.env`:
+
+```env
+AI_SERVICE_URL=http://127.0.0.1:8001
+AI_SERVICE_KEY=<sama dengan AI_SERVICE_KEY di ai-service/.env>
+```
 
 ---
 

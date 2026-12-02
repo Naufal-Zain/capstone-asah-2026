@@ -1,0 +1,108 @@
+{
+  "sumber_data": "db:pos_baso_aci",
+  "periode": {
+    "mulai": "2026-04-01",
+    "selesai": "2026-10-31",
+    "hari": 214
+  },
+  "baris": {
+    "transaksi": 5707,
+    "item": 8534
+  },
+  "split": {
+    "train_hari": 165,
+    "test_hari": 42,
+    "train_mulai": "2026-04-08",
+    "train_selesai": "2026-09-19",
+    "test_mulai": "2026-09-20",
+    "test_selesai": "2026-10-31"
+  },
+  "perbandingan": [
+    {
+      "Model": "Baseline (MA-7)",
+      "MAE (Rp)": 300622.0,
+      "RMSE (Rp)": 359680.0,
+      "MAPE (%)": 20.67,
+      "R2": -0.0781
+    },
+    {
+      "Model": "Linear Regression",
+      "MAE (Rp)": 190486.0,
+      "RMSE (Rp)": 240129.0,
+      "MAPE (%)": 13.16,
+      "R2": 0.5195
+    },
+    {
+      "Model": "Random Forest",
+      "MAE (Rp)": 200897.0,
+      "RMSE (Rp)": 259593.0,
+      "MAPE (%)": 13.91,
+      "R2": 0.4384
+    },
+    {
+      "Model": "Gradient Boosting",
+      "MAE (Rp)": 212397.0,
+      "RMSE (Rp)": 265282.0,
+      "MAPE (%)": 14.9,
+      "R2": 0.4135
+    }
+  ],
+  "model_terpilih": "Linear Regression",
+  "rasio": {
+    "aov": 60648.68,
+    "avg_items_per_transaksi": 2.8949
+  },
+  "forecast": [
+    {
+      "tanggal": "2026-11-01",
+      "hari": "Minggu",
+      "prediksi_omzet": 2130250,
+      "estimasi_transaksi": 35,
+      "estimasi_porsi": 101
+    },
+    {
+      "tanggal": "2026-11-02",
+      "hari": "Senin",
+      "prediksi_omzet": 1304493,
+      "estimasi_transaksi": 22,
+      "estimasi_porsi": 64
+    },
+    {
+      "tanggal": "2026-11-03",
+      "hari": "Selasa",
+      "prediksi_omzet": 1342245,
+      "estimasi_transaksi": 22,
+      "estimasi_porsi": 64
+    },
+    {
+      "tanggal": "2026-11-04",
+      "hari": "Rabu",
+      "prediksi_omzet": 1374725,
+      "estimasi_transaksi": 23,
+      "estimasi_porsi": 67
+    },
+    {
+      "tanggal": "2026-11-05",
+      "hari": "Kamis",
+      "prediksi_omzet": 1335669,
+      "estimasi_transaksi": 22,
+      "estimasi_porsi": 64
+    },
+    {
+      "tanggal": "2026-11-06",
+      "hari": "Jumat",
+      "prediksi_omzet": 1334386,
+      "estimasi_transaksi": 22,
+      "estimasi_porsi": 64
+    },
+    {
+      "tanggal": "2026-11-07",
+      "hari": "Sabtu",
+      "prediksi_omzet": 2119075,
+      "estimasi_transaksi": 35,
+      "estimasi_porsi": 101
+    }
+  ],
+  "total_forecast": 10940843,
+  "trained_at": "2026-12-02T17:40:54"
+}
