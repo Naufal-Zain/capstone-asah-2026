@@ -62,7 +62,7 @@ class DashboardController extends Controller
         $recentTransactions = Transaction::with(['user:id,name', 'items'])
             ->orderByDesc('tanggal_order')
             ->orderByDesc('jam_order')
-            ->orderByDesc('id')
+            ->orderByDesc('id_transaksi')
             ->limit(10)
             ->get();
 

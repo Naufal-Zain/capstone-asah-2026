@@ -60,7 +60,7 @@ class TransactionDetailsSheet implements FromCollection, WithHeadings, WithTitle
             ->where('tanggal_order', '<=', $this->endDate)
             ->orderByDesc('tanggal_order')
             ->orderByDesc('jam_order')
-            ->orderByDesc('id')
+            ->orderByDesc('id_transaksi')
             ->get();
 
         $rows = collect();
