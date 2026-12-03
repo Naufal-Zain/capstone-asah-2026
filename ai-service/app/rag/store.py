@@ -141,3 +141,18 @@ def search(query: str, k: int = 3):
     for doc, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
         out.append((doc, meta["sumber"], 1 - dist))
     return out
+
+
+def chunks_by_source(sumber: str):
+    """Return semua teks chunk milik satu file knowledge base.
+
+    Dipakai untuk memastikan dokumen yang wajib ikut konteks (mis. menu.md
+    untuk pertanyaan harga/minuman) tetap terambil walau skor vektornya rendah.
+    """
+    client = _client()
+    with _BUILD_LOCK:
+        col = _get_collection(client)
+    if col.count() == 0:
+        return []
+    res = col.get(where={"sumber": sumber})
+    return list(res.get("documents") or [])

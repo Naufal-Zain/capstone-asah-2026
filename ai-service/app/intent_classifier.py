@@ -23,7 +23,8 @@ KEYWORDS: Dict[str, Tuple[str, ...]] = {
         "komplain", "keluhan", "kecewa", "mengecewakan", "salah", "keliru",
         "rusak", "basi", "dingin", "hambar", "pahit", "lama", "lama sekali",
         "telat", "terlambat", "kurang", "tidak sesuai", "nggak sesuai", "belum sampai",
-        "belum diterima", "hilang", "refund", "uang kembali", "ganti rugi", "mahal",
+        "belum diterima", "hilang", "refund", "uang kembali", "ganti rugi",
+        "terlalu mahal", "kemahalan", "harga mahal",
         "pelayanan buruk", "kasir tidak ramah", "kotor", "bau",
     ),
     "pemesanan": (
@@ -39,9 +40,15 @@ KEYWORDS: Dict[str, Tuple[str, ...]] = {
         "grabfood", "shopeefood", "whatsapp", "qris", "tunai", "aov", "mape",
         "mae", "target", "capai target", "minggu ini", "bulan ini", "tahun ini",
         "hari ini", "kemarin", "bandingkan", "naik", "turun",
+        # Metrik, insight, dan pertanyaan operasional yang dijawab dari KB
+        "jam", "ramai", "sibuk", "puncak", "peak", "attach", "buffer",
+        "metrik", "akurasi", "baseline", "r kuadrat", "r2", "insight",
+        "rekomendasi", "saran", "strategi", "bundling", "pelanggan",
+        "loyalitas", "promosi",
     ),
     "tanya_produk": (
-        "menu", "harga", "paket", "topping", "minuman", "rasa", "porsi",
+        "menu", "harga", "paket", "topping", "toping", "makanan", "lauk",
+        "nasi", "minuman", "rasa", "porsi",
         "ukuran", "isian", "ceker", "tulang", "sayap", "kikil", "tetelan",
         "jamur", "enoki", "indomie", "bakso", "teh", "kopi", "es", "promo",
         "diskon", "varian", "bahan", "komposisi", "level", "pedas", "halal",

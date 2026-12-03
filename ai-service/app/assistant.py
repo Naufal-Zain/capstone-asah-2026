@@ -30,9 +30,22 @@ SINYAL_PREDIKSI = (
 
 # Pertanyaan yang sebaiknya dijawab dari dokumen internal (RAG).
 SINYAL_RAG = (
-    "menu", "harga", "topping", "paket", "minuman", "makanan", "sop",
+    "menu", "harga", "topping", "toping", "paket", "minuman", "makanan", "sop",
     "kasir", "panduan", "aplikasi", "prosedur", "aturan", "promo", "diskon",
     "jam buka", "cara", "resep", "komposisi",
+    # Metrik & cara membaca laporan/prediksi
+    "mape", "mae", "aov", "attach", "buffer", "metrik", "akurasi",
+    "baseline", "moving average", "r kuadrat", "r2", "error",
+    # Insight bisnis, jam sibuk, dan saran operasional
+    "jam", "ramai", "sibuk", "puncak", "peak", "insight", "rekomendasi",
+    "saran", "strategi", "bundling", "pelanggan", "loyalitas", "promosi",
+)
+
+# Pertanyaan yang menyangkut isi menu/harga: pastikan menu.md ikut konteks.
+SINYAL_MENU = (
+    "menu", "harga", "paket", "topping", "toping", "makanan", "minuman",
+    "produk", "rasa", "porsi", "ukuran", "isian", "ceker", "tulang",
+    "sayap", "kikil", "tetelan", "jamur", "enoki", "indomie", "bakso",
 )
 
 PESAN_KOSONG = (
@@ -85,8 +98,8 @@ def _blok_prediksi(hasil: dict) -> str:
     return "PREDIKSI OMZET:\n" + "\n".join(baris)
 
 
-def _blok_rag(pertanyaan: str) -> tuple[Optional[str], str]:
-    hasil, skor = rag.retrieve(pertanyaan, k=3)
+def _blok_rag(pertanyaan: str, wajib_sumber: tuple[str, ...] = ()) -> tuple[Optional[str], str]:
+    hasil, skor = rag.retrieve(pertanyaan, k=3, wajib_sumber=wajib_sumber)
     if not hasil:
         logger.info("RAG tidak dipakai (skor tertinggi %.3f)", skor)
         return None, ""
@@ -146,7 +159,9 @@ def jawab(
         sumber.append("data")
 
     if butuh_rag(pertanyaan, intent):
-        kutipan, refs = _blok_rag(pertanyaan)
+        q_lower = (pertanyaan or "").lower()
+        wajib = ("menu.md",) if intent == "tanya_produk" or any(k in q_lower for k in SINYAL_MENU) else ()
+        kutipan, refs = _blok_rag(pertanyaan, wajib_sumber=wajib)
         if kutipan:
             bagian.append(kutipan)
             sumber.append(f"rag: {refs}")

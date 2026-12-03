@@ -266,7 +266,9 @@ def chat(req: ChatRequest):
         )
 
     if intent == "tanya_produk":
-        rag_resp = rag_service.answer(req.pertanyaan)
+        # Sertakan menu.md agar pertanyaan seperti "minuman paling murah"
+        # tetap punya daftar harga, meski skor vektornya rendah.
+        rag_resp = rag_service.answer(req.pertanyaan, wajib_sumber=("menu.md",))
         return ChatResponse(
             jawaban=rag_resp.jawaban,
             intent=intent,
@@ -276,6 +278,21 @@ def chat(req: ChatRequest):
         )
 
     elif intent == "tanya_penjualan":
+        # Pertanyaan metrik/insight (MAPE, jam ramai, saran operasional) bisa
+        # dijawab dari basis pengetahuan. Bila data penjualan tersedia, asisten
+        # menggabungkannya; bila tidak (mis. kasir), tetap dijawab dari RAG.
+        if assistant.butuh_rag(req.pertanyaan, intent):
+            riwayat = [r.model_dump() for r in req.riwayat] if req.riwayat else None
+            hasil = assistant.jawab(req.pertanyaan, data=req.data, riwayat=riwayat, intent=intent)
+            return ChatResponse(
+                jawaban=hasil["jawaban"],
+                intent=intent,
+                confidence=confidence,
+                sumber=hasil["sumber"],
+                catatan=f"{catatan}; {hasil['catatan']}" if hasil["catatan"] else catatan,
+                forecast=hasil["forecast"],
+            )
+
         if req.data is None:
             logger.info("Intent tanya_penjualan tanpa data: %s", req.pertanyaan[:60])
             return ChatResponse(
