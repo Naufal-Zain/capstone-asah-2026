@@ -101,12 +101,11 @@ export default function AiChatWidget() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="fixed bottom-20 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-900 text-white shadow-xl shadow-slate-900/30 transition-all hover:scale-105 active:scale-95 md:bottom-6 md:right-6"
+        className="fixed bottom-20 right-4 z-20 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-900 text-white shadow-xl shadow-slate-900/30 transition-all hover:scale-105 active:scale-95 md:bottom-6 md:right-6"
         title="Tanya Asisten AI"
       >
         <Bot className="h-5 w-5" />
         <span className="absolute -right-1 -top-1 flex h-3 w-3">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
           <span className="relative inline-flex h-3 w-3 rounded-full bg-amber-400" />
         </span>
       </button>

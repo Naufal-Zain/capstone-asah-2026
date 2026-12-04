@@ -670,40 +670,22 @@ export default function PosCashier() {
                   </div>
                 </div>
               ) : (
-                /* QRIS Statis Section */
-                <div className="space-y-3 text-center">
-                  <div className="p-4 bg-slate-50 border border-dashed border-slate-300 rounded-2xl flex flex-col items-center">
-                    <div className="w-36 h-36 bg-white p-2 rounded-xl shadow-xs border border-gray-200 flex flex-col items-center justify-center">
-                      <QrCode className="w-24 h-24 text-gray-800" />
-                      <span className="text-[10px] font-bold text-gray-600 mt-1 uppercase">
-                        QRIS TOKO STATIS
-                      </span>
-                    </div>
-                    <p className="text-xs font-bold text-gray-800 mt-2">
-                      Scan QRIS Kasir
-                    </p>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
-                      Nominal pembayaran:{' '}
-                      <strong className="text-amber-800">
-                        {formatRupiah(cartTotal)}
-                      </strong>
-                    </p>
-                  </div>
-
-                  <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-left text-[11px] text-amber-900 space-y-1">
-                    <p className="font-bold flex items-center gap-1">
-                      <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      Instruksi Kasir:
+                /* QRIS Statis Section (menggunakan QRIS fisik di toko) */
+                <div className="space-y-3">
+                  <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-left text-xs text-amber-900 space-y-1.5">
+                    <p className="font-bold flex items-center gap-1.5 text-amber-950">
+                      <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                      Instruksi Kasir (QRIS Fisik Toko):
                     </p>
                     <p>
-                      1. Pelanggan melakukan scan QRIS dan memasukkan nominal{' '}
+                      1. Arahkan pelanggan untuk melakukan scan pada <strong>QRIS fisik</strong> yang tersedia di toko dengan nominal{' '}
                       <strong>{formatRupiah(cartTotal)}</strong>.
                     </p>
                     <p>
-                      2. Periksa saldo / notifikasi masuk pada aplikasi m-banking atau e-wallet toko Anda secara manual.
+                      2. <strong>Konfirmasi ulang</strong> apakah transfer sudah berhasil masuk dengan memeriksa bukti transfer pelanggan serta notifikasi / mutasi pada m-banking atau e-wallet toko.
                     </p>
                     <p>
-                      3. Jika dana sudah masuk, klik tombol <strong>Konfirmasi Lunas</strong> di bawah.
+                      3. Jika dana sudah dipastikan masuk, klik tombol <strong>Konfirmasi QRIS Lunas</strong> di bawah.
                     </p>
                   </div>
                 </div>
