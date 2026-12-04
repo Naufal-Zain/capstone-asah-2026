@@ -221,6 +221,57 @@ export default function Dashboard({ setActiveTab }) {
         )}
       </div>
 
+      {/* Komposisi Omzet per Kategori */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-violet-100 text-violet-600 flex items-center justify-center">
+              <BarChart3 className="w-4 h-4" />
+            </div>
+            <h3 className="font-bold text-sm text-gray-900">Komposisi Kategori</h3>
+          </div>
+          <span className="text-[11px] text-gray-400">Omzet per Kategori</span>
+        </div>
+
+        {stats?.category_stats && stats.category_stats.length > 0 ? (
+          <div className="space-y-3">
+            {stats.category_stats.map((cat, index) => (
+              <div key={cat.kategori || index}>
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <span className="font-semibold text-gray-800">
+                    {cat.kategori || 'Lainnya'}
+                  </span>
+                  <span className="text-gray-500">
+                    {formatRupiah(cat.omzet)} • {cat.persentase}%
+                  </span>
+                </div>
+                <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${
+                      index === 0
+                        ? 'bg-amber-500'
+                        : index === 1
+                        ? 'bg-orange-400'
+                        : index === 2
+                        ? 'bg-violet-400'
+                        : 'bg-slate-400'
+                    }`}
+                    style={{ width: `${Math.max(cat.persentase, 2)}%` }}
+                  />
+                </div>
+                <p className="text-[10px] text-gray-400 mt-1">
+                  {cat.total_qty} item terjual
+                </p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="py-8 text-center text-xs text-gray-400">
+            Belum ada penjualan kategori untuk ditampilkan.
+          </div>
+        )}
+      </div>
+
       {/* Transaksi Terkini */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-xs p-4">
         <div className="flex items-center justify-between mb-3">

@@ -58,7 +58,32 @@ class DashboardController extends Controller
                 ->get();
         }
 
-        // 5. Transaksi Terkini
+        // 5. Komposisi omzet per kategori menu (Makanan, Minuman, Topping, dll.)
+        $categoryStatsRaw = TransactionItem::whereHas('transaction', function ($q) use ($targetDate) {
+            $q->where('payment_status', 'paid')
+                ->where('tanggal_order', $targetDate);
+        })
+            ->selectRaw('kategori, COUNT(*) as jumlah_item, SUM(quantity_produk) as total_qty, SUM(total_harga_item) as omzet')
+            ->groupBy('kategori')
+            ->orderByRaw('SUM(total_harga_item) DESC')
+            ->get();
+
+        $totalCategoryOmzet = (float) $categoryStatsRaw->sum('omzet');
+        $categoryStats = $categoryStatsRaw->map(function ($row) use ($totalCategoryOmzet) {
+            $omzet = (float) $row->omzet;
+
+            return [
+                'kategori' => $row->kategori,
+                'jumlah_item' => (int) $row->jumlah_item,
+                'total_qty' => (int) $row->total_qty,
+                'omzet' => $omzet,
+                'persentase' => $totalCategoryOmzet > 0
+                    ? round(($omzet / $totalCategoryOmzet) * 100, 1)
+                    : 0.0,
+            ];
+        })->values();
+
+        // 6. Transaksi Terkini
         $recentTransactions = Transaction::with(['user:id,name', 'items'])
             ->orderByDesc('tanggal_order')
             ->orderByDesc('jam_order')
@@ -89,6 +114,7 @@ class DashboardController extends Controller
                 'count' => (int) $qrisCount,
             ],
             'channel_stats' => $channelStats,
+            'category_stats' => $categoryStats,
             'top_products' => $topProducts,
             'recent_transactions' => $recentTransactions,
         ]);
