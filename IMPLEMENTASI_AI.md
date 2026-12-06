@@ -128,6 +128,11 @@ curl -X POST http://localhost:8000/api/ai/chat \
   -d '{"pertanyaan":"Produk terlaris minggu ini?"}'
 ```
 
+> **Periode default:** chat dan summary memakai 7 hari terakhir sampai
+> **tanggal transaksi terakhir** (bukan sampai hari ini), agar angkanya sama
+> dengan Insight AI di Dashboard. Kirim `periode_mulai` dan/atau
+> `periode_selesai` untuk mengganti rentang.
+
 ### 3. Test Frontend
 
 1. **Jalankan dev server:**

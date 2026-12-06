@@ -123,13 +123,18 @@ class AiController extends Controller
      */
     private function resolvePeriod(array $validated): array
     {
-        $start = isset($validated['periode_mulai'])
-            ? Carbon::parse($validated['periode_mulai'], 'Asia/Jakarta')->startOfDay()
-            : Carbon::today('Asia/Jakarta')->subDays(6);
+        // Samakan acuan dengan Insight AI: 7 hari terakhir dihitung sampai
+        // tanggal transaksi terakhir, bukan sampai hari ini (bisa kosong).
+        $defaultEnd = $this->summaryBuilder->latestPaidDate()
+            ?? Carbon::today('Asia/Jakarta');
 
         $end = isset($validated['periode_selesai'])
             ? Carbon::parse($validated['periode_selesai'], 'Asia/Jakarta')->endOfDay()
-            : Carbon::today('Asia/Jakarta')->endOfDay();
+            : $defaultEnd->copy()->endOfDay();
+
+        $start = isset($validated['periode_mulai'])
+            ? Carbon::parse($validated['periode_mulai'], 'Asia/Jakarta')->startOfDay()
+            : $end->copy()->subDays(6)->startOfDay();
 
         return [$start, $end];
     }
