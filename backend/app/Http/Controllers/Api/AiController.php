@@ -62,7 +62,7 @@ class AiController extends Controller
         ]);
 
         [$start, $end] = $this->resolvePeriod($validated);
-        $data = $this->summaryBuilder->build($start, $end);
+        $data = $this->attachForecast($this->summaryBuilder->build($start, $end));
 
         $cacheKey = 'ai:summary:'.$request->user()->id.':'.md5(json_encode($data));
 
@@ -95,11 +95,7 @@ class AiController extends Controller
         $hari = (int) ($validated['hari'] ?? 7);
         $latest = $this->summaryBuilder->latestPaidDate();
         $riwayat = $this->summaryBuilder->dailyHistory(14, $latest);
-
-        $mulai = Carbon::tomorrow('Asia/Jakarta');
-        if ($latest && $latest->copy()->addDay()->greaterThan($mulai)) {
-            $mulai = $latest->copy()->addDay();
-        }
+        $mulai = $this->forecastStart();
 
         try {
             $result = $this->ai->forecast($hari, $riwayat, $mulai->toDateString());
@@ -119,10 +115,72 @@ class AiController extends Controller
     }
 
     /**
+     * Lampirkan prediksi 7 hari ke payload summary agar Insight AI tidak
+     * menjawab "prediksi belum tersedia". Kegagalan model tidak memblokir
+     * ringkasan penjualan.
+     */
+    private function attachForecast(array $data): array
+    {
+        $latest = $this->summaryBuilder->latestPaidDate();
+        if ($latest === null) {
+            return $data;
+        }
+
+        try {
+            $hasil = $this->ai->forecast(
+                7,
+                $this->summaryBuilder->dailyHistory(14, $latest),
+                $this->forecastStart()->toDateString(),
+            );
+        } catch (RuntimeException $e) {
+            Log::warning('AI forecast untuk summary gagal', ['error' => $e->getMessage()]);
+
+            return $data;
+        }
+
+        $data['prediksi_7_hari'] = array_map(fn (array $row) => [
+            'tanggal' => (string) $row['tanggal'],
+            'hari' => $row['hari'] ?? null,
+            'omzet' => (int) round((float) ($row['prediksi_omzet'] ?? 0)),
+            'estimasi_transaksi' => isset($row['estimasi_transaksi'])
+                ? (int) $row['estimasi_transaksi']
+                : null,
+            'estimasi_porsi' => isset($row['estimasi_porsi'])
+                ? (int) $row['estimasi_porsi']
+                : null,
+        ], $hasil['forecast'] ?? []);
+
+        if (! empty($hasil['model'])) {
+            $data['model_prediksi'] = [
+                'nama_model' => (string) $hasil['model']['nama_model'],
+                'mape' => isset($hasil['model']['mape'])
+                    ? (float) $hasil['model']['mape']
+                    : null,
+                'mae' => isset($hasil['model']['mae'])
+                    ? (int) round((float) $hasil['model']['mae'])
+                    : null,
+            ];
+        }
+
+        return $data;
+    }
+
+    private function forecastStart(): Carbon
+    {
+        $latest = $this->summaryBuilder->latestPaidDate();
+        $mulai = Carbon::tomorrow('Asia/Jakarta');
+
+        if ($latest && $latest->copy()->addDay()->greaterThan($mulai)) {
+            $mulai = $latest->copy()->addDay();
+        }
+
+        return $mulai;
+    }
+
+    /**
      * @return array{0: Carbon, 1: Carbon}
      */
-    private function resolvePeriod(array $validated): array
-    {
+    private function resolvePeriod(array $validated): array    {
         // Samakan acuan dengan Insight AI: 7 hari terakhir dihitung sampai
         // tanggal transaksi terakhir, bukan sampai hari ini (bisa kosong).
         $defaultEnd = $this->summaryBuilder->latestPaidDate()

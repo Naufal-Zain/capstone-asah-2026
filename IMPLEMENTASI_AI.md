@@ -30,7 +30,7 @@ FastAPI (AI Service :8001)
 2. **Controller**
    - `app/Http/Controllers/Api/AiController.php`
      - `POST /api/ai/chat` — Chat dengan klasifikasi intent (admin & kasir)
-     - `POST /api/ai/summary` — Ringkasan naratif (admin only)
+     - `POST /api/ai/summary` — Ringkasan naratif + prediksi 7 hari (admin only)
      - `POST /api/ai/forecast` — Prediksi omzet 7 hari (admin only)
 
 3. **Route & Middleware**
