@@ -2,6 +2,16 @@
 
 ## Changelog
 
+### 2026-12-06 - Retrain model prediksi (data s/d 5 Des 2026)
+- Notebook `notebooks/Retrain_Analisis_Data_Bacitul_CRISP_DM.ipynb`:
+  6.647 transaksi, 9.937 item, 249 hari (1 Apr–5 Des 2026)
+- `models/model_prediksi_omzet_harian.pkl`: Linear Regression, MAE Rp207.560,
+  MAPE 12,12%, R² 0,5685; forecast 7 hari Rp10.329.989 (identik notebook)
+- Baseline MA-7: MAE Rp377.729, MAPE 24,13%, R² −0,0708
+- Artefak kini menyimpan `schema_version`, `target_col`, `perbandingan`,
+  `periode_data`, `tanggal_awal`, `riwayat_7_hari`, dan `produk_terlaris`
+- Data baru 1 Nov–5 Des 2026 diimpor ke DB lokal (6.647 transaksi, 9.937 item)
+
 ### 2026-12-02 - Shim OpenAI-compatible + log User-Agent
 - `GET /v1/models` dan `POST /v1/chat/completions` (proxy Groq) agar klien yang
   memanggil `/v1/models` tidak lagi mendapat 404
@@ -22,8 +32,8 @@
 ### 2026-12-02 - Model prediksi + asisten terpadu + pembersihan
 - `scripts/train_model.py`: reproduksi §4.2 notebook (agregasi harian, lag
   H-1/H-3/H-7, temporal split, 3 model + baseline MA-7) dan simpan artefak
-- `models/model_prediksi_omzet_harian.pkl`: Linear Regression, MAE Rp190.486,
-  MAPE 13,16%, R² 0,5195; forecast 7 hari Rp10.940.843 (identik notebook)
+- `models/model_prediksi_omzet_harian.pkl`: Linear Regression, MAE Rp207.560,
+  MAPE 12,12%, R² 0,5685; forecast 7 hari Rp10.329.989 (identik notebook)
 - `app/forecast.py`: inferensi rekursif tanpa pandas, validasi riwayat,
   peringatan bila prediksi jauh dari periode latih
 - `POST /ai/forecast`: endpoint prediksi (auth + validasi 422/503)

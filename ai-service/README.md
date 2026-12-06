@@ -297,11 +297,11 @@ GET /health
   "auth_enabled": false,
   "forecast_model": {
     "nama_model": "Linear Regression",
-    "mape": 13.16,
-    "mae": 190486.0,
-    "r2": 0.5195,
-    "trained_at": "2026-12-02T17:40:54",
-    "periode_data": {"mulai": "2026-04-01", "selesai": "2026-10-31", "hari": 214}
+    "mape": 12.12,
+    "mae": 207560.0,
+    "r2": 0.5685,
+    "trained_at": "2026-12-06T00:19:29.217479",
+    "periode_data": {"mulai": "2026-04-01", "selesai": "2026-12-05", "hari": 249}
   }
 }
 ```
@@ -340,8 +340,8 @@ Content-Type: application/json
     ],
     "model_prediksi": {
       "nama_model": "Linear Regression",
-      "mape": 13.16,
-      "mae": 190486
+      "mape": 12.12,
+      "mae": 207560
     },
     "estimasi_stok_7_hari": [
       {"bahan": "Paket 22K", "kebutuhan": 115, "satuan": "porsi"}
@@ -475,14 +475,14 @@ lain, routing tetap sederhana:
 **Response (asisten terpadu):**
 ```json
 {
-  "jawaban": "Estimasi omzet 7 hari ke depan Rp10.940.843 (MAPE 13,16%). ...",
+  "jawaban": "Estimasi omzet 7 hari ke depan Rp10.329.989 (MAPE 12,12%). ...",
   "intent": "tanya_penjualan",
   "confidence": 0.75,
   "sumber": "llm",
   "catatan": "intent=tanya_penjualan, confidence=75%; prediksi; rag: menu.md",
   "forecast": [
-    {"tanggal": "2026-11-01", "hari": "Minggu", "prediksi_omzet": 2130250,
-     "estimasi_transaksi": 35, "estimasi_porsi": 101}
+    {"tanggal": "2026-12-06", "hari": "Minggu", "prediksi_omzet": 2000206,
+     "estimasi_transaksi": 33, "estimasi_porsi": 96}
   ]
 }
 ```
@@ -496,7 +496,7 @@ langsung menampilkan tabel tanpa memanggil endpoint lain.
 
 ### 8. Prediksi Omzet Harian (Model Notebook)
 
-Model diambil dari `notebooks/Analisis_Data_Bacitul_CRISP_DM.ipynb` §4.2
+Model diambil dari `notebooks/Retrain_Analisis_Data_Bacitul_CRISP_DM.ipynb` §4.2
 (agregasi harian → lag H-1/H-3/H-7 → temporal split → regresi) dan disimpan
 sebagai `models/model_prediksi_omzet_harian.pkl`.
 
@@ -507,13 +507,13 @@ Content-Type: application/json
 {
   "hari": 7,
   "riwayat": [
-    {"tanggal": "2026-10-25", "omzet": 1375000},
-    {"tanggal": "2026-10-26", "omzet": 1452000},
-    {"tanggal": "2026-10-27", "omzet": 1398000},
-    {"tanggal": "2026-10-28", "omzet": 1421000},
-    {"tanggal": "2026-10-29", "omzet": 1405000},
-    {"tanggal": "2026-10-30", "omzet": 1488000},
-    {"tanggal": "2026-10-31", "omzet": 1521000}
+    {"tanggal": "2026-11-29", "omzet": 1788000},
+    {"tanggal": "2026-11-30", "omzet": 1249000},
+    {"tanggal": "2026-12-01", "omzet": 1129000},
+    {"tanggal": "2026-12-02", "omzet": 1989000},
+    {"tanggal": "2026-12-03", "omzet": 1657000},
+    {"tanggal": "2026-12-04", "omzet": 1313000},
+    {"tanggal": "2026-12-05", "omzet": 1943000}
   ]
 }
 ```
@@ -529,17 +529,17 @@ Content-Type: application/json
 {
   "model": {
     "nama_model": "Linear Regression",
-    "mape": 13.16,
-    "mae": 190486.0,
-    "r2": 0.5195,
-    "periode_data": {"mulai": "2026-04-01", "selesai": "2026-10-31", "hari": 214}
+    "mape": 12.12,
+    "mae": 207560.0,
+    "r2": 0.5685,
+    "periode_data": {"mulai": "2026-04-01", "selesai": "2026-12-05", "hari": 249}
   },
-  "mulai": "2026-11-01",
+  "mulai": "2026-12-06",
   "forecast": [
-    {"tanggal": "2026-11-01", "hari": "Minggu", "prediksi_omzet": 2130250,
-     "estimasi_transaksi": 35, "estimasi_porsi": 101}
+    {"tanggal": "2026-12-06", "hari": "Minggu", "prediksi_omzet": 2000206,
+     "estimasi_transaksi": 33, "estimasi_porsi": 96}
   ],
-  "total_omzet": 10940843,
+  "total_omzet": 10329989,
   "catatan": null
 }
 ```
@@ -558,16 +558,17 @@ python -m scripts.train_model --source csv \
 ```
 
 Skrip mencetak perbandingan model dan memverifikasi reproducibility terhadap
-notebook. Hasil latih terakhir (5.707 transaksi, 214 hari):
+notebook. Hasil latih terakhir (6.647 transaksi, 249 hari, 1 Apr–5 Des 2026):
 
 | Model | MAE | MAPE | R² |
 |---|---|---|---|
-| Baseline MA-7 | 300.622 | 20,67% | −0,0781 |
-| **Linear Regression** ✅ | **190.486** | **13,16%** | **0,5195** |
-| Random Forest | 200.897 | 13,91% | 0,4384 |
-| Gradient Boosting | 212.397 | 14,90% | 0,4135 |
+| Baseline MA-7 | 377.729 | 24,13% | −0,0708 |
+| **Linear Regression** ✅ | **207.560** | **12,12%** | **0,5685** |
+| Random Forest | 256.380 | 15,02% | 0,40 |
+| Gradient Boosting | 249.258 | 15,01% | 0,43 |
 
-Forecast 7 hari = **Rp10.940.843** — sama persis dengan output notebook.
+Forecast 7 hari (mulai 6 Des 2026) = **Rp10.329.989** — sama persis dengan
+output notebook retrain.
 
 > **Limitasi:** peramalan rekursif mengakumulasi error, dan `hari_ke` adalah tren
 > waktu. Bila dipakai jauh setelah periode latih, akurasi menurun; response
@@ -1057,7 +1058,7 @@ python -m scripts.build_index
 - [x] `/health` detail: signature embedding, status auth
 
 ### 📅 Fase 2 (Integrasi Produksi)
-- [x] Endpoint inferensi `.pkl`: `POST /ai/forecast` (model notebook, MAPE 13,16%)
+- [x] Endpoint inferensi `.pkl`: `POST /ai/forecast` (model notebook, MAPE 12,12%)
 - [ ] Webhook untuk reindex otomatis saat knowledge base update
 - [ ] Dashboard observability (Grafana/Prometheus)
 - [ ] Alert Telegram/email saat MAPE model >20% atau LLM sering gagal
@@ -1088,7 +1089,7 @@ Proyek ini dilisensikan di bawah [MIT License](LICENSE).
 
 ## 🙏 Acknowledgments
 
-- **Model Prediksi:** Linear Regression (MAPE 13.16%) — lihat `notebooks/Analisis_Data_Bacitul_CRISP_DM.ipynb`
+- **Model Prediksi:** Linear Regression (MAPE 12.12%) — lihat `notebooks/Retrain_Analisis_Data_Bacitul_CRISP_DM.ipynb`
 - **Embedding Model:** `paraphrase-multilingual-MiniLM-L12-v2` (Hugging Face / sentence-transformers)
 - **Vector Store:** ChromaDB
 - **LLM Provider:** Groq API (llama-3.3-70b-versatile)

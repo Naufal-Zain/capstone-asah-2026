@@ -3,6 +3,12 @@
 **Tanggal:** 24 November 2026  
 **Versi:** v2.1 (ML Forecasting + Groq LLM Integration & Frontend Widget)
 
+> **Update 6 Desember 2026:** model dilatih ulang dengan data 1 April–5 Desember 2026
+> (6.647 transaksi, 249 hari). Hasil terbaru: Linear Regression, MAE Rp207.560,
+> MAPE 12,12%, R² 0,5685; baseline MA-7 MAE Rp377.729, MAPE 24,13%.
+> Angka pada tabel di bawah adalah hasil latih periode sebelumnya (s/d 31 Okt 2026)
+> dan disimpan sebagai riwayat.
+
 ---
 
 ## Ringkasan Perubahan

@@ -107,8 +107,8 @@ $body = @{
 | "Siapa presiden Indonesia?" | `tidak_dikenali` | `ditolak` | penolakan OOD |
 
 Pertanyaan prediksi/stok akan mengembalikan field `forecast` berisi 7 item.
-Nilai total 7 hari saat ini **Rp10.940.843** (model Linear Regression,
-MAPE 13,16%).
+Nilai total 7 hari saat ini **Rp10.329.989** (model Linear Regression,
+MAPE 12,12%).
 
 ## 6. Uji prediksi langsung
 
@@ -132,13 +132,13 @@ Untuk memakai 7 hari transaksi terbaru, kirim `riwayat`:
 {
   "hari": 7,
   "riwayat": [
-    {"tanggal": "2026-10-25", "omzet": 2027000},
-    {"tanggal": "2026-10-26", "omzet": 1356000},
-    {"tanggal": "2026-10-27", "omzet": 1292000},
-    {"tanggal": "2026-10-28", "omzet": 1419000},
-    {"tanggal": "2026-10-29", "omzet": 1362000},
-    {"tanggal": "2026-10-30", "omzet": 1567000},
-    {"tanggal": "2026-10-31", "omzet": 1968000}
+    {"tanggal": "2026-11-29", "omzet": 1788000},
+    {"tanggal": "2026-11-30", "omzet": 1249000},
+    {"tanggal": "2026-12-01", "omzet": 1129000},
+    {"tanggal": "2026-12-02", "omzet": 1989000},
+    {"tanggal": "2026-12-03", "omzet": 1657000},
+    {"tanggal": "2026-12-04", "omzet": 1313000},
+    {"tanggal": "2026-12-05", "omzet": 1943000}
   ]
 }
 ```

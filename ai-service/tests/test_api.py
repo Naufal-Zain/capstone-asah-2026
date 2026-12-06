@@ -189,7 +189,7 @@ def test_chat_routing(client, monkeypatch, pertanyaan, intent, sumber):
     monkeypatch.setattr(llm, "chat", fake_llm())
     monkeypatch.setattr(
         rag_service, "answer",
-        lambda q, k=3: AIResponse(jawaban="Harga Paket 22K Rp22.000.", sumber="llm"),
+        lambda q, k=3, **kwargs: AIResponse(jawaban="Harga Paket 22K Rp22.000.", sumber="llm"),
     )
 
     r = client.post("/ai/chat", json={"pertanyaan": pertanyaan}, headers=KEY)
@@ -291,7 +291,7 @@ def test_chat_prediksi_menggabungkan_rag(client, monkeypatch):
 
     monkeypatch.setattr(
         rag, "retrieve",
-        lambda q, k=3: ([("Paket 22K adalah menu terlaris.", "menu.md", 0.62)], 0.62),
+        lambda q, k=3, **kwargs: ([("Paket 22K adalah menu terlaris.", "menu.md", 0.62)], 0.62),
     )
     dikirim = {}
 
