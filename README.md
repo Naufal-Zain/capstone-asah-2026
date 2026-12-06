@@ -47,8 +47,8 @@ Aplikasi kasir (Point of Sale) dan pencatatan penjualan modern khusus kedai baso
 7. **Laporan & Ekspor Excel (.xlsx)**:
    - Periode: Hari Ini, Minggu Ini, Bulan Ini, dan Rentang Tanggal Kustom.
    - Ekspor file Excel nyata dengan 2 sheet:
-     - **Sheet 1**: *Rekap Penjualan* (Omzet lunas, rekap tunai, rekap QRIS, Top 5 menu terlaris).
-     - **Sheet 2**: *Detail Transaksi* (Nomor invoice, tanggal & jam, kasir, status, rincian menu x kuantitas @ harga, total tagihan, nominal tunai & kembalian).
+     - **Sheet 1**: _Rekap Penjualan_ (Omzet lunas, rekap tunai, rekap QRIS, Top 5 menu terlaris).
+     - **Sheet 2**: _Detail Transaksi_ (Nomor invoice, tanggal & jam, kasir, status, rincian menu x kuantitas @ harga, total tagihan, nominal tunai & kembalian).
 8. **Pengaturan Toko**:
    - Kustomisasi nama kedai, alamat, nomor telepon/WA, dan pesan footer struk belanja.
 
@@ -56,10 +56,10 @@ Aplikasi kasir (Point of Sale) dan pencatatan penjualan modern khusus kedai baso
 
 ## 🔑 Akun Default untuk Pengujian
 
-| Role | Email | Password | Hak Akses |
-|---|---|---|---|
-| **Admin (Owner)** | `admin@basoaci.com` | `admin123` | Akses Penuh (Dashboard, Kasir, Transaksi, Laporan, Excel, CRUD Menu & Kategori, Pengaturan) |
-| **Kasir** | `kasir@basoaci.com` | `kasir123` | Operasional Kasir (POS, Checkout Tunai/QRIS, Cetak Struk, Riwayat Transaksi, Toggle Stok Menu) |
+| Role              | Email               | Password   | Hak Akses                                                                                      |
+| ----------------- | ------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| **Admin (Owner)** | `admin@basoaci.com` | `admin123` | Akses Penuh (Dashboard, Kasir, Transaksi, Laporan, Excel, CRUD Menu & Kategori, Pengaturan)    |
+| **Kasir**         | `kasir@basoaci.com` | `kasir123` | Operasional Kasir (POS, Checkout Tunai/QRIS, Cetak Struk, Riwayat Transaksi, Toggle Stok Menu) |
 
 > Catatan: Pada halaman login kasir, tersedia tombol switcher 1-klik untuk berganti antara akun Kasir dan Admin dengan cepat.
 
@@ -68,12 +68,14 @@ Aplikasi kasir (Point of Sale) dan pencatatan penjualan modern khusus kedai baso
 ## 🚀 Panduan Menjalankan di Lokal
 
 ### Prasyarat
+
 - PHP >= 8.2 (dengan ekstensi `pdo_mysql`, `zip`, `gd`, `openssl`, `mbstring`)
 - Composer >= 2.0
 - MySQL / MariaDB (sudah berjalan pada port 3306)
 - Node.js >= 18 & npm
 
 ### 1. Menjalankan Backend (Laravel)
+
 ```bash
 cd backend
 
@@ -85,8 +87,9 @@ cp .env.example .env
 # Install dependencies
 composer install
 
-# Generate application key
+# Generate application key & JWT secret (cukup sekali saat setup .env)
 php artisan key:generate
+php artisan jwt:secret
 
 # Buat database (via phpMyAdmin / MySQL CLI)
 # CREATE DATABASE pos_baso_aci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -100,11 +103,13 @@ php artisan storage:link
 # Jalankan server API backend
 php artisan serve --port=8000 --host=0.0.0.0
 ```
+
 API backend akan aktif pada `http://localhost:8000/api`.
 
 > **Catatan**: Data transaksi awal (25 transaksi + 30 item) di-import otomatis dari CSV di `backend/database/data/` saat seeder dijalankan.
 
 ### 2. Menjalankan Frontend (React + Vite)
+
 ```bash
 cd frontend
 
@@ -114,6 +119,7 @@ npm install
 # Jalankan development server
 npm run dev -- --host 0.0.0.0 --port 5173
 ```
+
 Aplikasi kasir siap dibuka di browser desktop atau HP (melalui IP WiFi yang sama) pada `http://localhost:5173`.
 
 ### 3. Menjalankan AI Service (FastAPI)
@@ -144,6 +150,12 @@ Cek service:
 curl http://127.0.0.1:8001/health
 ```
 
+```bash
+# Jika ai gagal berjalan bersihkan cache dan coffig di backend
+php artisan cache:clear
+php artisan config:clear
+```
+
 Dokumentasi AI Service: `ai-service/README.md` dan `ai-service/PANDUAN_TESTER.md`.
 Model prediksi (`ai-service/models/*.pkl`) sudah ikut repo; arsitektur RAG +
 prediksi dijelaskan di sana.
@@ -162,6 +174,7 @@ AI_SERVICE_KEY=<sama dengan AI_SERVICE_KEY di ai-service/.env>
 Untuk membawa aplikasi ini online:
 
 ### Opsi A: VPS (Ubuntu 22.04 / 24.04 dengan Nginx + MySQL + Node)
+
 1. **Database**: Buat database MySQL di server:
    ```sql
    CREATE DATABASE pos_baso_aci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -181,6 +194,7 @@ Untuk membawa aplikasi ini online:
    - Pasang sertifikat Let's Encrypt gratis menggunakan `certbot --nginx`.
 
 ### Opsi B: Cloud Hosting Terpisah (Frontend di Vercel / Netlify + Backend di Railway / Render / Fly.io)
+
 1. **Database**: Gunakan managed MySQL seperti Railway MySQL, TiDB Serverless, atau Aiven.
 2. **Backend**: Deploy folder `backend/` ke Railway / Render Web Service dengan build command `composer install && php artisan migrate --force`.
 3. **Frontend**: Deploy folder `frontend/` ke Vercel dengan environment variable:

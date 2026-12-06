@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\StoreSettingController;
 use App\Http\Controllers\Api\TransactionController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -21,9 +22,10 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/store/public', [StoreSettingController::class, 'index']);
 
 // Protected Routes (Cashier & Admin)
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware('auth:api')->group(function () {
     // Auth Session
     Route::get('/me', [AuthController::class, 'me']);
+    Route::post('/refresh', [AuthController::class, 'refresh']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // POS & Product Browsing
@@ -72,5 +74,9 @@ Route::middleware('auth:sanctum')->group(function () {
         // Store Settings
         Route::post('/settings', [StoreSettingController::class, 'update']);
         Route::put('/settings', [StoreSettingController::class, 'update']);
+
+        // User & Password Reset Management
+        Route::get('/users', [UserController::class, 'index']);
+        Route::post('/users/{id}/reset-password', [UserController::class, 'resetPassword']);
     });
 });

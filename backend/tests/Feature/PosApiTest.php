@@ -25,7 +25,58 @@ class PosApiTest extends TestCase
         ]);
 
         $response->assertStatus(200)
-            ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'role']]);
+            ->assertJsonStructure(['token', 'token_type', 'expires_in', 'user' => ['id', 'name', 'email', 'role']]);
+
+        $token = $response->json('token');
+        $this->assertSame(3, count(explode('.', $token)));
+
+        // Verify JWT works for /api/me
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/me')
+            ->assertStatus(200)
+            ->assertJsonPath('user.email', 'admin@basoaci.com');
+
+        // Verify logout blacklists the token
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/logout')
+            ->assertStatus(200);
+    }
+
+    public function test_admin_can_reset_cashier_password_and_cashier_is_forbidden(): void
+    {
+        $admin = User::where('email', 'admin@basoaci.com')->first();
+        $cashier = User::where('email', 'kasir@basoaci.com')->first();
+
+        // Cashier cannot access /api/users or reset password
+        $this->actingAs($cashier, 'api')
+            ->getJson('/api/users')
+            ->assertStatus(403);
+
+        $this->actingAs($cashier, 'api')
+            ->postJson("/api/users/{$cashier->id}/reset-password", [
+                'password' => 'baru123',
+                'password_confirmation' => 'baru123',
+            ])
+            ->assertStatus(403);
+
+        // Admin can list users and reset cashier password
+        $this->actingAs($admin, 'api')
+            ->getJson('/api/users')
+            ->assertStatus(200)
+            ->assertJsonStructure(['data' => [['id', 'name', 'email', 'role', 'is_active']]]);
+
+        $this->actingAs($admin, 'api')
+            ->postJson("/api/users/{$cashier->id}/reset-password", [
+                'password' => 'kasirbaru123',
+                'password_confirmation' => 'kasirbaru123',
+            ])
+            ->assertStatus(200);
+
+        // Cashier can log in with the new password
+        $this->postJson('/api/login', [
+            'email' => 'kasir@basoaci.com',
+            'password' => 'kasirbaru123',
+        ])->assertStatus(200);
     }
 
     public function test_cashier_can_checkout_and_generate_invoice(): void
@@ -33,7 +84,7 @@ class PosApiTest extends TestCase
         $cashier = User::where('email', 'kasir@basoaci.com')->first();
         $product = Product::where('is_available', true)->first();
 
-        $response = $this->actingAs($cashier, 'sanctum')->postJson('/api/transactions', [
+        $response = $this->actingAs($cashier, 'api')->postJson('/api/transactions', [
             'items' => [
                 [
                     'product_id' => $product->id,
@@ -74,7 +125,7 @@ class PosApiTest extends TestCase
         $product = Product::first();
         $product->update(['is_available' => false]);
 
-        $response = $this->actingAs($cashier, 'sanctum')->postJson('/api/transactions', [
+        $response = $this->actingAs($cashier, 'api')->postJson('/api/transactions', [
             'items' => [
                 [
                     'product_id' => $product->id,
@@ -93,11 +144,11 @@ class PosApiTest extends TestCase
         $cashier = User::where('email', 'kasir@basoaci.com')->first();
         $product = Product::where('is_available', true)->first();
 
-        $initialStats = $this->actingAs($cashier, 'sanctum')->getJson('/api/dashboard/stats');
+        $initialStats = $this->actingAs($cashier, 'api')->getJson('/api/dashboard/stats');
         $initialOmzet = (float) $initialStats->json('today_omzet');
 
         // 1. Checkout
-        $checkout = $this->actingAs($cashier, 'sanctum')->postJson('/api/transactions', [
+        $checkout = $this->actingAs($cashier, 'api')->postJson('/api/transactions', [
             'items' => [
                 ['product_id' => $product->id, 'quantity' => 1],
             ],
@@ -107,18 +158,18 @@ class PosApiTest extends TestCase
         $txId = $checkout->json('data.id_transaksi');
 
         // 2. Check stats -> omzet includes this transaction
-        $stats = $this->actingAs($cashier, 'sanctum')->getJson('/api/dashboard/stats');
+        $stats = $this->actingAs($cashier, 'api')->getJson('/api/dashboard/stats');
         $stats->assertStatus(200);
         $this->assertEquals($initialOmzet + $product->price, (float) $stats->json('today_omzet'));
 
         // 3. Cancel transaction
-        $cancel = $this->actingAs($cashier, 'sanctum')->postJson("/api/transactions/{$txId}/cancel", [
+        $cancel = $this->actingAs($cashier, 'api')->postJson("/api/transactions/{$txId}/cancel", [
             'reason' => 'Pelanggan salah pesan dan minta batal',
         ]);
         $cancel->assertStatus(200);
 
         // 4. Check stats again -> omzet returns to initial
-        $statsAfter = $this->actingAs($cashier, 'sanctum')->getJson('/api/dashboard/stats');
+        $statsAfter = $this->actingAs($cashier, 'api')->getJson('/api/dashboard/stats');
         $this->assertEquals($initialOmzet, (float) $statsAfter->json('today_omzet'));
     }
 
@@ -126,7 +177,7 @@ class PosApiTest extends TestCase
     {
         $admin = User::where('email', 'admin@basoaci.com')->first();
 
-        $response = $this->actingAs($admin, 'sanctum')->get('/api/reports/export-excel?period=today');
+        $response = $this->actingAs($admin, 'api')->get('/api/reports/export-excel?period=today');
 
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

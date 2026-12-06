@@ -1,0 +1,50 @@
+{
+  "feature_names": [
+    "hari_ke",
+    "hari_minggu",
+    "adalah_weekend",
+    "omzet_lag1",
+    "omzet_lag3",
+    "omzet_lag7"
+  ],
+  "target": "omzet",
+  "best_model": "LinearRegression",
+  "train_date_range": [
+    "2026-04-08",
+    "2026-09-19"
+  ],
+  "test_date_range": [
+    "2026-09-20",
+    "2026-10-31"
+  ],
+  "metrics": [
+    {
+      "Model": "Baseline (MA-7)",
+      "MAE_test": 300622,
+      "RMSE_test": 359680,
+      "R2_test": -0.08,
+      "MAPE_test": 20.67
+    },
+    {
+      "Model": "LinearRegression",
+      "MAE_test": 190486,
+      "RMSE_test": 240129,
+      "R2_test": 0.52,
+      "MAPE_test": 13.16
+    },
+    {
+      "Model": "RandomForest",
+      "MAE_test": 200897,
+      "RMSE_test": 259593,
+      "R2_test": 0.44,
+      "MAPE_test": 13.91
+    },
+    {
+      "Model": "GradientBoosting",
+      "MAE_test": 212397,
+      "RMSE_test": 265282,
+      "R2_test": 0.41,
+      "MAPE_test": 14.90
+    }
+  ]
+}

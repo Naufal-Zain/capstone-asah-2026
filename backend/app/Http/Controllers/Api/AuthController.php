@@ -31,14 +31,13 @@ class AuthController extends Controller
             ], 403);
         }
 
-        // Revoke existing tokens for a fresh login session
-        $user->tokens()->delete();
-
-        $token = $user->createToken('pos_auth_token')->plainTextToken;
+        $token = auth('api')->login($user);
 
         return response()->json([
             'message' => 'Login berhasil.',
             'token' => $token,
+            'token_type' => 'bearer',
+            'expires_in' => auth('api')->factory()->getTTL() * 60,
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -48,9 +47,9 @@ class AuthController extends Controller
         ]);
     }
 
-    public function me(Request $request)
+    public function me()
     {
-        $user = $request->user();
+        $user = auth('api')->user();
 
         return response()->json([
             'user' => [
@@ -62,9 +61,27 @@ class AuthController extends Controller
         ]);
     }
 
-    public function logout(Request $request)
+    public function refresh()
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = auth('api')->refresh();
+        $user = auth('api')->setToken($token)->user();
+
+        return response()->json([
+            'token' => $token,
+            'token_type' => 'bearer',
+            'expires_in' => auth('api')->factory()->getTTL() * 60,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+            ],
+        ]);
+    }
+
+    public function logout()
+    {
+        auth('api')->logout();
 
         return response()->json([
             'message' => 'Logout berhasil.',

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Flame, LogOut } from 'lucide-react';
+import { Flame, LogOut, User, Wifi } from 'lucide-react';
 import api from '../api/client';
 
 export default function Navbar({ activeTab, setActiveTab }) {
