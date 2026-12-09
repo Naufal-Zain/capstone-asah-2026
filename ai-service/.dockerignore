@@ -1,0 +1,46 @@
+# Versi & cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Git & CI
+.git/
+.github/
+
+# Rahasia & konfigurasi lokal
+.env
+.env.local
+.env.*.local
+
+# Artefak lokal
+.chroma/
+logs/
+*.log
+notebooks/
+*.ipynb
+.dev/
+temp/
+tmp/
+
+# Dokumentasi & file dev tidak perlu masuk image
+README.md
+DEVNOTES.md
+QUICKSTART.md
+integrasi.md
+tests/
+pytest.ini
+Dockerfile
+docker-compose.yml
+.gitignore
+.dockerignore
+LICENSE
+
+# Artefak model prediksi omzet ikut image (ukurannya kecil).
+# Data mentah tidak perlu masuk image.
+data/

@@ -1,0 +1,32 @@
+{
+  "name": "Kasir Bacitul Terasku",
+  "short_name": "Kasir Bacitul",
+  "description": "Aplikasi kasir mobile-first untuk Bacitul Terasku.",
+  "start_url": "/#pos",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f0e7",
+  "theme_color": "#87410d",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/bacitul-logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/bacitul-logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/bacitul-logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

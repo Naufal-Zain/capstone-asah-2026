@@ -1,0 +1,72 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.tox/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# ChromaDB
+.chroma/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+# Notebook sumber pipeline ML ikut repo
+!notebooks/*.ipynb
+
+# Artefak model
+*.pkl
+# Model prediksi kecil (~2 KB) ikut di-commit agar /ai/forecast langsung jalan
+!models/*.pkl
+*.joblib
+*.h5
+*.onnx
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Data (jangan commit data sensitif)
+data/*
+*.csv
+*.xlsx
+
+# Temporary files
+*.tmp
+*.bak
+*.backup
+temp/
+tmp/

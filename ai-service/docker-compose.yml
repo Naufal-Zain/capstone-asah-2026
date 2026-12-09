@@ -1,0 +1,42 @@
+# Docker Compose untuk Capstone AI Service.
+#
+# Pakai:
+#   cp .env.example .env   # lalu isi GROQ_API_KEY & AI_SERVICE_KEY
+#   docker compose up -d --build
+#   docker compose logs -f
+#
+# Catatan: file .env TIDAK di-copy ke dalam image; nilainya di-inject
+# lewat env_file saat runtime.
+
+services:
+  ai-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: capstone-ai-service:latest
+    container_name: capstone-ai-service
+    ports:
+      - "8001:8000"
+    env_file:
+      - .env
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      # Basis pengetahuan bisa diubah tanpa rebuild image.
+      - ./knowledge:/app/knowledge:ro
+      # Indeks RAG persisten antar restart.
+      - chroma_data:/app/.chroma
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; r=urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3); sys.exit(0 if r.status == 200 else 1)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  chroma_data:

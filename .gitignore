@@ -1,0 +1,27 @@
+# Dependencies
+**/node_modules/
+**/vendor/
+
+# Environment files
+**/.env
+**/.env.backup
+**/.env.production
+
+# Logs and cache
+**/*.log
+**/.phpunit.cache
+**/.oxlintcache
+
+# Build outputs
+**/dist/
+**/public/build
+**/public/hot
+**/public/storage
+
+# IDE and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+localhost.sql
