@@ -185,6 +185,7 @@ class PosApiTest extends TestCase
             ->assertJsonPath('today_omzet', 0);
 
         $this->assertNotEmpty($response->json('category_stats'));
+        $this->assertNotEmpty($response->json('top_products.0.product_name'));
     }
 
     public function test_excel_export_returns_download_stream(): void

@@ -46,7 +46,11 @@ class TransactionItem extends Model
     // Accessors & Mutators for backward compatibility
     public function getProductNameAttribute(): ?string
     {
-        return $this->attributes['nama_produk'] ?? null;
+        // Query agregat sering memakai alias `nama_produk as product_name`.
+        // Utamakan alias tersebut agar hasil selectRaw tidak tertimpa null.
+        return $this->attributes['product_name']
+            ?? $this->attributes['nama_produk']
+            ?? null;
     }
 
     public function setProductNameAttribute(?string $value): void
