@@ -324,17 +324,19 @@ export default function PosCashier() {
                 }`}
               >
                 <div className="relative h-28 w-full shrink-0 overflow-hidden border-b border-gray-100 bg-gray-100 sm:h-32">
-                  {product.image ? (
+                  <div className="grid h-full w-full place-items-center text-gray-300">
+                    {getCategoryIcon(product.category?.slug, 'h-7 w-7')}
+                  </div>
+                  {product.image && (
                     <img
                       src={mediaUrl(product.image)}
                       alt=""
                       loading="lazy"
-                      className={`h-full w-full object-cover ${isOutOfStock ? 'opacity-60 grayscale' : ''}`}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                      className={`absolute inset-0 h-full w-full object-cover ${isOutOfStock ? 'opacity-60 grayscale' : ''}`}
                     />
-                  ) : (
-                    <div className="grid h-full w-full place-items-center text-gray-300">
-                      {getCategoryIcon(product.category?.slug, 'h-7 w-7')}
-                    </div>
                   )}
 
                   {isOutOfStock && (

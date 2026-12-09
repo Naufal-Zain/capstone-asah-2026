@@ -373,18 +373,20 @@ export default function Products() {
               className={`rounded-xl border bg-white p-3.5 ${!p.is_available ? 'border-gray-200 bg-gray-50/70' : 'border-gray-200'}`}
             >
               <div className="flex items-start gap-3">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
-                  {p.image ? (
+                <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+                  <div className="grid h-full w-full place-items-center text-gray-400">
+                    <Utensils className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+                  </div>
+                  {p.image && (
                     <img
                       src={mediaUrl(p.image)}
                       alt=""
                       loading="lazy"
-                      className={`h-full w-full object-cover ${!p.is_available ? 'opacity-60 grayscale' : ''}`}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                      className={`absolute inset-0 h-full w-full object-cover ${!p.is_available ? 'opacity-60 grayscale' : ''}`}
                     />
-                  ) : (
-                    <div className="grid h-full w-full place-items-center text-gray-400">
-                      <Utensils className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-                    </div>
                   )}
                 </div>
 
@@ -604,7 +606,12 @@ export default function Products() {
             <div className="flex items-center gap-3">
               <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-dashed border-gray-300 bg-gray-50">
                 {imagePreview ? (
-                  <img src={imagePreview} alt="Pratinjau foto menu" className="h-full w-full object-cover" />
+                  <img
+                    src={imagePreview}
+                    alt="Pratinjau foto menu"
+                    onError={() => setImagePreview(null)}
+                    className="h-full w-full object-cover"
+                  />
                 ) : (
                   <div className="grid h-full w-full place-items-center text-gray-400">
                     <ImagePlus className="h-6 w-6" strokeWidth={1.5} aria-hidden="true" />
