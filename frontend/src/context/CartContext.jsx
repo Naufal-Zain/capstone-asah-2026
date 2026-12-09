@@ -1,26 +1,16 @@
 import React, { createContext, useContext, useState, useMemo } from 'react';
-<<<<<<< HEAD
-=======
 import { useToast } from '../components/ui/ToastProvider';
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
 
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
-<<<<<<< HEAD
-=======
   const toast = useToast();
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
   const [items, setItems] = useState([]);
   const [orderNotes, setOrderNotes] = useState('');
 
   const addToCart = (product, qty = 1, notes = '') => {
     if (!product.is_available) {
-<<<<<<< HEAD
-      alert(`Maaf, menu ${product.name} sedang habis.`);
-=======
       toast.error(`Maaf, menu ${product.name} sedang habis.`);
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
       return;
     }
 

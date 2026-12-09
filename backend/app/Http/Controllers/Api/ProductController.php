@@ -101,10 +101,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'cost_price' => 'nullable|numeric|min:0',
             'image' => 'nullable|image|max:2048',
-<<<<<<< HEAD
-=======
             'remove_image' => 'nullable|boolean',
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
             'is_available' => 'nullable|boolean',
         ]);
 
@@ -113,14 +110,11 @@ class ProductController extends Controller
                 Storage::disk('public')->delete($product->image);
             }
             $product->image = $request->file('image')->store('products', 'public');
-<<<<<<< HEAD
-=======
         } elseif ($request->boolean('remove_image') && $product->image) {
             if (Storage::disk('public')->exists($product->image)) {
                 Storage::disk('public')->delete($product->image);
             }
             $product->image = null;
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
         }
 
         $product->category_id = $validated['category_id'];

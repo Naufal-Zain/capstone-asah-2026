@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-<<<<<<< HEAD
-=======
 @theme {
   --font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;
@@ -75,34 +73,21 @@
   --shadow-2xl: 0 24px 48px -16px rgb(33 28 23 / 0.2);
 }
 
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
 @layer base {
   * {
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
-<<<<<<< HEAD
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-=======
     background-color: var(--color-slate-50);
     color: var(--color-gray-900);
     font-family: var(--font-sans);
     font-feature-settings: "tnum" 1;
     -webkit-font-smoothing: antialiased;
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
     user-select: none;
     -webkit-user-select: none;
   }
 
-<<<<<<< HEAD
-  input, textarea, select {
-    user-select: text;
-    -webkit-user-select: text;
-  }
-=======
   input,
   textarea,
   select {
@@ -273,7 +258,6 @@
   .nota-rule {
     border-top: 1px dashed var(--color-gray-300);
   }
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
 }
 
 /* Custom scrollbar for horizontal categories */
@@ -285,14 +269,6 @@
   scrollbar-width: none;
 }
 
-<<<<<<< HEAD
-/* Print Receipt styles */
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #printable-receipt, #printable-receipt * {
-=======
 /* Consistent keyboard focus indicator for accessibility */
 :focus-visible {
   outline: 2px solid var(--color-amber-700);
@@ -389,23 +365,16 @@
   }
   #printable-receipt,
   #printable-receipt * {
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
     visibility: visible;
   }
   #printable-receipt {
     position: absolute;
     left: 0;
     top: 0;
-<<<<<<< HEAD
-    width: 100%;
-    margin: 0;
-    padding: 10px;
-=======
     width: 80mm;
     max-width: 100%;
     margin: 0;
     padding: 0;
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
     background: white;
     color: black;
   }

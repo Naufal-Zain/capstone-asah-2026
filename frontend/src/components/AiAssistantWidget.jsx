@@ -1,9 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-<<<<<<< HEAD
-import { MessageSquare, X, Send, Loader2, Sparkles } from 'lucide-react';
-=======
 import { X, Send, Loader2, Sparkles } from 'lucide-react';
->>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
 import api from '../api/client';
 
 export default function AiAssistantWidget() {
