@@ -1,8 +1,9 @@
 """Prediksi omzet harian dari artefak hasil latih notebook CRISP-DM.
 
 Artefak dibuat oleh `python -m scripts.train_model` dan berisi model sklearn
-plus fitur lag yang dibutuhkan. Modul ini hanya melakukan inferensi (tanpa
-pandas) supaya image runtime tetap ringan.
+plus fitur lag yang dibutuhkan. Inferensi tidak membutuhkan pandas, kecuali
+artefak dari notebook menyimpan nama fitur: saat itu pandas diimpor hanya
+untuk membungkus satu baris agar sklearn tidak memperingatkan.
 
 Catatan penting:
 - Peramalan bersifat rekursif: prediksi hari ke-1 dipakai sebagai lag untuk
@@ -99,6 +100,26 @@ def _riwayat_default(artefak: dict) -> list[dict]:
     return riwayat
 
 
+def _prediksi_satu(model, fitur: list[str], baris: dict) -> float:
+    """Prediksi satu baris tanpa memicu peringatan nama fitur sklearn.
+
+    Artefak dari notebook dilatih dengan DataFrame sehingga model menyimpan
+    `feature_names_in_`; artefak dari `scripts/train_model.py` dilatih dengan
+    numpy. Keduanya harus bisa dipakai tanpa warning.
+    """
+    kolom = getattr(model, "feature_names_in_", None)
+    if kolom is not None:
+        try:
+            import pandas as pd
+        except ImportError:
+            # Runtime tanpa pandas: lepas nama fitur (urutan tetap dikunci artefak).
+            del model.feature_names_in_
+        else:
+            kolom = list(kolom)
+            return float(model.predict(pd.DataFrame([baris], columns=kolom))[0])
+    return float(model.predict([[baris[f] for f in fitur]])[0])
+
+
 def predict(
     hari: int = 7,
     mulai: str | None = None,
@@ -190,7 +211,7 @@ def predict(
             "omzet_lag3": lag3,
             "omzet_lag7": lag7,
         }
-        pred = float(model.predict([[baris[f] for f in fitur]])[0])
+        pred = _prediksi_satu(model, fitur, baris)
         pred = max(0.0, pred)
 
         estimasi_transaksi = int(round(pred / aov)) if aov > 0 else 0

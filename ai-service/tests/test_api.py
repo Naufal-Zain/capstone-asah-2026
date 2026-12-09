@@ -391,6 +391,41 @@ def test_forecast_default_memakai_riwayat_artefak(client):
     assert all(item["estimasi_transaksi"] >= 0 for item in body["forecast"])
 
 
+def test_forecast_tidak_memunculkan_warning_nama_fitur(client):
+    import warnings
+
+    from app import forecast
+
+    if forecast.load() is None:
+        pytest.skip("artefak model belum ada; jalankan scripts.train_model")
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        r = client.post("/ai/forecast", json={"hari": 7}, headers=KEY)
+
+    assert r.status_code == 200, r.text
+    assert not [w for w in caught if "feature names" in str(w.message)]
+
+
+def test_prediksi_satu_mendukung_model_bernama_kolom():
+    import warnings
+
+    import pandas as pd
+    from sklearn.linear_model import LinearRegression
+
+    from app import forecast
+
+    X = pd.DataFrame({"a": [1.0, 2.0, 3.0, 4.0], "b": [0.0, 1.0, 0.0, 1.0]})
+    model = LinearRegression().fit(X, [2.0, 4.0, 6.0, 8.0])
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        hasil = forecast._prediksi_satu(model, ["a", "b"], {"a": 5.0, "b": 1.0})
+
+    assert hasil == pytest.approx(10.0)
+    assert not caught
+
+
 def test_forecast_memakai_riwayat_dari_pemanggil(client):
     r = client.post(
         "/ai/forecast",
