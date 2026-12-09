@@ -68,6 +68,31 @@ return new class extends Migration
             return;
         }
 
+        // PostgreSQL: skema berbeda dari MySQL, jadi tidak memakai ALTER versi MySQL.
+        if (DB::getDriverName() === 'pgsql') {
+            if (Schema::hasColumn('transaction_items', 'transaction_id')) {
+                DB::statement('ALTER TABLE transaction_items DROP CONSTRAINT IF EXISTS transaction_items_transaction_id_foreign');
+                DB::statement('ALTER TABLE transaction_items DROP COLUMN transaction_id');
+            }
+
+            if (Schema::hasColumn('transactions', 'id')) {
+                DB::statement('ALTER TABLE transactions DROP CONSTRAINT IF EXISTS transactions_pkey');
+                DB::statement('ALTER TABLE transactions DROP COLUMN id');
+                DB::statement('ALTER TABLE transactions ADD PRIMARY KEY (id_transaksi)');
+                DB::statement('ALTER TABLE transactions DROP CONSTRAINT IF EXISTS transactions_id_transaksi_unique');
+            }
+
+            Schema::table('transaction_items', function (Blueprint $table) {
+                $table->foreign('id_transaksi')
+                    ->references('id_transaksi')
+                    ->on('transactions')
+                    ->cascadeOnDelete()
+                    ->cascadeOnUpdate();
+            });
+
+            return;
+        }
+
         // MySQL / MariaDB: preserve existing data
         if (Schema::hasColumn('transaction_items', 'transaction_id')) {
             Schema::table('transaction_items', function (Blueprint $table) {
@@ -100,6 +125,25 @@ return new class extends Migration
     public function down(): void
     {
         if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
+        if (DB::getDriverName() === 'pgsql') {
+            Schema::table('transaction_items', function (Blueprint $table) {
+                $table->dropForeign(['id_transaksi']);
+            });
+
+            DB::statement('ALTER TABLE transactions DROP CONSTRAINT IF EXISTS transactions_pkey');
+            DB::statement('ALTER TABLE transactions ADD COLUMN id BIGSERIAL PRIMARY KEY');
+            DB::statement('ALTER TABLE transactions ADD CONSTRAINT transactions_id_transaksi_unique UNIQUE (id_transaksi)');
+
+            Schema::table('transaction_items', function (Blueprint $table) {
+                $table->foreignId('transaction_id')->nullable()->constrained()->cascadeOnDelete();
+                $table->index('transaction_id');
+            });
+
+            DB::statement('UPDATE transaction_items ti SET transaction_id = t.id FROM transactions t WHERE t.id_transaksi = ti.id_transaksi');
+
             return;
         }
 

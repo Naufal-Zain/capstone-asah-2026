@@ -1,22 +1,279 @@
 @import "tailwindcss";
 
+<<<<<<< HEAD
+=======
+@theme {
+  --font-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+
+  /* Warm paper neutrals: warung table, receipt paper, ink. */
+  --color-white: #fffcf6;
+  --color-slate-50: #f5f0e7;
+  --color-slate-100: #eee7db;
+  --color-slate-200: #e3dacd;
+  --color-slate-300: #d3c7b7;
+  --color-slate-400: #a89884;
+  --color-slate-500: #756658;
+  --color-slate-600: #5f5245;
+  --color-slate-700: #4b4036;
+  --color-slate-800: #36302a;
+  --color-slate-900: #211c17;
+
+  --color-gray-50: #faf7f1;
+  --color-gray-100: #f3ede4;
+  --color-gray-200: #e7ded1;
+  --color-gray-300: #d5c9b8;
+  --color-gray-400: #9c8e7c;
+  --color-gray-500: #756658;
+  --color-gray-600: #5f5245;
+  --color-gray-700: #4b4036;
+  --color-gray-800: #36302a;
+  --color-gray-900: #211c17;
+
+  /* Amber stays the brand accent, closer to chili oil than neon orange. */
+  --color-amber-50: #fdf7ea;
+  --color-amber-100: #f8e8c9;
+  --color-amber-200: #f0d397;
+  --color-amber-300: #e5b75c;
+  --color-amber-400: #d79a2e;
+  --color-amber-500: #bd7414;
+  --color-amber-600: #a3540f;
+  --color-amber-700: #87410d;
+  --color-amber-800: #6b340e;
+  --color-amber-900: #552b0f;
+
+  --color-emerald-50: #f1f7f2;
+  --color-emerald-100: #dfeee3;
+  --color-emerald-600: #356b4a;
+  --color-emerald-700: #2b573c;
+
+  --color-blue-50: #f1f5f6;
+  --color-blue-100: #e1eaec;
+  --color-blue-600: #406472;
+  --color-blue-700: #34505b;
+
+  --color-red-50: #fdf2f0;
+  --color-red-100: #f9dfdc;
+  --color-red-200: #f3c8c2;
+  --color-red-600: #b42318;
+  --color-red-700: #941c13;
+
+  /* Softer corners and quieter depth. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1rem;
+
+  --shadow-2xs: 0 1px 1px rgb(33 28 23 / 0.03);
+  --shadow-xs: 0 1px 2px rgb(33 28 23 / 0.05);
+  --shadow-sm: 0 1px 3px rgb(33 28 23 / 0.06);
+  --shadow-md: 0 3px 8px -2px rgb(33 28 23 / 0.08);
+  --shadow-lg: 0 8px 20px -8px rgb(33 28 23 / 0.12);
+  --shadow-xl: 0 16px 36px -12px rgb(33 28 23 / 0.16);
+  --shadow-2xl: 0 24px 48px -16px rgb(33 28 23 / 0.2);
+}
+
+>>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
 @layer base {
   * {
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
+<<<<<<< HEAD
     background-color: #f8fafc;
     color: #0f172a;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+=======
+    background-color: var(--color-slate-50);
+    color: var(--color-gray-900);
+    font-family: var(--font-sans);
+    font-feature-settings: "tnum" 1;
+    -webkit-font-smoothing: antialiased;
+>>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
     user-select: none;
     -webkit-user-select: none;
   }
 
+<<<<<<< HEAD
   input, textarea, select {
     user-select: text;
     -webkit-user-select: text;
   }
+=======
+  input,
+  textarea,
+  select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  ::selection {
+    background: var(--color-amber-200);
+    color: var(--color-gray-900);
+  }
+}
+
+@layer components {
+  .app-panel {
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-white);
+    padding: 1rem;
+    box-shadow: var(--shadow-2xs);
+  }
+
+  .app-surface {
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-white);
+  }
+
+  .app-surface-muted {
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-gray-50);
+  }
+
+  .app-title {
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-gray-900);
+  }
+
+  .app-section-title {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--color-gray-900);
+  }
+
+  .app-meta {
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-gray-500);
+  }
+
+  .app-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app-display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .app-input {
+    width: 100%;
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-gray-50);
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-gray-900);
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .app-input::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  .app-input:focus {
+    border-color: var(--color-amber-700);
+    background-color: var(--color-white);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(135 65 13 / 0.14);
+  }
+
+  .app-primary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-amber-700);
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-white);
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .app-primary:hover {
+    background-color: var(--color-amber-800);
+  }
+
+  .app-primary:disabled {
+    opacity: 0.5;
+  }
+
+  .app-secondary {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-white);
+    padding: 0.5rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-gray-700);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .app-secondary:hover {
+    background-color: var(--color-gray-50);
+  }
+
+  .app-chip {
+    display: inline-flex;
+    min-height: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid var(--color-gray-200);
+    border-radius: 0.625rem;
+    background-color: var(--color-white);
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-gray-600);
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .app-chip:not(.app-chip-active):hover {
+    background-color: var(--color-gray-50);
+  }
+
+  .app-chip-active {
+    border-color: var(--color-amber-700);
+    background-color: var(--color-amber-700);
+    color: var(--color-white);
+  }
+
+  .nota-rule {
+    border-top: 1px dashed var(--color-gray-300);
+  }
+>>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
 }
 
 /* Custom scrollbar for horizontal categories */
@@ -28,21 +285,127 @@
   scrollbar-width: none;
 }
 
+<<<<<<< HEAD
 /* Print Receipt styles */
 @media print {
   body * {
     visibility: hidden;
   }
   #printable-receipt, #printable-receipt * {
+=======
+/* Consistent keyboard focus indicator for accessibility */
+:focus-visible {
+  outline: 2px solid var(--color-amber-700);
+  outline-offset: 2px;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Modal / bottom-sheet entrance animations (replaces unsupported `animate-in` utilities) */
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-in {
+  animation: modal-in 0.2s ease-out both;
+}
+
+.animate-sheet-up {
+  animation: sheet-up 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-toast-in {
+  animation: toast-in 0.2s ease-out both;
+}
+
+/* Expands the tap area of compact icon buttons without changing visual size. */
+.touch-target {
+  position: relative;
+}
+
+.touch-target::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+}
+
+/* iOS Safari zooms into inputs with font-size < 16px. Keep mobile typing comfortable. */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Print Receipt styles (thermal-friendly 80mm width) */
+@media print {
+  @page {
+    margin: 4mm;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+  #printable-receipt,
+  #printable-receipt * {
+>>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
     visibility: visible;
   }
   #printable-receipt {
     position: absolute;
     left: 0;
     top: 0;
+<<<<<<< HEAD
     width: 100%;
     margin: 0;
     padding: 10px;
+=======
+    width: 80mm;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+>>>>>>> 0da1a5300e0ec4204f53649925235779da837b03
     background: white;
     color: black;
   }
