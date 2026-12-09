@@ -173,6 +173,20 @@ class PosApiTest extends TestCase
         $this->assertEquals($initialOmzet, (float) $statsAfter->json('today_omzet'));
     }
 
+    public function test_dashboard_category_stats_falls_back_to_all_time_when_date_empty(): void
+    {
+        $admin = User::where('email', 'admin@basoaci.com')->first();
+
+        $response = $this->actingAs($admin, 'api')
+            ->getJson('/api/dashboard/stats?date=2000-01-01');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('category_stats_all_time', true)
+            ->assertJsonPath('today_omzet', 0);
+
+        $this->assertNotEmpty($response->json('category_stats'));
+    }
+
     public function test_excel_export_returns_download_stream(): void
     {
         $admin = User::where('email', 'admin@basoaci.com')->first();

@@ -59,6 +59,9 @@ class DashboardController extends Controller
         }
 
         // 5. Komposisi omzet per kategori menu (Makanan, Minuman, Topping, dll.)
+        //    Sama seperti menu terlaris: bila tanggal target belum ada penjualan,
+        //    tampilkan agregat semua waktu agar kartu tidak kosong tanpa konteks.
+        $categoryStatsAllTime = false;
         $categoryStatsRaw = TransactionItem::whereHas('transaction', function ($q) use ($targetDate) {
             $q->where('payment_status', 'paid')
                 ->where('tanggal_order', $targetDate);
@@ -67,6 +70,17 @@ class DashboardController extends Controller
             ->groupBy('kategori')
             ->orderByRaw('SUM(total_harga_item) DESC')
             ->get();
+
+        if ($categoryStatsRaw->isEmpty()) {
+            $categoryStatsAllTime = true;
+            $categoryStatsRaw = TransactionItem::whereHas('transaction', function ($q) {
+                $q->where('payment_status', 'paid');
+            })
+                ->selectRaw('kategori, COUNT(*) as jumlah_item, SUM(quantity_produk) as total_qty, SUM(total_harga_item) as omzet')
+                ->groupBy('kategori')
+                ->orderByRaw('SUM(total_harga_item) DESC')
+                ->get();
+        }
 
         $totalCategoryOmzet = (float) $categoryStatsRaw->sum('omzet');
         $categoryStats = $categoryStatsRaw->map(function ($row) use ($totalCategoryOmzet) {
@@ -115,6 +129,7 @@ class DashboardController extends Controller
             ],
             'channel_stats' => $channelStats,
             'category_stats' => $categoryStats,
+            'category_stats_all_time' => $categoryStatsAllTime,
             'top_products' => $topProducts,
             'recent_transactions' => $recentTransactions,
         ]);

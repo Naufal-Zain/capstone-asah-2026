@@ -243,6 +243,11 @@ export default function Dashboard({ setActiveTab }) {
                 </p>
               </div>
             ))}
+            {stats.category_stats_all_time && (
+              <p className="pt-1 text-xs text-gray-500">
+                Belum ada penjualan hari ini; menampilkan total semua waktu.
+              </p>
+            )}
           </div>
         ) : (
           <div className="py-8 text-center text-xs text-gray-500">
