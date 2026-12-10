@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import api from '../api/client';
 import { formatDate, formatRupiah } from '../utils/formatters';
-import { TrendingUp, RefreshCw, AlertCircle, Info } from 'lucide-react';
+import { TrendingUp, RefreshCw, AlertCircle, Info, ExternalLink } from 'lucide-react';
 
 export default function AiForecastCard() {
   const [data, setData] = useState(null);
@@ -62,14 +62,27 @@ export default function AiForecastCard() {
             </p>
           </div>
         </div>
-        <button
-          onClick={loadForecast}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50"
-          aria-label="Muat ulang prediksi"
-          title="Muat ulang prediksi"
-        >
-          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <a
+            href="https://bacitul.streamlit.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+            aria-label="Buka dashboard analitik Streamlit"
+            title="Buka dashboard analitik Streamlit"
+          >
+            <span>Streamlit</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+          <button
+            onClick={loadForecast}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50"
+            aria-label="Muat ulang prediksi"
+            title="Muat ulang prediksi"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       {error ? (
