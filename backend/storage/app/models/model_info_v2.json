@@ -11,40 +11,40 @@
   "best_model": "LinearRegression",
   "train_date_range": [
     "2026-04-08",
-    "2026-09-19"
+    "2026-10-17"
   ],
   "test_date_range": [
-    "2026-09-20",
-    "2026-10-31"
+    "2026-10-18",
+    "2026-12-05"
   ],
   "metrics": [
     {
       "Model": "Baseline (MA-7)",
-      "MAE_test": 300622,
-      "RMSE_test": 359680,
-      "R2_test": -0.08,
-      "MAPE_test": 20.67
+      "MAE_test": 377729,
+      "RMSE_test": 450636,
+      "R2_test": -0.0708,
+      "MAPE_test": 24.13
     },
     {
       "Model": "LinearRegression",
-      "MAE_test": 190486,
-      "RMSE_test": 240129,
-      "R2_test": 0.52,
-      "MAPE_test": 13.16
+      "MAE_test": 207560,
+      "RMSE_test": 286066,
+      "R2_test": 0.5685,
+      "MAPE_test": 12.12
     },
     {
       "Model": "RandomForest",
-      "MAE_test": 200897,
-      "RMSE_test": 259593,
-      "R2_test": 0.44,
-      "MAPE_test": 13.91
+      "MAE_test": 256380,
+      "RMSE_test": 337333,
+      "R2_test": 0.4,
+      "MAPE_test": 15.02
     },
     {
       "Model": "GradientBoosting",
-      "MAE_test": 212397,
-      "RMSE_test": 265282,
-      "R2_test": 0.41,
-      "MAPE_test": 14.90
+      "MAE_test": 249258,
+      "RMSE_test": 329177,
+      "R2_test": 0.4286,
+      "MAPE_test": 15.01
     }
   ]
 }

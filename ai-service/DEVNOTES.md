@@ -82,7 +82,7 @@
   signature embedding disimpan di metadata koleksi (auto-rebuild bila berubah)
 - `app/rag/embedder.py`: stopword ID/EN + `EMBEDDING_DIM=4096` untuk mengurangi
   tabrakan hash
-- `RAG_MIN_SCORE` dikalibrasi 0.10 -> 0.25 (`scripts/calibrate_rag.py`)
+- `RAG_MIN_SCORE` dikalibrasi 0.10 -> 0.20 (`scripts/calibrate_rag.py`)
 - `tests/test_api.py` + `pytest.ini`: 19 test (auth, cache, fallback, routing
   intent, RAG gate)
 - Dependensi dev/opsional (kini disatukan ke `requirements.txt`)
@@ -110,37 +110,30 @@
 - `threading.Lock` di `RateLimiter` + retry 429/5xx
 - Logging per request + `X-Request-ID`
 - `/health` informatif (intent backend, signature embedding, status auth)
-- `pytest` 44 test + mock Groq
+- `pytest` 46 test + mock Groq
 - Metadata signature embedding di koleksi Chroma (auto-rebuild)
 - Validasi silang `RingkasanData`
 - `Dockerfile` + `docker-compose.yml` (non-root, healthcheck)
-- CI GitHub Actions (pytest + docker build) — *file siap, menunggu token `workflow`*
-- Uji kontrak dengan 5.707 transaksi asli (`scripts/check_contract.py`)
+- Uji kontrak dengan data transaksi asli (`LAPORAN_UJI_KONTRAK.md`)
 - Model prediksi omzet dilatih dari data asli + `POST /ai/forecast`
 - Asisten terpadu LLM + RAG + model prediksi (`app/assistant.py`)
 
 ### 🔴 Berikutnya (P3 / sebelum go-live)
 1. **Samakan nama produk** master (`products`) dengan `transaction_items.nama_produk`
    ("Paket 15K".."Paket 27K") — lihat `LAPORAN_UJI_KONTRAK.md` temuan #3
-2. **Kirim `riwayat` 7 hari** dari Laravel ke `/ai/chat` agar lag prediksi
-   mengikuti transaksi terbaru (tanpa ini, dipakai riwayat di artefak)
-3. **Ganti/perbarui knowledge base** agar cocok dengan master produk final
-4. Metrics/dashboard (Prometheus/Grafana) + alert saat LLM sering gagal
-5. Rate limit terdistribusi (Redis) bila jalan multi-worker
-6. Git LFS untuk `notebooks/*.ipynb` bila ingin di-commit
+2. **Ganti/perbarui knowledge base** bila nama/harga produk final berubah
+3. Metrics/dashboard (Prometheus/Grafana) + alert saat LLM sering gagal
+4. Rate limit terdistribusi (Redis) bila jalan multi-worker
+5. Git LFS untuk `notebooks/*.ipynb` bila ingin di-commit
+6. CI GitHub Actions (pytest + docker build) — workflow **belum dikonfigurasi**
+7. UAT dengan pemilik UMKM + deployment publik
 
 ## Known Issues
 
 1. **Git repo sebelumnya di C:\Users\Asus** - sudah dipindah ke proyek
-2. **Dependencies belum terpasang** - perlu `pip install -r requirements.txt`
-3. **Knowledge base sebagian CONTOH** - perlu diganti dengan data asli:
-   - `sop_kasir.md`
-   - `panduan_aplikasi.md`
-   - `menu.md` (harga topping belum lengkap)
-   - `cara_baca_prediksi.md` (metrik percobaan)
-
-4. **Notebooks belum di .gitignore** - 1.6 MB, pertimbangkan Git LFS
-5. **Tidak ada .gitattributes** - line ending inconsistent (LF vs CRLF)
+2. **Knowledge base sudah 42 chunk data asli** (`menu`, `sop_kasir`, `panduan_aplikasi`, `faq`, `insight_bisnis`); selaraskan bila master produk final berubah
+3. **Notebooks belum di .gitignore** - 1.6 MB, pertimbangkan Git LFS
+4. **Tidak ada .gitattributes** - line ending inconsistent (LF vs CRLF)
 
 ## Security Checklist Before Production
 

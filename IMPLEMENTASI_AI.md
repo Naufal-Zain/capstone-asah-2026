@@ -200,7 +200,7 @@ curl -X POST http://localhost:8000/api/ai/chat \
 - AI Service harus listen `127.0.0.1` saja (tidak diekspos ke publik)
 - Rotate `GROQ_API_KEY` bila pernah ter-commit
 - Monitor rate limit Groq (gratis: 30 request/menit)
-- Knowledge base `ai-service/knowledge/*.md` masih CONTOH — ganti dengan data asli
+- Knowledge base `ai-service/knowledge/*.md` sudah berisi data asli (42 chunk: menu, SOP, panduan, FAQ, insight); perbarui bila dokumen berubah
 
 ---
 

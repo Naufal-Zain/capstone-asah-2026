@@ -11,9 +11,9 @@ logger = logging.getLogger(__name__)
 def min_score() -> float:
     """Ambang skor dibaca per request agar perubahan .env tidak perlu restart modul."""
     try:
-        return float(os.getenv("RAG_MIN_SCORE", "0.25"))
+        return float(os.getenv("RAG_MIN_SCORE", "0.20"))
     except ValueError:
-        return 0.25
+        return 0.20
 
 RAG_SYSTEM = """Kamu adalah asisten informasi usaha kuliner UMKM.
 Jawab HANYA berdasarkan blok KONTEKS. Jika jawabannya tidak ada di KONTEKS, katakan

@@ -168,15 +168,15 @@ Lihat **[README.md](README.md)** untuk:
 - Instalasi Windows tanpa C++ Build Tools
 - Log per request + `X-Request-ID`
 - Validasi silang data penjualan (rata-rata, omzet produk, periode, kanal)
-- Model prediksi omzet dilatih dari data asli (MAPE 13,16%) + `POST /ai/forecast`
+- Model prediksi omzet dilatih dari data asli (MAPE 12,12%) + `POST /ai/forecast`
 - Asisten terpadu LLM + RAG + model prediksi (`/ai/chat`)
-- 44 test otomatis (`pytest`) + CI GitHub Actions
+- 46 test otomatis (`pytest`, dijalankan manual — belum ada CI)
 - `Dockerfile` + `docker-compose` (non-root, healthcheck)
 
 ⚠️ **Belum produksi-ready:**
-- Beberapa knowledge base masih CONTOH
+- UAT dengan pemilik UMKM dan deployment publik belum dilakukan
 - Nama produk master belum disamakan dengan data historis
-- Prediksi/stok belum disambungkan ke payload Laravel
+- Estimasi stok masih perkiraan dari konversi porsi, belum validasi dapur
 
 Lihat **Roadmap** di README.md untuk rencana hardening.
 

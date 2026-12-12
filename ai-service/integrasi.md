@@ -2,7 +2,7 @@
 
 > Dokumen ini menjelaskan cara menghubungkan **Capstone AI Service (FastAPI)** ke aplikasi POS **Laravel (backend)** + **ReactJS (frontend)**.
 >
-> Status: rencana integrasi. Beberapa prasyarat di AI Service belum selesai — lihat [Prasyarat](#-prasyarat-sebelum-integrasi).
+> Status: sudah diterapkan (Desember 2026). Prasyarat dan statusnya diperbarui pada 13 Desember 2026.
 
 ---
 
@@ -97,21 +97,21 @@ React **tidak** memanggil AI Service langsung. Semua request lewat Laravel agar:
 
 ## ⚠️ Prasyarat Sebelum Integrasi
 
-Integrasi bisa berjalan, tetapi fitur belum "100%" sampai item berikut beres:
+Integrasi sudah berjalan. Rincian prasyarat (diperbarui 13 Desember 2026):
 
 | Prioritas | Item | Status |
 |---|---|---|
-| ✅ | `POST /ai/chat` 500 karena `models/*.pkl` tidak ada | **Selesai** - klasifikasi intent memakai aturan kata kunci, tanpa file model |
+| ✅ | `POST /ai/chat` 500 karena `models/*.pkl` tidak ada | **Selesai** — klasifikasi intent memakai aturan kata kunci; model prediksi dimuat terpisah dari `models/` |
 | ✅ | `chromadb` belum ada di `requirements.txt` | **Selesai** — `chromadb==1.5.9` (tanpa C++) |
 | ✅ | Belum ada autentikasi `X-API-Key` | **Selesai** — `app/auth.py`, semua endpoint mahal diproteksi |
 | ✅ | `POST /ai/rag/reindex` terbuka | **Selesai** — butuh `X-API-Key` |
-| ✅ | Threshold RAG `0.10` terlalu longgar | **Selesai** — dikalibrasi ke `0.25` |
-| 🟡 | Knowledge base SOP/panduan masih CONTOH | Belum — jawaban bisa menyesatkan |
-| 🟡 | Belum ada Dockerfile/compose nyata | Belum — deployment manual |
+| ✅ | Threshold RAG `0.10` terlalu longgar | **Selesai** — dikalibrasi ke `0.20` |
+| ✅ | Knowledge base SOP/panduan masih CONTOH | **Selesai** — 42 chunk dari menu, SOP, panduan, FAQ, dan insight bisnis |
+| ✅ | Belum ada Dockerfile/compose nyata | **Selesai** — `Dockerfile` + `docker-compose.yml` dengan healthcheck |
 | ✅ | Belum ada logging/observability | **Sebagian** — log per request + `X-Request-ID`, belum metrics |
 | ✅ | Tidak ada validasi konsistensi data | **Selesai** — payload tidak konsisten ditolak `422` (lihat §Validasi) |
 
-**Rekomendasi:** lanjutkan integrasi Laravel; isi `AI_SERVICE_KEY` di kedua sisi.
+**Catatan:** pastikan `AI_SERVICE_KEY` sama di `ai-service/.env` dan `backend/.env`.
 
 ### Validasi payload (`422`)
 
@@ -175,8 +175,8 @@ Semua angka **wajib** dikirim sebagai number (bukan string).
     ],
     "model_prediksi": {
       "nama_model": "Linear Regression",
-      "mape": 13.16,
-      "mae": 190486
+      "mape": 12.12,
+      "mae": 207560
     },
     "estimasi_stok_7_hari": [
       { "bahan": "Paket 22K", "kebutuhan": 115, "satuan": "porsi" }
@@ -212,7 +212,7 @@ Response (pertanyaan prediksi memakai asisten terpadu):
 
 ```json
 {
-  "jawaban": "Estimasi omzet 7 hari ke depan Rp10.940.843 (MAPE 13,16%)...",
+  "jawaban": "Estimasi omzet 7 hari ke depan Rp10.329.989 (MAPE 12,12%)...",
   "intent": "tanya_penjualan",
   "confidence": 0.75,
   "sumber": "llm",
@@ -326,7 +326,7 @@ bila file tersedia. Kegagalan klasifikasi ditangkap dan menghasilkan
 
 - `requirements.txt` memuat `chromadb==1.5.9` (wheel prebuilt, tanpa C++ Build Tools).
 - `sentence-transformers` tersedia sebagai baris opsional (dikomentari) di `requirements.txt`.
-- `RAG_MIN_SCORE=0.25` hasil kalibrasi backend hashing (`python -m scripts.calibrate_rag`).
+- `RAG_MIN_SCORE=0.20` hasil kalibrasi backend hashing (`python -m scripts.calibrate_rag`); kalibrasi ulang bila jumlah dokumen berubah (kini 42 chunk).
 - `.env.example` tidak berisi key asli.
 - Path `knowledge/`, `.chroma/`, `models/`, `data/` di-anchor ke root proyek, bukan CWD.
 
@@ -504,8 +504,8 @@ class AiSummaryBuilder
     {
         return [
             'nama_model' => 'Linear Regression',
-            'mape' => 13.16,
-            'mae' => 190486,
+            'mape' => 12.12,
+            'mae' => 207560,
         ];
     }
 
@@ -819,7 +819,7 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY}
       AI_SERVICE_KEY: ${AI_SERVICE_KEY}
       EMBEDDING_BACKEND: hashing
-      RAG_MIN_SCORE: "0.25"
+      RAG_MIN_SCORE: "0.20"
     volumes:
       - chroma_data:/app/.chroma
       - ./ai-service/knowledge:/app/knowledge:ro
@@ -833,7 +833,7 @@ volumes:
 ### Dockerfile AI Service (ringkas)
 
 ```dockerfile
-FROM python:3.11-slim
+FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

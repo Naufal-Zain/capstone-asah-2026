@@ -10,7 +10,7 @@ os.environ["AI_SERVICE_KEY"] = "test-key"
 os.environ["EMBEDDING_BACKEND"] = "hashing"
 os.environ["EMBEDDING_MODEL"] = "hashing"
 os.environ["EMBEDDING_DIM"] = "256"          # kecil & cepat untuk test
-os.environ["RAG_MIN_SCORE"] = "0.25"
+os.environ["RAG_MIN_SCORE"] = "0.20"
 os.environ["RAG_DB_DIR"] = tempfile.mkdtemp(prefix="rag-test-")
 os.environ["GROQ_API_KEY"] = "test-key"
 os.environ["LLM_MAX_REQUESTS_PER_MINUTE"] = "1000"

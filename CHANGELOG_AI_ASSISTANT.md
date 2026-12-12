@@ -3,17 +3,42 @@
 **Tanggal:** 24 November 2026  
 **Versi:** v2.1 (ML Forecasting + Groq LLM Integration & Frontend Widget)
 
-> **Update 6 Desember 2026:** model dilatih ulang dengan data 1 April–5 Desember 2026
-> (6.647 transaksi, 249 hari). Hasil terbaru: Linear Regression, MAE Rp207.560,
-> MAPE 12,12%, R² 0,5685; baseline MA-7 MAE Rp377.729, MAPE 24,13%.
-> Angka pada tabel di bawah adalah hasil latih periode sebelumnya (s/d 31 Okt 2026)
-> dan disimpan sebagai riwayat.
+> **Update 6 Desember 2026** (artefak & dokumentasi disinkronkan 13 Desember 2026):
+> model dilatih ulang dengan data 1 April–5 Desember 2026 — **6.647 transaksi, 9.937 item,
+> 249 hari, omzet Rp402.986.000**. Split temporal: 193 hari latih (8 Apr–17 Okt 2026) dan
+> 49 hari uji (18 Okt–5 Des 2026); baseline Moving Average 7 hari.
+>
+> | Model | MAE (Rp) | RMSE (Rp) | MAPE | R² |
+> |---|---:|---:|---:|---:|
+> | Baseline MA-7 | 377.729 | 450.636 | 24,13% | −0,0708 |
+> | **Linear Regression** ✅ | **207.560** | **286.066** | **12,12%** | **0,5685** |
+> | Random Forest | 256.380 | 337.333 | 15,02% | 0,4000 |
+> | Gradient Boosting | 249.258 | 329.177 | 15,01% | 0,4286 |
+>
+> Model final tetap **Linear Regression**: MAE 45% lebih rendah daripada baseline, dan
+> Random Forest setelah tuning (`n_estimators=300`, `max_depth=4`, `min_samples_leaf=4`)
+> masih lebih tinggi (MAE Rp230.257; −10,2% dari default) dibanding Linear Regression.
+> Gradient Boosting tetap pada konfigurasi default (MAE Rp249.258).
+>
+> Perubahan pendukung pada rilis ini:
+> - `ai-service/scripts/train_model.py` membaca empat CSV (v1 + v2) dan memverifikasi
+>   reproducibility terhadap notebook retrain (MAE, MAPE, R², total forecast).
+> - Artefak aktif diperbarui: `ai-service/models/model_prediksi_omzet_harian.pkl` dan
+>   `.metrics.json`. Salinan legacy `backend/storage/app/models/model_info_v2.json` +
+>   `model_prediksi_omzet_harian_v2.pkl` disamakan dengan artefak aktif.
+> - `ai-service/knowledge/insight_bisnis.md` diperbarui ke periode 1 Apr–5 Des 2026
+>   (6.647 transaksi, Rp402,99 juta) lalu indeks RAG dibangun ulang (42 chunk).
+> - `README.md`, `QUICKSTART.md`, `DEVNOTES.md`, dan `integrasi.md` diselaraskan
+>   (metrik, 46 test, threshold RAG 0.20, status integrasi).
+>
+> Angka pada tabel perbandingan dan Spesifikasi Model di bawah adalah hasil latih
+> periode sebelumnya (s/d 31 Okt 2026) dan disimpan sebagai riwayat.
 
 ---
 
 ## Ringkasan Perubahan
 
-Menambahkan fitur **Asisten AI** berbasis kombinasi model Machine Learning (**RandomForest Regressor**) dan **Groq API** untuk memproyeksikan omzet harian (7 hari ke depan maupun tanggal/hari spesifik dalam rentang tersebut) serta memberikan saran operasional dan pengelolaan stok bahan baku secara interaktif di aplikasi POS **Baso Aci Juara & Es Segar**.
+Menambahkan fitur **Asisten AI** berbasis kombinasi model Machine Learning (**RandomForest Regressor**, kemudian diganti **Linear Regression** pada retraining v2) dan **Groq API** untuk memproyeksikan omzet harian (7 hari ke depan maupun tanggal/hari spesifik dalam rentang tersebut) serta memberikan saran operasional dan pengelolaan stok bahan baku secara interaktif di aplikasi POS **Baso Aci Juara & Es Segar**.
 
 ---
 
@@ -24,6 +49,10 @@ Menambahkan fitur **Asisten AI** berbasis kombinasi model Machine Learning (**Ra
 **Lokasi model di Backend:**
 - `backend/storage/app/models/model_prediksi_omzet_harian_v2.pkl`
 
+> Sejak integrasi dipindah ke `ai-service/`, artefak aktif ada di
+> `ai-service/models/model_prediksi_omzet_harian.pkl` (+ `.metrics.json`);
+> file di folder backend adalah salinan/arsip.
+
 **Arsip model lokal di Backend (`backend/storage/app/models/archive/model/`):**
 - `model_linearregression_v2.pkl` (Model terbaik terpilih)
 - `model_randomforest_v2.pkl`
@@ -31,7 +60,7 @@ Menambahkan fitur **Asisten AI** berbasis kombinasi model Machine Learning (**Ra
 - `model_info_v2.json`
 - `Analisis_Data_Bacitul_CRISP_DM.ipynb` (Notebook pelatihan model CRISP-DM)
 
-**Perbandingan Evaluasi Model (dari notebook):**
+**Perbandingan Evaluasi Model — periode latih lama, s/d 31 Okt 2026 (riwayat):**
 
 | Model | MAE (Rp) | RMSE (Rp) | MAPE (%) | R² |
 |---|---|---|---|---|
@@ -40,7 +69,7 @@ Menambahkan fitur **Asisten AI** berbasis kombinasi model Machine Learning (**Ra
 | Random Forest | 200.897 | 259.593 | 13.91 | 0.44 |
 | Gradient Boosting | 212.397 | 265.282 | 14.90 | 0.41 |
 
-**Spesifikasi Model:**
+**Spesifikasi Model — periode latih lama, s/d 31 Okt 2026 (riwayat):**
 - **Algoritma:** Linear Regression (Terbaik dari notebook)
 - **MAE Test:** Rp 190.486
 - **R² Score:** 0.5195

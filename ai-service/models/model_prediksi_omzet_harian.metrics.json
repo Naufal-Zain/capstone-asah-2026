@@ -1,5 +1,5 @@
 {
-  "sumber_data": "db:pos_baso_aci",
+  "sumber_data": "csv:backend/database/data",
   "periode": {
     "mulai": "2026-04-01",
     "selesai": "2026-12-05",
@@ -44,7 +44,7 @@
       "MAE (Rp)": 249258.0,
       "RMSE (Rp)": 329177.0,
       "MAPE (%)": 15.01,
-      "R2": 0.43
+      "R2": 0.4286
     }
   ],
   "model_terpilih": "Linear Regression",
@@ -104,5 +104,5 @@
     }
   ],
   "total_forecast": 10329989,
-  "trained_at": "2026-12-06T00:19:29.217479"
+  "trained_at": "2026-12-13T04:16:41"
 }

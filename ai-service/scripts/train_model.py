@@ -48,12 +48,12 @@ FEATURE_COLS = [
 ]
 TARGET_COL = "omzet"
 
-# Angka acuan dari notebook (untuk deteksi regresi reproducibility).
+# Angka acuan dari notebook retrain v2 (data s/d 5 Des 2026) untuk deteksi regresi reproducibility.
 NOTEBOOK = {
-    "MAE (Rp)": 190_486,
-    "MAPE (%)": 13.16,
-    "R2": 0.5195,
-    "total_forecast_7_hari": 10_940_843,
+    "MAE (Rp)": 207_560,
+    "MAPE (%)": 12.12,
+    "R2": 0.5685,
+    "total_forecast_7_hari": 10_329_989,
 }
 
 # Lokasi default CSV Laravel (kalau ada di mesin ini).
@@ -74,8 +74,14 @@ def baca_csv(csv_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
             f"CSV tidak ditemukan di {csv_dir}\n"
             "Gunakan --csv-dir ke folder database/data milik Laravel."
         )
-    header = pd.read_csv(header_path)
-    detail = pd.read_csv(detail_path)
+
+    def baca_gabungan(paths: list[Path]) -> pd.DataFrame:
+        ada = [p for p in paths if p.exists()]
+        return pd.concat([pd.read_csv(p) for p in ada], ignore_index=True)
+
+    # v1 + v2 bila tersedia (retraining Nov–Des 2026), supaya hasil CSV = DB.
+    header = baca_gabungan([header_path, csv_dir / "tbl_transaksi_headerv2.csv"])
+    detail = baca_gabungan([detail_path, csv_dir / "tbl_transaksi_detail_v2.csv"])
     return header, detail
 
 

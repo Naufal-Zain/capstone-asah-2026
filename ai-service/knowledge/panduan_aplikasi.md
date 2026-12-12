@@ -15,4 +15,4 @@ Estimasi kebutuhan bahan baku 7 hari ke depan dihitung dari prediksi penjualan d
 Owner dapat mengekspor riwayat transaksi satu periode ke CSV atau Excel dan mencadangkan data operasional.
 
 ## Hak akses
-Akun Kasir hanya dapat mencatat transaksi. Halaman laporan, prediksi, dan Asisten AI hanya dapat dibuka oleh akun Owner.
+Akun Kasir hanya dapat mencatat transaksi dan memakai Asisten AI untuk pertanyaan operasional (menu, topping, SOP); Kasir tidak menerima ringkasan omzet atau prediksi penjualan. Halaman laporan dan prediksi hanya dapat dibuka oleh akun Owner.
