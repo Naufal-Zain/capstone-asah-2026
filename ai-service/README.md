@@ -258,7 +258,7 @@ Artinya, model menjelaskan sekitar **57% variasi omzet harian** dan rata-rata me
 
 ### 3. RAG (Basis Pengetahuan Bisnis)
 - Menjawab pertanyaan seputar: menu, topping, harga, SOP kasir, panduan aplikasi
-- Embedding lokal (tanpa API key tambahan) + ChromaDB
+- Embedding lokal `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`, 384-dim, tanpa API key) + ChromaDB 1.5.9 (42 chunk)
 - Jika tidak ada konteks relevan → tolak **tanpa** memanggil LLM (hemat kuota)
 
 ### 4. Keamanan & Reliability
