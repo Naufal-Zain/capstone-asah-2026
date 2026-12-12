@@ -1,10 +1,11 @@
 """Pembuat embedding. Pilih lewat env EMBEDDING_BACKEND:
 
-- "hashing" (disarankan untuk KB kecil): tanpa unduhan, tanpa key, tanpa kompilasi
-  C++. Kualitas lebih rendah (kecocokan kata) tetapi cukup untuk basis pengetahuan
-  yang kecil dan kosakatanya sempit.
-- "sentence-transformers": lebih akurat, butuh `pip install -r requirements-rag.txt`
-  dan unduhan model beberapa ratus MB saat pertama dipakai.
+- "sentence-transformers" (default produksi): lebih akurat secara semantik;
+  paket ada di `requirements.txt`, model (~470 MB) diunduh sekali saat pertama
+  dipakai.
+- "hashing" (fallback tanpa PyTorch): tanpa unduhan, tanpa key, tanpa kompilasi
+  C++. Kualitas lebih rendah (kecocokan kata); dipakai suite pytest agar cepat
+  dan deterministik.
 """
 import os
 from typing import List

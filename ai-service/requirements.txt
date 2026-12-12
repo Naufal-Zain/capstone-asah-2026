@@ -26,12 +26,14 @@ pytest==8.3.4
 pytest-cov==6.0.0
 PyMySQL==1.2.4
 
-# --- Opsional: embedding semantik ---
-# Default `EMBEDDING_BACKEND=hashing` tidak membutuhkan paket ini.
-# Aktifkan (hapus tanda #) hanya bila ingin kualitas retrieval lebih tinggi;
-# unduhannya besar (~2 GB bersama PyTorch) dan model diunduh saat pertama dipakai.
-# sentence-transformers==3.3.1
+# --- Embedding semantik RAG (default produksi) ---
+# Model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+# PyTorch ikut terpasang sebagai dependensi (unduhan besar, ~2 GB); model
+# diunduh sekali saat pertama dipakai. Bila mesin tidak memungkinkan PyTorch,
+# set EMBEDDING_BACKEND=hashing (kualitas retrieval lebih rendah).
+sentence-transformers==6.3.0
 
 # Catatan:
 # - chromadb 1.5.x memakai wheel prebuilt (tanpa Microsoft C++ Build Tools).
+# - torch tidak dipin agar pip memilih wheel yang cocok dengan OS/CPU.
 # - Runtime inference hanya butuh scikit-learn + joblib; pandas hanya untuk latih.

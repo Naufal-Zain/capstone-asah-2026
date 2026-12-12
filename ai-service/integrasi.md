@@ -325,8 +325,8 @@ bila file tersedia. Kegagalan klasifikasi ditangkap dan menghasilkan
 ### 5. Konfigurasi — ✅ sudah disamakan
 
 - `requirements.txt` memuat `chromadb==1.5.9` (wheel prebuilt, tanpa C++ Build Tools).
-- `sentence-transformers` tersedia sebagai baris opsional (dikomentari) di `requirements.txt`.
-- `RAG_MIN_SCORE=0.20` hasil kalibrasi backend hashing (`python -m scripts.calibrate_rag`); kalibrasi ulang bila jumlah dokumen berubah (kini 42 chunk).
+- `sentence-transformers==6.3.0` ada di `requirements.txt` sebagai dependensi default (embedding RAG produksi); model `paraphrase-multilingual-MiniLM-L12-v2` diunduh sekali saat pertama dipakai.
+- `RAG_MIN_SCORE=0.35` hasil kalibrasi `sentence-transformers` (`python -m scripts.calibrate_rag`, 13 Des 2026, 42 chunk); nilai lama `0.20` tetap dipakai pytest dengan backend `hashing`. Kalibrasi ulang bila model atau jumlah dokumen berubah.
 - `.env.example` tidak berisi key asli.
 - Path `knowledge/`, `.chroma/`, `models/`, `data/` di-anchor ke root proyek, bukan CWD.
 
@@ -818,8 +818,9 @@ services:
     environment:
       GROQ_API_KEY: ${GROQ_API_KEY}
       AI_SERVICE_KEY: ${AI_SERVICE_KEY}
-      EMBEDDING_BACKEND: hashing
-      RAG_MIN_SCORE: "0.20"
+      EMBEDDING_BACKEND: sentence-transformers
+      EMBEDDING_MODEL: paraphrase-multilingual-MiniLM-L12-v2
+      RAG_MIN_SCORE: "0.35"
     volumes:
       - chroma_data:/app/.chroma
       - ./ai-service/knowledge:/app/knowledge:ro

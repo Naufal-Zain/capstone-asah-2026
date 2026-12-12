@@ -2,6 +2,16 @@
 
 ## Changelog
 
+### 2026-12-13 - Embedding sentence-transformers jadi default produksi
+- `EMBEDDING_BACKEND=sentence-transformers` + `paraphrase-multilingual-MiniLM-L12-v2`
+  (384-dim) dipakai untuk RAG produksi; indeks 42 chunk dibangun ulang
+- `RAG_MIN_SCORE` dinaikkan 0,20 → **0,35** setelah kalibrasi ulang: OOD tertinggi
+  0,4456, in-domain terendah 0,2453, median 0,6014 (ambang 0,45 menolak pertanyaan sah)
+- `requirements.txt`: `sentence-transformers==6.3.0` menjadi dependensi default
+  (sebelumnya baris opsional yang dikomentari); `torch` mengikuti wheel OS
+- `pytest` tetap memakai `hashing` + ambang 0,20 (cepat & deterministik)
+- Uji OOD dijalankan ulang dengan embedding baru (lihat README)
+
 ### 2026-12-06 - Retrain model prediksi (data s/d 5 Des 2026)
 - Notebook `notebooks/Retrain_Analisis_Data_Bacitul_CRISP_DM.ipynb`:
   6.647 transaksi, 9.937 item, 249 hari (1 Apr–5 Des 2026)

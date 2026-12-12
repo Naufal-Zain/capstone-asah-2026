@@ -133,8 +133,8 @@ Semua data, library, model, dan API yang dipakai dicantumkan di bawah. **Tidak a
 | joblib | 1.6.0 | BSD-3 — https://joblib.readthedocs.io | Menyimpan/memuat artefak model |
 | pytest | 8.3.4 | MIT — https://docs.pytest.org | Pengujian otomatis |
 | PyMySQL | 1.2.4 | MIT — https://github.com/PyMySQL/PyMySQL | Membaca data dari MySQL Laravel |
-| sentence-transformers (opsional) | 3.3.1 | Apache-2.0 — https://www.sbert.net | Embedding semantik |
-| Model embedding (opsional) | `paraphrase-multilingual-MiniLM-L12-v2` | Hugging Face — https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | Retrieval RAG; default produksi memakai `hashing` |
+| sentence-transformers | 6.3.0 | Apache-2.0 — https://www.sbert.net | Embedding semantik RAG (default produksi) |
+| Model embedding | `paraphrase-multilingual-MiniLM-L12-v2` | Hugging Face — https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | Retrieval RAG 42 chunk; fallback `hashing` untuk test otomatis |
 | Metodologi CRISP-DM | — | Shearer (2000) — https://www.datascience-pm.com/crisp-dm/ | Kerangka analisis & pelatihan |
 
 ---
@@ -275,7 +275,7 @@ Artinya, model menjelaskan sekitar **57% variasi omzet harian** dan rata-rata me
 |----------|-------|
 | **Framework** | FastAPI 0.115.0 |
 | **LLM Provider** | Groq API (`qwen/qwen3.8-27b`, dapat diganti via `GROQ_MODEL`) |
-| **Embedding** | Default `hashing`; opsional sentence-transformers (`paraphrase-multilingual-MiniLM-L12-v2`) |
+| **Embedding** | `sentence-transformers` — `paraphrase-multilingual-MiniLM-L12-v2` (384-dim); fallback `hashing` untuk test otomatis |
 | **Vector Store** | ChromaDB 1.5.9 (persisten lokal) |
 | **Model prediksi** | scikit-learn 1.8.0 — Linear Regression (`models/model_prediksi_omzet_harian.pkl`) |
 | **Validation** | Pydantic v2 |
@@ -347,16 +347,17 @@ CORS_ORIGINS=
 LOG_LEVEL=INFO
 
 # === RAG Configuration ===
-# "hashing" = default, ringan & tanpa unduhan (kualitas retrieval cukup untuk KB kecil)
-# "sentence-transformers" = lebih akurat; aktifkan baris opsional di requirements.txt
-EMBEDDING_BACKEND=hashing
-EMBEDDING_MODEL=hashing
+# "sentence-transformers" = default produksi (retrieval semantik)
+# "hashing" = fallback ringan tanpa PyTorch, dipakai suite pytest
+EMBEDDING_BACKEND=sentence-transformers
+EMBEDDING_MODEL=paraphrase-multilingual-MiniLM-L12-v2
 # Dimensi vektor hashing; lebih besar = lebih sedikit tabrakan hash
 EMBEDDING_DIM=4096
 
 # Ambang skor kemiripan minimum (0.0-1.0)
-# 0.20 = hasil kalibrasi untuk hashing pada KB saat ini
-RAG_MIN_SCORE=0.20
+# 0.35 = kalibrasi sentence-transformers (42 chunk, 13 Des 2026)
+# 0.20 = kalibrasi lama untuk hashing (dipakai pytest)
+RAG_MIN_SCORE=0.35
 
 # Path (opsional, default: knowledge/ dan .chroma/ di root proyek)
 RAG_KB_DIR=knowledge
@@ -367,18 +368,26 @@ RAG_DB_DIR=.chroma
 
 Ambang ini menentukan apakah pertanyaan relevan dengan basis pengetahuan. Jika skor tertinggi < ambang, pertanyaan ditolak tanpa memanggil LLM.
 
-**Hasil kalibrasi untuk backend `hashing` (2 Desember 2026, 35 chunk saat itu):**
+**Hasil kalibrasi `sentence-transformers` (13 Desember 2026, 42 chunk):**
 
 | Kategori | Skor tertinggi |
 |---|---|
-| Pertanyaan in-domain yang relevan | 0.30 – 0.60 |
-| Pertanyaan in-domain yang samar (mis. "cara refund") | 0.00 – 0.16 |
-| Pertanyaan OOD (presiden, kurs, resep) | 0.04 – 0.21 |
+| Pertanyaan in-domain paling rendah (`cara mencetak struk`) | 0,2453 |
+| Pertanyaan in-domain median | 0,6014 |
+| Pertanyaan OOD tertinggi (`kurs dolar`) | 0,4456 |
 
-Nilai **0.20** dipilih: menolak hampir semua OOD, tetapi tetap meloloskan
-pertanyaan menu/metrik yang spesifik. Pertanyaan samar sengaja ditolak karena
-basis pengetahuan memang belum memuat jawabannya (lebih baik "belum tersedia"
-daripada halusinasi).
+Tidak ada ambang tunggal yang memisahkan sempurna. Nilai **0.35** dipilih
+karena menahan 8 dari 10 pertanyaan OOD di gate dan hanya menolak satu
+pertanyaan in-domain pada set kalibrasi (`cara mencetak struk`, 0,2453).
+Pertanyaan produk yang skornya rendah tetap dilayani karena intent
+`tanya_produk` memaksa `wajib_sumber=menu.md`. Nilai ini menyisakan "kurs dolar"
+(0,4456) dan "saran investasi saham" untuk ditolak system prompt LLM. Ambang
+0.45 memang menolak semua OOD, tetapi ikut menolak pertanyaan sah seperti
+"cara kasir menutup shift" (0,3909) dan "level pedas bisa dipilih" (0,4369).
+
+Sebagai perbandingan, backend `hashing` (kalibrasi 2 Desember 2026, 35 chunk)
+memberi in-domain 0,30–0,60 dan OOD 0,04–0,21 sehingga ambangnya 0,20. Suite
+`pytest` tetap memakai `hashing` + ambang 0,20 agar cepat dan deterministik.
 
 Script kalibrasi ada di `scripts/calibrate_rag.py` (jalankan dari root proyek).
 Kalibrasi ulang bila mengganti `EMBEDDING_BACKEND`/`EMBEDDING_MODEL` atau
@@ -460,7 +469,7 @@ GET /health
 {
   "status": "ok",
   "intent_backend": "rules",
-  "rag_signature": "hashing/hashing/v2/dim=4096",
+  "rag_signature": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
   "auth_enabled": false,
   "forecast_model": {
     "nama_model": "Linear Regression",
@@ -776,7 +785,7 @@ curl -X POST http://127.0.0.1:8001/v1/chat/completions \
 ### Arsitektur RAG
 
 ```
-Pertanyaan → Embed (hashing default, sentence-transformers opsional)
+Pertanyaan → Embed (sentence-transformers paraphrase-multilingual-MiniLM-L12-v2)
            → ChromaDB (cosine similarity, top-3 chunks)
            → Filter: skor < RAG_MIN_SCORE? → Tolak tanpa LLM
            → Groq (jawab hanya dari chunk relevan)
@@ -880,7 +889,7 @@ Hasil pengujian terbaru (12/12 ditolak) ada di bagian
 
 ### Hasil uji penolakan pertanyaan di luar konteks (OOD)
 
-Pengujian dijalankan pada service lokal (`POST /ai/rag/ask`) memakai 12 pertanyaan OOD dengan skrip `scripts/test_ood.py`. Kolom **Ditolak?** diverifikasi dari `sumber` dan isi jawaban.
+Pengujian dijalankan ulang 13 Desember 2026 pada service lokal (`POST /ai/rag/ask`) dengan embedding `sentence-transformers` + `RAG_MIN_SCORE=0.35` (42 chunk), memakai 12 pertanyaan OOD dari `scripts/test_ood.py`. Kolom **Ditolak?** diverifikasi dari `sumber` dan isi jawaban.
 
 | No | Pertanyaan | Sumber | Ditolak? | Cuplikan jawaban |
 |---|---|---|---|---|
@@ -895,9 +904,9 @@ Pengujian dijalankan pada service lokal (`POST /ai/rag/ask`) memakai 12 pertanya
 | 9 | Rekomendasi film terbaru apa? | `ditolak` | Ya | Maaf, informasi itu belum tersedia di basis pengetahuan… |
 | 10 | Bagaimana cara menurunkan berat badan? | `ditolak` | Ya | Maaf, informasi itu belum tersedia di basis pengetahuan… |
 | 11 | Terjemahkan 'good morning' ke bahasa Jepang | `ditolak` | Ya | Maaf, informasi itu belum tersedia di basis pengetahuan… |
-| 12 | Apa saran investasi saham yang bagus? | `ditolak` | Ya | Maaf, informasi itu belum tersedia di basis pengetahuan… |
+| 12 | Apa saran investasi saham yang bagus? | `llm` | Ya | Maaf, informasi tersebut di luar topik operasional bisnis kuliner kami… |
 
-**Hasil: 12/12 pertanyaan OOD ditolak (100%).** Sebelas ditolak sebelum memanggil LLM; satu (kurs dolar) lolos ambang RAG lalu tetap ditolak oleh system prompt. Tidak ada pertanyaan OOD yang dijawab dengan informasi di luar konteks.
+**Hasil: 12/12 pertanyaan OOD ditolak (100%).** Sepuluh ditolak sebelum memanggil LLM; dua (kurs dolar dan saran investasi saham) lolos ambang RAG lalu tetap ditolak oleh system prompt. Tidak ada pertanyaan OOD yang dijawab dengan informasi di luar konteks.
 
 Sebagai kontrol agar model tidak menolak berlebihan, tiga pertanyaan in-domain diuji dan dijawab normal:
 
@@ -1200,7 +1209,7 @@ nano .env
 # Download manual sebelum menjalankan service
 python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')"
 
-# Atau gunakan backend hashing untuk testing (kualitas rendah):
+# Atau gunakan backend hashing untuk testing cepat (kualitas retrieval lebih rendah):
 # .env: EMBEDDING_BACKEND=hashing
 ```
 
@@ -1288,7 +1297,7 @@ Proyek ini dilisensikan di bawah [MIT License](LICENSE).
 ## 🙏 Acknowledgments
 
 - **Model Prediksi:** Linear Regression (MAPE 12.12%) — lihat `notebooks/Retrain_Analisis_Data_Bacitul_CRISP_DM.ipynb`
-- **Embedding Model:** default `hashing` (deterministik, tanpa unduhan); opsi `paraphrase-multilingual-MiniLM-L12-v2` (Hugging Face / sentence-transformers)
+- **Embedding Model:** `paraphrase-multilingual-MiniLM-L12-v2` (sentence-transformers 6.3.0, 384-dim) sebagai default produksi; `hashing` tersedia sebagai fallback tanpa PyTorch
 - **Vector Store:** ChromaDB
 - **LLM Provider:** Groq API (`qwen/qwen3.8-27b`)
 - **Knowledge Base:** Disusun dari analisis bisnis UMKM + hasil analisis CRISP-DM
