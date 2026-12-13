@@ -52,6 +52,8 @@ def test_health_public(client):
         ("post", "/ai/rag/reindex"),
         ("post", "/ai/chat"),
         ("post", "/ai/forecast"),
+        ("post", "/ai/intent"),
+        ("get", "/ai/keluhan"),
     ],
 )
 def test_endpoint_wajib_api_key(client, sample_payload, method, path):
@@ -60,12 +62,13 @@ def test_endpoint_wajib_api_key(client, sample_payload, method, path):
         body = sample_payload
     elif path == "/ai/ask":
         body = {"pertanyaan": "Berapa omzet?", **sample_payload}
-    elif path in ("/ai/rag/ask", "/ai/chat"):
-        body = {"pertanyaan": "Berapa harga Paket 22K?"}
+    elif path in ("/ai/rag/ask", "/ai/chat", "/ai/intent"):
+        body = {"pertanyaan": "Bagaimana cara mencetak struk?"}
     elif path == "/ai/forecast":
         body = {"hari": 7}
 
-    r = getattr(client, method)(path, json=body)
+    kwargs = {"json": body} if method == "post" else {}
+    r = getattr(client, method)(path, **kwargs)
     assert r.status_code == 401, r.text
 
 
@@ -175,10 +178,10 @@ def test_data_konsisten_lolos(client, sample_payload, monkeypatch):
 @pytest.mark.parametrize(
     "pertanyaan,intent,sumber",
     [
-        ("Berapa harga Paket 22K?", "tanya_produk", "llm"),
-        ("Saya mau pesan 2 porsi paket 22K", "pemesanan", "template"),
-        ("Makanan saya basi dan saya kecewa", "keluhan", "template"),
-        ("Siapa presiden Indonesia sekarang?", "tidak_dikenali", "ditolak"),
+        ("Bagaimana cara mengubah harga menu?", "tanya_produk", "llm"),
+        ("Input pesanan 2 porsi paket 22K untuk meja 4", "pemesanan", "template"),
+        ("Aplikasi error saat menyimpan transaksi", "keluhan", "template"),
+        ("Siapa presiden Indonesia sekarang?", "lainnya", "ditolak"),
     ],
 )
 def test_chat_routing(client, monkeypatch, pertanyaan, intent, sumber):
@@ -195,7 +198,11 @@ def test_chat_routing(client, monkeypatch, pertanyaan, intent, sumber):
     r = client.post("/ai/chat", json={"pertanyaan": pertanyaan}, headers=KEY)
     assert r.status_code == 200, r.text
     body = r.json()
-    assert body["intent"] == intent
+    # Tanpa artefak model, aturan kata kunci mengembalikan "tidak_dikenali"
+    # untuk pertanyaan di luar konteks; keduanya dirutekan ke penolakan.
+    assert body["intent"] == intent or (
+        intent == "lainnya" and body["intent"] == "tidak_dikenali"
+    )
     assert body["sumber"] == sumber
 
 
@@ -226,6 +233,113 @@ def test_chat_penjualan_dengan_data(client, sample_payload, monkeypatch):
     assert r.json()["sumber"] == "llm"
 
 
+# ── Model intent terlatih + tiket keluhan ───────────────────────────────────
+
+
+def test_intent_model_info(client):
+    from app.intent_classifier import MODEL_PATH
+
+    body = client.get("/health").json()
+    if not MODEL_PATH.exists():
+        assert body["intent_backend"] == "rules"
+        pytest.skip("artefak model intent belum dilatih (jalankan scripts.train_intent)")
+
+    assert body["intent_backend"] == "tfidf-logreg"
+    model = body["intent_model"]
+    assert model["metrics"]["accuracy"] >= 0.80
+    assert model["metrics"]["macro_f1"] >= 0.75
+    assert model["dataset"]["jumlah"] >= 200
+
+
+@pytest.mark.parametrize(
+    "pertanyaan,intent,tujuan",
+    [
+        ("Bagaimana cara mengubah harga menu?", "tanya_produk", "rag"),
+        ("Input pesanan 2 porsi Paket 22K untuk meja 4", "pemesanan", "kasir"),
+        ("Aplikasi error saat menyimpan transaksi", "keluhan", "pemilik_usaha"),
+        ("Berapa omzet hari ini?", "tanya_penjualan", "data_penjualan"),
+    ],
+)
+def test_intent_endpoint_routing(client, pertanyaan, intent, tujuan):
+    r = client.post("/ai/intent", json={"pertanyaan": pertanyaan}, headers=KEY)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["intent"] == intent, body
+    assert body["tujuan"] == tujuan
+    assert 0.0 < body["confidence"] <= 1.0
+    assert body["backend"] in ("tfidf-logreg", "rules")
+    assert set(body["all_scores"]) <= {
+        "tanya_produk", "tanya_penjualan", "pemesanan", "keluhan", "lainnya"
+    }
+
+
+def test_keluhan_dibuatkan_tiket_dan_bisa_dibaca_pemilik(client):
+    r = client.post(
+        "/ai/chat",
+        json={"pertanyaan": "Aplikasi error saat menyimpan transaksi"},
+        headers=KEY,
+    )
+    assert r.status_code == 200, r.text
+    body = r.json()
+    if body["intent"] != "keluhan":
+        pytest.skip("contoh tidak dikenali sebagai keluhan oleh backend aktif")
+
+    tiket = body.get("tiket")
+    assert tiket and tiket.startswith("KEL-")
+    assert tiket in body["jawaban"]
+
+    r = client.get("/ai/keluhan", params={"status": "baru", "limit": 200}, headers=KEY)
+    assert r.status_code == 200
+    daftar = r.json()
+    entri = next((e for e in daftar["keluhan"] if e["tiket"] == tiket), None)
+    assert entri is not None, daftar
+    assert entri["status"] == "baru"
+    assert "error" in entri["teks"]
+    assert daftar["jumlah"] >= 1
+
+
+def test_keluhan_validasi_query(client):
+    assert client.get("/ai/keluhan", params={"limit": 0}, headers=KEY).status_code == 422
+    assert client.get("/ai/keluhan", params={"status": "ngawur"}, headers=KEY).status_code == 422
+
+
+def test_tiket_keluhan_bisa_ditandai_selesai_dan_dibuka(client):
+    from app import escalation
+
+    entri = escalation.catat("Struk tidak tercetak setelah transaksi", confidence=0.91)
+
+    r = client.patch(
+        f"/ai/keluhan/{entri['tiket']}", json={"status": "selesai"}, headers=KEY
+    )
+    assert r.status_code == 200, r.text
+    hasil = r.json()["keluhan"][0]
+    assert hasil["status"] == "selesai"
+    assert hasil["diperbarui"]
+
+    r = client.get("/ai/keluhan", params={"status": "selesai", "limit": 200}, headers=KEY)
+    assert r.status_code == 200
+    assert any(e["tiket"] == entri["tiket"] for e in r.json()["keluhan"])
+
+    r = client.patch(
+        f"/ai/keluhan/{entri['tiket']}", json={"status": "baru"}, headers=KEY
+    )
+    assert r.status_code == 200
+    assert r.json()["keluhan"][0]["status"] == "baru"
+
+
+def test_tiket_keluhan_tidak_ditemukan(client):
+    r = client.patch(
+        "/ai/keluhan/KEL-19700101-XXXX", json={"status": "selesai"}, headers=KEY
+    )
+    assert r.status_code == 404
+    assert "tidak ditemukan" in r.text
+
+    r = client.patch(
+        "/ai/keluhan/KEL-19700101-XXXX", json={"status": "ngawur"}, headers=KEY
+    )
+    assert r.status_code == 422
+
+
 # ── RAG ──────────────────────────────────────────────────────────────────────
 
 
@@ -248,7 +362,7 @@ def test_reindex_dan_rag_ask(client, monkeypatch):
     assert r.json()["jumlah_chunk"] > 0
     assert "hashing" in r.json()["signature"]
 
-    r = client.post("/ai/rag/ask", json={"pertanyaan": "Berapa harga Paket 22K?"}, headers=KEY)
+    r = client.post("/ai/rag/ask", json={"pertanyaan": "Bagaimana cara mencetak struk?"}, headers=KEY)
     assert r.status_code == 200
     assert r.json()["sumber"] in ("llm", "ditolak")
 

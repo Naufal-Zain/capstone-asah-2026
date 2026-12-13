@@ -37,13 +37,32 @@ class AiAccessTest extends TestCase
                 'catatan' => null,
             ]),
             '*/ai/chat' => Http::response([
-                'jawaban' => 'Harga Paket 22K Rp22.000.',
+                'jawaban' => 'Setelah transaksi tersimpan, tekan tombol Cetak struk.',
                 'intent' => 'tanya_produk',
                 'confidence' => 0.9,
                 'sumber' => 'llm',
                 'catatan' => null,
                 'forecast' => null,
             ]),
+            '*/ai/keluhan*' => function ($request) {
+                if (str_contains($request->url(), 'KEL-19700101-ZZZZ')) {
+                    return Http::response(['detail' => 'Tiket tidak ditemukan'], 404);
+                }
+
+                return Http::response([
+                    'jumlah' => 1,
+                    'keluhan' => [
+                        [
+                            'tiket' => 'KEL-20261213-AB12',
+                            'waktu' => '2026-12-13T10:00:00',
+                            'teks' => 'Aplikasi error saat menyimpan transaksi',
+                            'status' => 'baru',
+                            'kanal' => 'chat',
+                            'confidence' => 0.82,
+                        ],
+                    ],
+                ]);
+            },
         ]);
     }
 
@@ -58,6 +77,58 @@ class AiAccessTest extends TestCase
         $this->actingAs($cashier, 'api')
             ->postJson('/api/ai/forecast')
             ->assertStatus(403);
+
+        $this->actingAs($cashier, 'api')
+            ->getJson('/api/ai/keluhan')
+            ->assertStatus(403);
+
+        $this->actingAs($cashier, 'api')
+            ->patchJson('/api/ai/keluhan/KEL-20261213-AB12', ['status' => 'selesai'])
+            ->assertStatus(403);
+    }
+
+    public function test_admin_reads_complaint_tickets(): void
+    {
+        $admin = User::where('email', 'admin@basoaci.com')->firstOrFail();
+
+        $this->actingAs($admin, 'api')
+            ->getJson('/api/ai/keluhan?status=baru&limit=10')
+            ->assertStatus(200)
+            ->assertJsonPath('jumlah', 1)
+            ->assertJsonPath('keluhan.0.tiket', 'KEL-20261213-AB12')
+            ->assertJsonPath('keluhan.0.status', 'baru');
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), '/ai/keluhan')
+                && str_contains($request->url(), 'status=baru')
+                && str_contains($request->url(), 'limit=10');
+        });
+    }
+
+    public function test_admin_marks_complaint_as_done(): void
+    {
+        $admin = User::where('email', 'admin@basoaci.com')->firstOrFail();
+
+        $this->actingAs($admin, 'api')
+            ->patchJson('/api/ai/keluhan/KEL-20261213-AB12', ['status' => 'selesai'])
+            ->assertStatus(200)
+            ->assertJsonPath('keluhan.0.tiket', 'KEL-20261213-AB12');
+
+        Http::assertSent(function ($request) {
+            return $request->method() === 'PATCH'
+                && str_contains($request->url(), '/ai/keluhan/KEL-20261213-AB12')
+                && $request['status'] === 'selesai';
+        });
+    }
+
+    public function test_admin_gets_404_when_complaint_ticket_is_missing(): void
+    {
+        $admin = User::where('email', 'admin@basoaci.com')->firstOrFail();
+
+        $this->actingAs($admin, 'api')
+            ->patchJson('/api/ai/keluhan/KEL-19700101-ZZZZ', ['status' => 'selesai'])
+            ->assertStatus(404)
+            ->assertJsonPath('message', 'Tiket KEL-19700101-ZZZZ tidak ditemukan.');
     }
 
     public function test_cashier_chat_does_not_send_sales_data(): void
@@ -65,9 +136,9 @@ class AiAccessTest extends TestCase
         $cashier = User::where('email', 'kasir@basoaci.com')->firstOrFail();
 
         $this->actingAs($cashier, 'api')
-            ->postJson('/api/ai/chat', ['pertanyaan' => 'Berapa harga Paket 22K?'])
+            ->postJson('/api/ai/chat', ['pertanyaan' => 'Bagaimana cara mencetak struk?'])
             ->assertStatus(200)
-            ->assertJsonPath('jawaban', 'Harga Paket 22K Rp22.000.');
+            ->assertJsonPath('jawaban', 'Setelah transaksi tersimpan, tekan tombol Cetak struk.');
 
         Http::assertSent(function ($request) {
             return str_contains($request->url(), '/ai/chat')
@@ -110,5 +181,28 @@ class AiAccessTest extends TestCase
             return str_contains($request->url(), '/ai/summary')
                 && isset($request['data']['prediksi_7_hari']);
         });
+    }
+
+    public function test_admin_can_reload_dashboard_ai_cards_without_throttling(): void
+    {
+        $admin = User::where('email', 'admin@basoaci.com')->firstOrFail();
+
+        // Dashboard memuat insight + daftar keluhan hampir bersamaan, lalu
+        // admin membuka tab Keluhan. Kuota LLM dan kuota tiket harus terpisah:
+        // 20x summary (20 request) dan 20x2 daftar keluhan (40 request) tetap
+        // di bawah batas masing-masing, walau totalnya 60 request per menit.
+        for ($i = 0; $i < 20; $i++) {
+            $this->actingAs($admin, 'api')
+                ->postJson('/api/ai/summary')
+                ->assertOk();
+
+            $this->actingAs($admin, 'api')
+                ->getJson('/api/ai/keluhan')
+                ->assertOk();
+
+            $this->actingAs($admin, 'api')
+                ->getJson('/api/ai/keluhan?status=selesai')
+                ->assertOk();
+        }
     }
 }

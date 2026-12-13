@@ -106,7 +106,7 @@ Integrasi sudah berjalan. Rincian prasyarat (diperbarui 13 Desember 2026):
 | ✅ | Belum ada autentikasi `X-API-Key` | **Selesai** — `app/auth.py`, semua endpoint mahal diproteksi |
 | ✅ | `POST /ai/rag/reindex` terbuka | **Selesai** — butuh `X-API-Key` |
 | ✅ | Threshold RAG `0.10` terlalu longgar | **Selesai** — dikalibrasi ke `0.20` |
-| ✅ | Knowledge base SOP/panduan masih CONTOH | **Selesai** — 42 chunk dari menu, SOP, panduan, FAQ, dan insight bisnis |
+| ✅ | Knowledge base SOP/panduan masih CONTOH | **Selesai** — 54 chunk dari menu, manajemen menu, SOP, panduan, FAQ, dan insight bisnis |
 | ✅ | Belum ada Dockerfile/compose nyata | **Selesai** — `Dockerfile` + `docker-compose.yml` dengan healthcheck |
 | ✅ | Belum ada logging/observability | **Sebagian** — log per request + `X-Request-ID`, belum metrics |
 | ✅ | Tidak ada validasi konsistensi data | **Selesai** — payload tidak konsisten ditolak `422` (lihat §Validasi) |
@@ -253,18 +253,82 @@ Response berisi `model` (nama, MAPE, MAE, R², periode latih), `forecast`
 Request:
 
 ```json
-{ "pertanyaan": "Berapa harga Paket 22K?" }
+{ "pertanyaan": "Bagaimana cara mencetak struk?" }
 ```
 
 Response:
 
 ```json
 {
-  "jawaban": "Paket 22K dijual seharga Rp22.000.",
+  "jawaban": "Setelah transaksi tersimpan, tekan tombol Cetak struk pada jendela struk.",
   "sumber": "llm",
-  "catatan": "sumber: menu.md"
+  "catatan": "sumber: sop_kasir.md"
 }
 ```
+
+### `/ai/intent`
+
+Klasifikasi intent tanpa memanggil LLM (bukti model untuk rubrik).
+
+Request:
+
+```json
+{ "pertanyaan": "Input pesanan 2 porsi Paket 22K untuk meja 4" }
+```
+
+Response:
+
+```json
+{
+  "pertanyaan": "Input pesanan 2 porsi Paket 22K untuk meja 4",
+  "intent": "pemesanan",
+  "confidence": 0.9532,
+  "all_scores": { "keluhan": 0.0107, "lainnya": 0.0105, "pemesanan": 0.9532, "tanya_penjualan": 0.0134, "tanya_produk": 0.0121 },
+  "backend": "tfidf-logreg",
+  "tujuan": "kasir"
+}
+```
+
+Nilai `tujuan`: `rag` (produk), `data_penjualan` (penjualan), `kasir` (pemesanan),
+`pemilik_usaha` (keluhan), `ditolak` (lainnya/tidak dikenali).
+
+### `/ai/keluhan`
+
+Daftar tiket keluhan untuk pemilik usaha (butuh `X-API-Key`; di Laravel:
+`GET /api/ai/keluhan`, middleware `role:admin`).
+
+```json
+{
+  "jumlah": 1,
+  "keluhan": [
+    {
+      "tiket": "KEL-20261213-AB12",
+      "waktu": "2026-12-13T10:00:00",
+      "teks": "Aplikasi error saat menyimpan transaksi",
+      "status": "baru",
+      "kanal": "chat",
+      "confidence": 0.8401,
+      "diperbarui": null
+    }
+  ]
+}
+```
+
+**Ubah status tiket (khusus admin):**
+
+```http
+PATCH /api/ai/keluhan/{tiket}
+Authorization: Bearer <token-admin>
+
+{"status": "selesai"}
+```
+
+Body `status` hanya `baru` atau `selesai` (default `selesai`). Response berisi
+entri yang sudah diperbarui dan field `diperbarui`; tiket yang tidak ada → `404`,
+AI Service tidak dapat dihubungi → `503`.
+
+`/ai/chat` membuat tiket ini otomatis saat intent `keluhan`; response chat
+menyertakan field `tiket` dan nomornya di teks jawaban.
 
 ---
 
@@ -283,6 +347,9 @@ Implementasinya ada di `app/auth.py` dan sudah dipasang di endpoint mahal:
 | `POST /ai/rag/ask` | ✅ |
 | `POST /ai/rag/reindex` | ✅ |
 | `POST /ai/chat` | ✅ |
+| `POST /ai/intent` | ✅ |
+| `GET /ai/keluhan` | ✅ (admin/pemilik) |
+| `PATCH /ai/keluhan/{tiket}` | ✅ (admin/pemilik) |
 
 Jika `AI_SERVICE_KEY` kosong, auth dimatikan (mode dev) dan service mencatat
 peringatan saat start. Perbandingan key memakai `hmac.compare_digest`
@@ -317,16 +384,23 @@ server-to-server).
 
 ### 4. `/ai/chat` — ✅ sudah diperbaiki
 
-Classifier punya fallback aturan kata kunci (word-boundary untuk kata pendek),
-jadi `/ai/chat` tetap berfungsi tanpa `models/*.pkl`. Model ML otomatis dipakai
-bila file tersedia. Kegagalan klasifikasi ditangkap dan menghasilkan
+Classifier memakai model terlatih `models/intent_classifier.pkl` (TF-IDF kata +
+karakter, Logistic Regression, 5 kelas). Metrik data uji (60 kalimat): accuracy 0,9833,
+macro-F1 0,9846 (baseline aturan 0,5833/0,5684); CV 5-fold 0,8872. Bila artefak tidak ada atau
+keyakinan model < `INTENT_MIN_CONFIDENCE` (default 0,40), classifier kembali ke
+aturan kata kunci (word-boundary untuk kata pendek), jadi `/ai/chat` tetap
+berfungsi tanpa `models/*.pkl`. Kegagalan klasifikasi ditangkap dan menghasilkan
 `tidak_dikenali`, bukan 500.
+
+Intent `keluhan` sekarang membuat tiket `KEL-YYYYMMDD-XXXX` di
+`logs/keluhan.jsonl` dan bisa dibaca pemilik lewat `/ai/keluhan` atau
+`/api/ai/keluhan` (khusus admin).
 
 ### 5. Konfigurasi — ✅ sudah disamakan
 
 - `requirements.txt` memuat `chromadb==1.5.9` (wheel prebuilt, tanpa C++ Build Tools).
 - `sentence-transformers==6.3.0` ada di `requirements.txt` sebagai dependensi default (embedding RAG produksi); model `paraphrase-multilingual-MiniLM-L12-v2` diunduh sekali saat pertama dipakai.
-- `RAG_MIN_SCORE=0.35` hasil kalibrasi `sentence-transformers` (`python -m scripts.calibrate_rag`, 13 Des 2026, 42 chunk); nilai lama `0.20` tetap dipakai pytest dengan backend `hashing`. Kalibrasi ulang bila model atau jumlah dokumen berubah.
+- `RAG_MIN_SCORE=0.35` hasil kalibrasi `sentence-transformers` (`python -m scripts.calibrate_rag`, 13 Des 2026, 54 chunk); nilai lama `0.20` tetap dipakai pytest dengan backend `hashing`. Kalibrasi ulang bila model atau jumlah dokumen berubah.
 - `.env.example` tidak berisi key asli.
 - Path `knowledge/`, `.chroma/`, `models/`, `data/` di-anchor ke root proyek, bukan CWD.
 
@@ -630,14 +704,23 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
 
 RateLimiter::for('ai', function ($request) {
-    return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
+    return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
+});
+
+// Baca/ubah tiket keluhan tidak memanggil LLM, jadi kuotanya dipisah.
+RateLimiter::for('ai-read', function ($request) {
+    return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
 });
 ```
 
 Lalu:
 
 ```php
-Route::middleware(['auth:sanctum', 'role:owner', 'throttle:ai'])->prefix('ai')->group(...);
+Route::middleware(['auth:sanctum', 'role:owner'])->prefix('ai')->group(function () {
+    Route::post('/chat', ...)->middleware('throttle:ai');
+    Route::post('/summary', ...)->middleware('throttle:ai');
+    Route::get('/keluhan', ...)->middleware('throttle:ai-read');
+});
 ```
 
 ### 7. Penanganan error
@@ -906,7 +989,7 @@ curl http://127.0.0.1:8001/health
 curl -X POST http://127.0.0.1:8001/ai/rag/ask \
   -H "Content-Type: application/json" \
   -H "X-API-Key: $AI_SERVICE_KEY" \
-  -d '{"pertanyaan":"Berapa harga Paket 22K?"}'
+  -d '{"pertanyaan":"Bagaimana cara mencetak struk?"}'
 
 curl -X POST http://127.0.0.1:8001/ai/summary \
   -H "Content-Type: application/json" \
@@ -1027,13 +1110,15 @@ it('meneruskan pertanyaan ke ai service', function () {
 2. React memanggil `POST /api/ai/chat` ke Laravel.
 3. Laravel memvalidasi role, membangun `RingkasanData` dari database.
 4. Laravel memanggil `POST /ai/chat` ke AI Service dengan `X-API-Key`.
-5. AI Service mengklasifikasi intent:
+5. AI Service mengklasifikasi intent dengan model terlatih (TF-IDF + Logistic Regression):
    - `tanya_produk` → RAG (`knowledge/`).
    - `tanya_penjualan` → LLM dengan data agregat.
-   - `pemesanan`/`keluhan` → template.
-6. AI Service mengembalikan `{ jawaban, intent, confidence, sumber, catatan }`.
+   - `pemesanan` → arahan ke menu Kasir > Transaksi Baru (asisten internal, tanpa akun pelanggan).
+   - `keluhan` → tiket `KEL-YYYYMMDD-XXXX` untuk pemilik usaha.
+   - `lainnya` → ditolak sopan.
+6. AI Service mengembalikan `{ jawaban, intent, confidence, sumber, catatan, tiket }`.
 7. Laravel meneruskan response (atau fallback) ke React.
-8. React menampilkan jawaban + badge sumber.
+8. React menampilkan jawaban + badge sumber, intent, dan nomor tiket keluhan.
 
 ---
 

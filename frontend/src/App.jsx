@@ -11,6 +11,7 @@ import Transactions from './pages/Transactions';
 import Reports from './pages/Reports';
 import Products from './pages/Products';
 import Settings from './pages/Settings';
+import Complaints from './pages/Complaints';
 import Navbar from './components/Navbar';
 import BottomNav from './components/BottomNav';
 import AiChatWidget from './components/AiChatWidget';
@@ -21,6 +22,7 @@ const TABS = {
   transactions: 'Riwayat Transaksi',
   reports: 'Laporan',
   products: 'Manajemen Menu',
+  complaints: 'Keluhan Kasir',
   settings: 'Pengaturan Toko',
 };
 
@@ -54,7 +56,7 @@ function MainLayout() {
     if (!user) return;
 
     // Admin-only pages must not stay open for cashier accounts.
-    if (!isAdmin && (activeTab === 'reports' || activeTab === 'settings')) {
+    if (!isAdmin && (activeTab === 'reports' || activeTab === 'settings' || activeTab === 'complaints')) {
       navigate(DEFAULT_TAB);
       return;
     }
@@ -88,6 +90,7 @@ function MainLayout() {
         {activeTab === 'transactions' && <Transactions />}
         {activeTab === 'reports' && isAdmin && <Reports />}
         {activeTab === 'products' && <Products />}
+        {activeTab === 'complaints' && isAdmin && <Complaints />}
         {activeTab === 'settings' && isAdmin && <Settings />}
       </main>
 

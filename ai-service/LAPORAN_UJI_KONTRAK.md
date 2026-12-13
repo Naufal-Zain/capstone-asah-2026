@@ -81,6 +81,11 @@ Hasil seeding: **5.707 transaksi** (`tbl_transaksi_header.csv`) dan
 | `POST /ai/chat` — "Topping apa saja yang tersedia?" | **200**, intent `tanya_produk` (0.55) | `llm`, `menu.md` |
 | `POST /ai/chat` — "Siapa presiden Indonesia sekarang?" | **200**, `tidak_dikenali` | `ditolak` |
 
+> **Catatan (13 Des 2026):** baris contoh intent di atas direkam pada 2 Des 2026,
+> sebelum dataset intent ditulis ulang menjadi percakapan staf internal. Pertanyaan
+> menu/harga gaya pelanggan tidak lagi ada di dataset; contoh terbaru ada di
+> `README.md` §Klasifikasi Intent.
+
 Contoh jawaban `/ai/summary`:
 
 > Total omzet periode Oktober 2026 sebesar Rp47.663.000 dari 796 transaksi,

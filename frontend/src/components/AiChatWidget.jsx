@@ -9,15 +9,16 @@ import Modal from './ui/Modal';
 const ADMIN_SUGGESTIONS = [
   'Produk terlaris minggu ini?',
   'Prediksi omzet 7 hari ke depan?',
-  'Menu apa yang perlu distok?',
-  'Berapa harga Paket 22K?',
+  'Estimasi stok untuk minggu depan?',
+  'Cara mengubah harga menu',
+  'Cara menandai menu stok habis',
 ];
 
 const CASHIER_SUGGESTIONS = [
-  'Berapa harga Paket 22K?',
-  'SOP pembayaran QRIS?',
-  'Panduan input transaksi',
-  'Apa saja menu yang tersedia?',
+  'Cara input transaksi tunai',
+  'SOP pembayaran QRIS',
+  'Cara mencetak struk',
+  'Aplikasi error saat simpan transaksi',
 ];
 
 function sourceLabel(sumber) {
@@ -25,6 +26,16 @@ function sourceLabel(sumber) {
   if (sumber === 'ditolak') return 'Gagal';
   return 'Template';
 }
+
+// Label intent hasil klasifikasi model (`/ai/chat`), dipakai untuk transparansi routing.
+const INTENT_LABEL = {
+  tanya_produk: 'Tanya produk',
+  tanya_penjualan: 'Data penjualan',
+  pemesanan: 'Pemesanan',
+  keluhan: 'Keluhan',
+  lainnya: 'Lainnya',
+  tidak_dikenali: 'Tidak dikenali',
+};
 
 function renderInline(text) {
   return text.split(/(\*\*[^*]+\*\*)/g).map((chunk, index) =>
@@ -81,6 +92,9 @@ export default function AiChatWidget() {
           text: result.jawaban,
           sumber: result.sumber,
           forecast: result.forecast,
+          intent: result.intent,
+          confidence: result.confidence,
+          tiket: result.tiket,
         },
       ]);
     } catch (err) {
@@ -140,7 +154,7 @@ export default function AiChatWidget() {
             <div>
               <h2 id="ai-chat-title" className="text-sm font-semibold">Asisten toko</h2>
               <p className="text-xs text-gray-400">
-                {isAdmin ? 'Data penjualan, menu, SOP, dan prediksi' : 'Menu, SOP, dan panduan aplikasi'}
+                {isAdmin ? 'Data penjualan, prediksi, dan manajemen menu' : 'SOP input transaksi dan panduan aplikasi'}
               </p>
             </div>
           </div>
@@ -165,8 +179,9 @@ export default function AiChatWidget() {
           {messages.length === 0 && (
             <div className="space-y-3">
               <div className="rounded-xl border border-gray-200 bg-white p-3 text-xs leading-relaxed text-gray-600">
-                Halo. Saya bisa merangkum data penjualan, menjawab pertanyaan menu atau SOP, dan
-                memperkirakan omzet. Pilih contoh pertanyaan di bawah atau ketik langsung.
+                Halo. Saya membantu panduan aplikasi (input transaksi, struk, manajemen
+                menu), merangkum data penjualan untuk pemilik, dan mencatat kendala
+                transaksi/aplikasi. Pilih contoh pertanyaan di bawah atau ketik langsung.
               </div>
               <div className="grid gap-2">
                 {suggestions.map((suggestion) => (
@@ -218,10 +233,33 @@ export default function AiChatWidget() {
                 </div>
 
                 {message.role === 'ai' && message.sumber && (
-                  <div className="mt-1 flex items-center gap-1.5">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
                     <span className="text-xs text-gray-500">
                       Sumber: {sourceLabel(message.sumber)}
                     </span>
+                    {message.intent && (
+                      <>
+                        <span className="text-xs text-gray-300" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          Intent: {INTENT_LABEL[message.intent] ?? message.intent}
+                          {typeof message.confidence === 'number'
+                            ? ` (${Math.round(message.confidence * 100)}%)`
+                            : ''}
+                        </span>
+                      </>
+                    )}
+                    {message.tiket && (
+                      <>
+                        <span className="text-xs text-gray-300" aria-hidden="true">
+                          ·
+                        </span>
+                        <span className="app-num text-xs text-gray-500">
+                          Tiket: {message.tiket}
+                        </span>
+                      </>
+                    )}
                   </div>
                 )}
               </div>
@@ -256,7 +294,7 @@ export default function AiChatWidget() {
               onChange={(event) => setInput(event.target.value)}
               maxLength={500}
               aria-label="Tulis pertanyaan untuk asisten"
-              placeholder="Tanya omzet, menu, SOP, atau prediksi..."
+              placeholder={isAdmin ? 'Tanya omzet, prediksi, atau panduan menu...' : 'Tanya SOP input transaksi atau panduan aplikasi...'}
               className="app-input min-w-0 flex-1"
             />
             <button

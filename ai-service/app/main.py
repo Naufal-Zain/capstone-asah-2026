@@ -5,13 +5,13 @@ import time
 import uuid
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()  # harus sebelum import modul lain agar env terbaca
 
-from . import auth, assistant, cache, fallback, forecast, llm, logging_config, openai_compat, prompts  # noqa: E402
-from .intent_classifier import backend as intent_backend, classify as classify_intent  # noqa: E402
+from . import auth, assistant, cache, escalation, fallback, forecast, llm, logging_config, openai_compat, prompts  # noqa: E402
+from .intent_classifier import backend as intent_backend, classify as classify_intent, info as intent_info  # noqa: E402
 from .rag import service as rag_service, store as rag_store  # noqa: E402
 from .sample_data import SAMPLE  # noqa: E402
 from .schemas import (  # noqa: E402
@@ -21,6 +21,10 @@ from .schemas import (  # noqa: E402
     ChatResponse,
     ForecastRequest,
     ForecastResponse,
+    IntentRequest,
+    IntentResponse,
+    KeluhanListResponse,
+    KeluhanStatusUpdate,
     RagAskRequest,
     SummaryRequest,
 )
@@ -73,7 +77,7 @@ _summary_cache = cache.TTLCache(ttl_seconds=600, max_entries=128)
 # Kata kunci konteks (penjaga tambahan, selain system prompt).
 KONTEKS = (
     "omzet", "jual", "penjualan", "produk", "transaksi", "stok", "bahan", "prediksi",
-    "kanal", "gofood", "whatsapp", "qris", "tunai", "topping", "paket", "laris",
+    "kanal", "gofood", "whatsapp", "qris", "tunai", "pembayaran", "topping", "paket", "laris",
     "minggu", "hari", "bulan", "saran", "rekomendasi", "untung", "pesanan", "bundling", "upselling",
 )
 
@@ -95,6 +99,7 @@ def health():
     return {
         "status": "ok",
         "intent_backend": intent_backend(),
+        "intent_model": intent_info(),
         "rag_signature": rag_store.embedding_signature(),
         "auth_enabled": auth.auth_enabled(),
         "forecast_model": forecast.info(),
@@ -210,22 +215,82 @@ def rag_ask(req: RagAskRequest):
 # ── Intent Classification + Routing ──────────────────────────────────────────
 
 PESAN_KELUHAN = (
-    "Mohon maaf atas ketidaknyamanannya. Keluhan Anda telah kami catat dan "
-    "akan segera diteruskan kepada pemilik usaha untuk ditindaklanjuti. "
-    "Jika mendesak, silakan hubungi langsung pemilik usaha."
+    "Keluhan sudah dicatat dan akan diteruskan kepada pemilik usaha untuk "
+    "ditindaklanjuti. Jika mendesak, silakan hubungi langsung pemilik usaha."
 )
 
 PESAN_PEMESANAN = (
-    "Untuk melakukan pemesanan, silakan sampaikan langsung ke kasir atau "
-    "melalui kanal resmi (WhatsApp / GoFood). Asisten ini khusus untuk "
-    "informasi produk dan data penjualan."
+    "Pencatatan pesanan dilakukan lewat menu Kasir > Transaksi Baru di aplikasi. "
+    "Asisten ini hanya membantu panduan aplikasi (SOP input transaksi, struk, "
+    "manajemen menu), data penjualan untuk pemilik, dan pencatatan keluhan; "
+    "asisten tidak membuat atau mengubah transaksi."
 )
 
 PESAN_TIDAK_DIKENALI = (
     "Maaf, saya tidak dapat memahami pertanyaan Anda. Saya hanya bisa membantu "
-    "seputar informasi produk/menu, data penjualan, pemesanan, atau keluhan. "
-    "Silakan ulangi pertanyaan Anda dengan lebih spesifik."
+    "seputar panduan aplikasi (input transaksi, struk, manajemen menu), data "
+    "penjualan, atau keluhan terkait transaksi/aplikasi. Silakan ulangi "
+    "pertanyaan Anda dengan lebih spesifik."
 )
+
+# Tujuan routing per intent (dipakai `/ai/intent` dan `/ai/chat`).
+TUJUAN_INTENT = {
+    "tanya_produk": "rag",
+    "tanya_penjualan": "data_penjualan",
+    "pemesanan": "kasir",
+    "keluhan": "pemilik_usaha",
+    "lainnya": "ditolak",
+    "tidak_dikenali": "ditolak",
+}
+
+
+@app.post("/ai/intent", response_model=IntentResponse, dependencies=[Depends(auth.verify_api_key)])
+def detect_intent(req: IntentRequest):
+    """Klasifikasi intent + tujuan routing (membutuhkan X-API-Key).
+
+    Bukti model: intent, confidence, probabilitas semua kelas, backend yang
+    aktif (`tfidf-logreg` atau `rules`), dan tujuan alur.
+    """
+    hasil = classify_intent(req.pertanyaan)
+    return IntentResponse(
+        pertanyaan=req.pertanyaan,
+        intent=hasil["intent"],
+        confidence=hasil["confidence"],
+        all_scores=hasil.get("all_scores", {}),
+        backend=intent_backend(),
+        tujuan=TUJUAN_INTENT.get(hasil["intent"], "ditolak"),
+    )
+
+
+@app.get("/ai/keluhan", response_model=KeluhanListResponse, dependencies=[Depends(auth.verify_api_key)])
+def daftar_keluhan(
+    limit: int = Query(default=50, ge=1, le=200),
+    status: str | None = Query(default=None, pattern="^(baru|selesai)$"),
+):
+    """Daftar tiket keluhan untuk pemilik usaha (membutuhkan X-API-Key)."""
+    entri = escalation.daftar(limit=limit, status=status)
+    return {"jumlah": len(entri), "keluhan": entri}
+
+
+@app.patch(
+    "/ai/keluhan/{tiket}",
+    response_model=KeluhanListResponse,
+    dependencies=[Depends(auth.verify_api_key)],
+)
+def ubah_status_keluhan(tiket: str, req: KeluhanStatusUpdate):
+    """Tandai satu tiket keluhan `selesai`/`baru` (khusus admin di Laravel)."""
+    try:
+        entri = escalation.tandai_selesai(tiket, req.status)
+    except OSError as exc:  # lock gagal / disk penuh / izin
+        logger.warning("Gagal mengubah tiket %s: %s", tiket, exc)
+        raise HTTPException(
+            status_code=503,
+            detail="Status tiket sedang tidak dapat diubah. Coba lagi.",
+        ) from exc
+    if entri is None:
+        raise HTTPException(status_code=404, detail=f"Tiket {tiket} tidak ditemukan")
+    return {"jumlah": 1, "keluhan": [entri]}
+
 
 
 @app.post("/ai/chat", response_model=ChatResponse, dependencies=[Depends(auth.verify_api_key)])
@@ -237,8 +302,9 @@ def chat(req: ChatRequest):
     - tanya_penjualan → dijawab oleh LLM berdasarkan data penjualan
     - pertanyaan yang menyebut prediksi/ramalan/stok → asisten terpadu
       (`app.assistant`): LLM + data penjualan + RAG + model prediksi
-    - pemesanan       → diarahkan ke kasir / kanal resmi
-    - keluhan         → dicatat dan diteruskan ke pemilik usaha
+    - pemesanan       → diarahkan ke menu Kasir > Transaksi (input pesanan)
+    - keluhan         → dicatat sebagai tiket dan diteruskan ke pemilik usaha
+    - lainnya         → ditolak dengan sopan
     - tidak_dikenali  → ditolak dengan sopan
     """
     try:
@@ -252,8 +318,9 @@ def chat(req: ChatRequest):
     catatan = f"intent={intent}, confidence={confidence:.0%}"
 
     # Pertanyaan yang butuh ramalan omzet/stok: pakai asisten terpadu
-    # (model prediksi + data penjualan + RAG dalam satu jawaban).
-    if intent in ("tanya_penjualan", "tanya_produk") and assistant.butuh_prediksi(req.pertanyaan):
+    # (model prediksi + data penjualan + RAG dalam satu jawaban). Khusus
+    # tanya_penjualan; tanya_produk kini berisi panduan aplikasi/manajemen menu.
+    if intent == "tanya_penjualan" and assistant.butuh_prediksi(req.pertanyaan):
         riwayat = [r.model_dump() for r in req.riwayat] if req.riwayat else None
         hasil = assistant.jawab(req.pertanyaan, data=req.data, riwayat=riwayat, intent=intent)
         return ChatResponse(
@@ -266,9 +333,9 @@ def chat(req: ChatRequest):
         )
 
     if intent == "tanya_produk":
-        # Sertakan menu.md agar pertanyaan seperti "minuman paling murah"
-        # tetap punya daftar harga, meski skor vektornya rendah.
-        rag_resp = rag_service.answer(req.pertanyaan, wajib_sumber=("menu.md",))
+        # Panduan aplikasi & manajemen menu: biarkan retriever memilih dokumen
+        # yang relevan (sop_kasir.md, panduan_aplikasi.md, manajemen_menu.md).
+        rag_resp = rag_service.answer(req.pertanyaan)
         return ChatResponse(
             jawaban=rag_resp.jawaban,
             intent=intent,
@@ -340,16 +407,27 @@ def chat(req: ChatRequest):
         )
 
     elif intent == "keluhan":
+        tiket = None
+        try:
+            entri = escalation.catat(req.pertanyaan, confidence=confidence)
+            tiket = entri["tiket"]
+        except OSError as exc:  # disk penuh / izin — jangan sampai 500
+            logger.warning("Gagal menyimpan tiket keluhan: %s", exc)
+
+        jawaban = PESAN_KELUHAN
+        if tiket:
+            jawaban += f"\n\nNomor tiket: {tiket}."
         return ChatResponse(
-            jawaban=PESAN_KELUHAN,
+            jawaban=jawaban,
             intent=intent,
             confidence=confidence,
             sumber="template",
-            catatan=catatan,
+            catatan=catatan + (f"; tiket={tiket}" if tiket else "; tiket gagal dibuat"),
+            tiket=tiket,
         )
 
-    else:  # tidak_dikenali
-        logger.info("Intent tidak_dikenali: %s", req.pertanyaan[:60])
+    else:  # lainnya / tidak_dikenali
+        logger.info("Intent %s: %s", intent, req.pertanyaan[:60])
         return ChatResponse(
             jawaban=PESAN_TIDAK_DIKENALI,
             intent=intent,

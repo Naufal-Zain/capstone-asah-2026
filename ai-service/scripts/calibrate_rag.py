@@ -20,16 +20,18 @@ load_dotenv(PROJECT_ROOT / ".env")
 from app.rag import store  # noqa: E402
 
 IN_DOMAIN = [
-    "Berapa harga Paket 22K?",
-    "Topping apa saja yang tersedia?",
-    "Bagaimana cara kasir menutup shift?",
+    "Bagaimana cara mengubah harga menu?",
+    "Bagaimana cara menandai menu stok habis?",
+    "Bagaimana cara menambah menu baru?",
+    "Bagaimana cara mencetak struk?",
+    "SOP input transaksi tunai",
+    "Bagaimana cara mencatat pesanan GoFood?",
+    "Bagaimana cara melihat laporan harian?",
     "Apakah bisa pesan lewat GoFood?",
     "Berapa porsi dalam satu paket?",
     "Apa itu attach rate?",
-    "Bagaimana cara mencetak struk?",
-    "Minuman apa yang dijual?",
-    "Level pedas bisa dipilih?",
     "Bagaimana cara refund?",
+    "Di mana menu riwayat transaksi?",
 ]
 
 OOD = [

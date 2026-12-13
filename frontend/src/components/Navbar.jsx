@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useConfirm } from './ui/ConfirmProvider';
-import { Loader2, LogOut, Settings, WifiOff } from 'lucide-react';
+import { Loader2, LogOut, Settings, WifiOff, AlertCircle } from 'lucide-react';
 import api from '../api/client';
 
 export default function Navbar({ activeTab, setActiveTab }) {
@@ -86,19 +86,34 @@ export default function Navbar({ activeTab, setActiveTab }) {
 
         <div className="flex shrink-0 items-center gap-1.5">
           {isAdmin && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('settings')}
-              aria-current={activeTab === 'settings' ? 'page' : undefined}
-              className={`hidden min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors sm:inline-flex ${
-                activeTab === 'settings'
-                  ? 'border-amber-300 bg-amber-50 text-amber-900'
-                  : 'border-gray-200 text-gray-600 hover:bg-gray-50'
-              }`}
-            >
-              <Settings className="h-3.5 w-3.5" aria-hidden="true" />
-              Pengaturan toko
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setActiveTab('complaints')}
+                aria-current={activeTab === 'complaints' ? 'page' : undefined}
+                className={`hidden min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors sm:inline-flex ${
+                  activeTab === 'complaints'
+                    ? 'border-amber-300 bg-amber-50 text-amber-900'
+                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                Keluhan
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('settings')}
+                aria-current={activeTab === 'settings' ? 'page' : undefined}
+                className={`hidden min-h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors sm:inline-flex ${
+                  activeTab === 'settings'
+                    ? 'border-amber-300 bg-amber-50 text-amber-900'
+                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+                Pengaturan toko
+              </button>
+            </>
           )}
 
           <button

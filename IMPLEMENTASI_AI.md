@@ -32,10 +32,12 @@ FastAPI (AI Service :8001)
      - `POST /api/ai/chat` — Chat dengan klasifikasi intent (admin & kasir)
      - `POST /api/ai/summary` — Ringkasan naratif + prediksi 7 hari (admin only)
      - `POST /api/ai/forecast` — Prediksi omzet 7 hari (admin only)
+     - `GET /api/ai/keluhan` — Daftar tiket keluhan untuk pemilik/admin (admin only)
+     - `PATCH /api/ai/keluhan/{tiket}` — Tandai tiket selesai/baru (admin only)
 
 3. **Route & Middleware**
-   - Route `/api/ai/*` dengan rate limit 10 request/menit per user
-   - Middleware `role:admin` untuk summary & forecast
+   - Route LLM (`chat`, `summary`, `forecast`) dibatasi 30 request/menit per user; endpoint tiket keluhan punya kuota terpisah 60 request/menit
+   - Middleware `role:admin` untuk summary, forecast, dan keluhan
    - Chat terbuka untuk admin & kasir, tapi kasir tidak dapat data penjualan
 
 4. **Config**
@@ -55,13 +57,15 @@ FastAPI (AI Service :8001)
    - `src/components/AiChatWidget.jsx` — Floating chat button (global)
 
 2. **Integrasi**
-   - `src/pages/Dashboard.jsx` — Insight card muncul setelah header omzet (admin only)
+   - `src/pages/Dashboard.jsx` — Insight card + ringkasan "Keluhan kasir" (admin only)
+   - `src/pages/Complaints.jsx` — Daftar tiket keluhan: filter baru/selesai/semua, tandai selesai
    - `src/pages/Reports.jsx` — Forecast card muncul setelah metrik utama
    - `src/App.jsx` — Chat widget floating di kanan bawah, di atas BottomNav
 
 3. **UX**
    - Loading state animasi 2–10 detik
-   - Badge sumber: AI / Template / Ditolak
+   - Badge sumber: AI / Template / Ditolak, plus intent + confidence hasil model
+   - Nomor tiket `KEL-YYYYMMDD-XXXX` tampil untuk jawaban keluhan
    - Error handling dengan retry button
    - Contoh pertanyaan (admin vs kasir berbeda)
    - Disclaimer: "Prediksi adalah estimasi, bukan kepastian"
@@ -75,6 +79,7 @@ FastAPI (AI Service :8001)
 | **Insight AI** | Dashboard, kartu setelah omzet utama | Admin | POST /api/ai/summary |
 | **Prediksi Omzet** | Reports, setelah metrik rekap | Admin | POST /api/ai/forecast |
 | **Chat AI** | Floating button kanan bawah | Admin & Kasir | POST /api/ai/chat |
+| **Tiket Keluhan** | Beranda admin + tab Keluhan | Admin | GET/PATCH /api/ai/keluhan |
 
 **Catatan Chat:**
 - **Admin** — dapat bertanya data penjualan, prediksi, menu, SOP
@@ -100,7 +105,7 @@ uvicorn app.main:app --reload --port 8001
 **Verifikasi:**
 ```bash
 curl http://127.0.0.1:8001/health
-# harus return: {"status":"ok","intent_backend":"rules","auth_enabled":true,...}
+# harus return: {"status":"ok","intent_backend":"tfidf-logreg","intent_model":{...},"auth_enabled":true,...}
 ```
 
 ### 2. Test Backend Laravel
@@ -189,7 +194,7 @@ curl -X POST http://localhost:8000/api/ai/chat \
 
 ✅ **Yang Sudah Diterapkan:**
 - API key Laravel ↔ AI Service (`X-API-Key` header)
-- Rate limit 10 request/menit per user
+- Rate limit LLM 30 request/menit per user; tiket keluhan 60 request/menit
 - Role middleware: summary & forecast hanya admin
 - Kasir tidak mendapat data penjualan di chat
 - Cache 10 menit untuk mengurangi beban Groq
@@ -200,7 +205,7 @@ curl -X POST http://localhost:8000/api/ai/chat \
 - AI Service harus listen `127.0.0.1` saja (tidak diekspos ke publik)
 - Rotate `GROQ_API_KEY` bila pernah ter-commit
 - Monitor rate limit Groq (gratis: 30 request/menit)
-- Knowledge base `ai-service/knowledge/*.md` sudah berisi data asli (42 chunk: menu, SOP, panduan, FAQ, insight); perbarui bila dokumen berubah
+- Knowledge base `ai-service/knowledge/*.md` sudah berisi data asli (54 chunk: menu, manajemen menu, SOP, panduan, FAQ, insight); perbarui bila dokumen berubah
 
 ---
 
@@ -226,7 +231,8 @@ frontend/
 │   │   ├── AiForecastCard.jsx          # Prediksi omzet (Reports)
 │   │   └── AiChatWidget.jsx            # Floating chat button
 │   ├── pages/
-│   │   ├── Dashboard.jsx               # + AiInsightCard
+│   │   ├── Dashboard.jsx               # + AiInsightCard + ringkasan keluhan
+│   │   ├── Complaints.jsx              # Tiket keluhan kasir (admin)
 │   │   └── Reports.jsx                 # + AiForecastCard
 │   └── App.jsx                          # + AiChatWidget
 ```

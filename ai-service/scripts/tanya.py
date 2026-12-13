@@ -1,7 +1,7 @@
 """CLI untuk tester: kirim pertanyaan ke AI Service dan tampilkan hasilnya.
 
 Contoh:
-    python -m scripts.tanya "Berapa harga Paket 22K?"
+    python -m scripts.tanya "Bagaimana cara mencetak struk?"
     python -m scripts.tanya "Prediksi omzet 7 hari ke depan?"
     python -m scripts.tanya --contoh "Berapa total omzet periode ini?"
     python -m scripts.tanya --forecast

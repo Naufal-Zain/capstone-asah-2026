@@ -11,6 +11,7 @@ import {
   RefreshCw,
   BarChart3,
   TrendingUp,
+  AlertCircle,
 } from 'lucide-react';
 
 export default function Dashboard({ setActiveTab }) {
@@ -18,6 +19,7 @@ export default function Dashboard({ setActiveTab }) {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [keluhan, setKeluhan] = useState(null);
 
   const fetchStats = async () => {
     setLoading(true);
@@ -35,6 +37,37 @@ export default function Dashboard({ setActiveTab }) {
   useEffect(() => {
     fetchStats();
   }, []);
+
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+
+    let aktif = true;
+    api.get('/ai/keluhan', { status: 'baru', limit: 100 })
+      .then((res) => {
+        if (!aktif) return;
+        setKeluhan({
+          jumlah: res.jumlah || 0,
+          catatan: res.catatan || '',
+          terbaru: res.keluhan?.[0] || null,
+        });
+      })
+      .catch((err) => {
+        if (aktif) {
+          setKeluhan({
+            jumlah: 0,
+            catatan:
+              err.status === 429
+                ? 'Terlalu banyak permintaan. Coba lagi sebentar.'
+                : 'Daftar keluhan tidak dapat dimuat.',
+            terbaru: null,
+          });
+        }
+      });
+
+    return () => {
+      aktif = false;
+    };
+  }, [isAdmin]);
 
   const topMax = Math.max(...(stats?.top_products || []).map((item) => item.total_sales || 0), 1);
 
@@ -85,6 +118,39 @@ export default function Dashboard({ setActiveTab }) {
 
       {isAdmin && stats && (
         <AiInsightCard endDate={stats.latest_transaction_date} />
+      )}
+
+      {isAdmin && (
+        <section className="flex items-start justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-2xs">
+          <div className="flex min-w-0 items-start gap-2.5">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-gray-900">Keluhan kasir</p>
+              <p className="mt-0.5 text-xs text-gray-500">
+                {keluhan === null
+                  ? 'Memuat keluhan...'
+                  : keluhan.catatan
+                  ? keluhan.catatan
+                  : keluhan.jumlah > 0
+                  ? `${keluhan.jumlah} keluhan baru menunggu tindak lanjut`
+                  : 'Tidak ada keluhan baru'}
+              </p>
+              {keluhan?.terbaru && (
+                <p className="mt-1 truncate text-xs text-gray-600">
+                  {keluhan.terbaru.tiket}: {keluhan.terbaru.teks}
+                </p>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('complaints')}
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-50"
+          >
+            Lihat
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </section>
       )}
 
       {error && (

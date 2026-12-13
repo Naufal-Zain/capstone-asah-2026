@@ -1,0 +1,299 @@
+teks	intent
+Bagaimana cara menambah menu baru di halaman Manajemen Menu?	tanya_produk
+Bagaimana cara mengubah harga jual sebuah menu?	tanya_produk
+Bagaimana cara mengedit nama menu yang salah ketik?	tanya_produk
+Bagaimana cara menghapus menu yang sudah tidak dijual?	tanya_produk
+Bagaimana cara menandai menu sebagai stok habis?	tanya_produk
+Bagaimana cara mengaktifkan kembali menu yang stoknya sudah tersedia?	tanya_produk
+Bagaimana cara menambah kategori menu baru?	tanya_produk
+Bagaimana cara mengubah nama kategori menu?	tanya_produk
+Bagaimana cara menghapus kategori menu yang sudah kosong?	tanya_produk
+Mengapa kategori yang masih memiliki menu tidak bisa dihapus?	tanya_produk
+Bagaimana cara mengisi kode menu saat menambah produk?	tanya_produk
+Bagaimana cara mengubah harga modal sebuah menu?	tanya_produk
+Bagaimana cara menulis deskripsi menu?	tanya_produk
+Bagaimana cara mengunggah foto menu?	tanya_produk
+Bagaimana cara mencari menu berdasarkan nama atau kode?	tanya_produk
+Bagaimana cara memfilter menu berdasarkan kategori?	tanya_produk
+Bagaimana cara melihat daftar menu yang stoknya habis?	tanya_produk
+Bagaimana cara menambahkan pilihan topping ke sebuah menu?	tanya_produk
+Bagaimana cara mengatur harga menu paket yang sudah termasuk topping?	tanya_produk
+Bagaimana cara mengubah komposisi isi paket makanan?	tanya_produk
+Bagaimana cara membuat paket bundling baru?	tanya_produk
+Bagaimana cara menonaktifkan topping yang sedang habis?	tanya_produk
+Bagaimana cara menonaktifkan menu yang bahannya sedang habis?	tanya_produk
+Bagaimana cara menambahkan menu minuman baru?	tanya_produk
+Bagaimana cara mengecek menu yang aktif di halaman kasir?	tanya_produk
+Mengapa menu baru tidak muncul di halaman kasir?	tanya_produk
+Bagaimana cara memperbaiki menu yang tidak muncul saat input transaksi?	tanya_produk
+Bagaimana cara memperbarui harga menu setelah perubahan?	tanya_produk
+Bagaimana cara memastikan harga menu di kasir sama dengan di laporan?	tanya_produk
+Bagaimana cara menghapus menu duplikat?	tanya_produk
+SOP membuka riwayat dan mencetak ulang struk	tanya_produk
+Bagaimana cara mengatur harga paket makanan?	tanya_produk
+Panduan input transaksi baru di aplikasi kasir	tanya_produk
+SOP input transaksi tunai di kasir	tanya_produk
+SOP pembayaran QRIS di kasir	tanya_produk
+Panduan mencetak struk transaksi	tanya_produk
+SOP pembatalan transaksi yang salah input	tanya_produk
+Panduan mencatat pesanan GoFood dan WhatsApp	tanya_produk
+Panduan menyimpan transaksi setelah pembayaran	tanya_produk
+SOP pengelolaan menu dan kategori	tanya_produk
+Panduan mengubah harga dan ketersediaan menu	tanya_produk
+Bagaimana cara mengubah kategori sebuah menu yang sudah ada?	tanya_produk
+Bagaimana cara memindahkan menu ke kategori lain?	tanya_produk
+Panduan koreksi transaksi yang salah input	tanya_produk
+Bagaimana cara menampilkan menu berdasarkan kategori di halaman kasir?	tanya_produk
+Bagaimana cara menonaktifkan menu tanpa menghapusnya?	tanya_produk
+SOP melihat laporan penjualan harian	tanya_produk
+Panduan mengelola kategori menu	tanya_produk
+Bagaimana cara menambahkan menu paket hemat?	tanya_produk
+Panduan menghapus menu yang tidak dijual	tanya_produk
+Bagaimana cara login ke aplikasi kasir?	tanya_produk
+Bagaimana cara keluar dari aplikasi kasir?	tanya_produk
+Bagaimana cara membuka halaman Kasir untuk input transaksi?	tanya_produk
+Bagaimana cara mencari menu berdasarkan nama atau kode di halaman kasir?	tanya_produk
+Bagaimana cara memfilter menu berdasarkan kategori di halaman kasir?	tanya_produk
+Bagaimana cara menambahkan menu ke keranjang pesanan?	tanya_produk
+Bagaimana cara menambah jumlah item di keranjang?	tanya_produk
+Bagaimana cara mengurangi jumlah item di keranjang?	tanya_produk
+Bagaimana cara menghapus item dari keranjang?	tanya_produk
+Bagaimana cara mengosongkan seluruh keranjang pesanan?	tanya_produk
+Bagaimana cara menulis catatan level pedas pada item?	tanya_produk
+Bagaimana cara menulis catatan pesanan seperti nomor meja?	tanya_produk
+Bagaimana cara memilih kanal penjualan Offline, GoFood, atau WhatsApp?	tanya_produk
+Bagaimana cara memilih metode pembayaran tunai?	tanya_produk
+Bagaimana cara memilih metode pembayaran QRIS?	tanya_produk
+Bagaimana prosedur konfirmasi pembayaran QRIS?	tanya_produk
+Bagaimana cara menghitung uang kembalian untuk pembayaran tunai?	tanya_produk
+Bagaimana cara menyimpan transaksi setelah pembayaran?	tanya_produk
+Bagaimana cara melihat struk setelah transaksi tersimpan?	tanya_produk
+Bagaimana cara mencetak struk transaksi?	tanya_produk
+Bagaimana cara membagikan struk lewat tombol Share?	tanya_produk
+Bagaimana cara mencetak ulang struk dari riwayat transaksi?	tanya_produk
+Bagaimana cara membuka riwayat transaksi?	tanya_produk
+Bagaimana cara mencari transaksi berdasarkan nomor atau tanggal?	tanya_produk
+Bagaimana cara melihat detail sebuah transaksi?	tanya_produk
+Bagaimana cara membatalkan transaksi yang salah input?	tanya_produk
+Bagaimana cara mengisi alasan pembatalan transaksi?	tanya_produk
+Bagaimana cara menangani transaksi yang sudah dibatalkan?	tanya_produk
+Bagaimana cara mencatat pesanan dari kanal GoFood?	tanya_produk
+Bagaimana cara mencatat pesanan dari kanal WhatsApp?	tanya_produk
+Bagaimana cara mencatat pesanan untuk dibawa pulang?	tanya_produk
+Bagaimana cara mencatat pesanan dengan level pedas?	tanya_produk
+Bagaimana cara menambahkan topping ke pesanan?	tanya_produk
+Bagaimana cara mencatat pesanan tanpa topping?	tanya_produk
+Bagaimana cara mencatat pembayaran QRIS yang sudah lunas?	tanya_produk
+Bagaimana cara memastikan transaksi tersimpan sebelum mencetak struk?	tanya_produk
+Bagaimana cara mengecek transaksi yang gagal disimpan?	tanya_produk
+Bagaimana prosedur koreksi transaksi yang salah input?	tanya_produk
+Bagaimana cara memperbaiki transaksi yang salah nominal?	tanya_produk
+Bagaimana cara memperbaiki transaksi yang salah metode pembayaran?	tanya_produk
+Bagaimana cara memperbaiki transaksi yang salah kanal penjualan?	tanya_produk
+Bagaimana cara melihat laporan harian?	tanya_produk
+Bagaimana cara memilih periode laporan penjualan?	tanya_produk
+Bagaimana cara mengekspor laporan penjualan ke CSV atau Excel?	tanya_produk
+Bagaimana cara membaca ringkasan omzet di dashboard?	tanya_produk
+Bagaimana cara melihat produk terlaris di dashboard?	tanya_produk
+Bagaimana cara membaca komposisi metode pembayaran?	tanya_produk
+Bagaimana cara melihat prediksi omzet tujuh hari ke depan?	tanya_produk
+Bagaimana cara melihat estimasi kebutuhan stok bahan?	tanya_produk
+Bagaimana cara melaporkan kendala aplikasi lewat asisten AI?	tanya_produk
+Berapa omzet hari ini?	tanya_penjualan
+Berapa total transaksi minggu ini?	tanya_penjualan
+Produk terlaris bulan ini apa?	tanya_penjualan
+Bagaimana tren penjualan tiga bulan terakhir?	tanya_penjualan
+Prediksi omzet besok berapa?	tanya_penjualan
+Berapa omzet dari kanal GoFood?	tanya_penjualan
+Metode pembayaran apa yang paling banyak dipakai?	tanya_penjualan
+Berapa rata-rata nilai transaksi?	tanya_penjualan
+Jam berapa penjualan paling ramai?	tanya_penjualan
+Berapa laba kotor bulan ini?	tanya_penjualan
+Produk mana yang paling menguntungkan?	tanya_penjualan
+Bagaimana penjualan dibanding bulan lalu?	tanya_penjualan
+Berapa jumlah porsi yang terjual kemarin?	tanya_penjualan
+Kanal penjualan mana yang paling besar?	tanya_penjualan
+Berapa omzet offline?	tanya_penjualan
+Apakah penjualan naik atau turun?	tanya_penjualan
+Berapa target penjualan hari ini?	tanya_penjualan
+MAPE model prediksi berapa?	tanya_penjualan
+Berapa akurasi prediksi omzet?	tanya_penjualan
+Stok bahan baku untuk seminggu berapa?	tanya_penjualan
+Bagaimana proyeksi omzet 7 hari ke depan?	tanya_penjualan
+Berapa omzet WhatsApp bulan ini?	tanya_penjualan
+Menu apa yang perlu ditambah stoknya?	tanya_penjualan
+Berapa AOV usaha ini?	tanya_penjualan
+Berapa jumlah transaksi QRIS?	tanya_penjualan
+Bagaimana komposisi pembayaran tunai dan QRIS?	tanya_penjualan
+Berapa penjualan per kategori?	tanya_penjualan
+Hari apa penjualan paling sepi?	tanya_penjualan
+Berapa omzet rata-rata per hari?	tanya_penjualan
+Apakah penjualan Paket 22K menurun?	tanya_penjualan
+Berapa banyak transaksi hari Sabtu?	tanya_penjualan
+Bagaimana performa penjualan minuman?	tanya_penjualan
+Berapa estimasi kebutuhan bahan besok?	tanya_penjualan
+Model prediksi apa yang dipakai?	tanya_penjualan
+Berapa RMSE dan MAE model?	tanya_penjualan
+Berapa omzet bulan Oktober?	tanya_penjualan
+Bagaimana penjualan per jam?	tanya_penjualan
+Berapa total pendapatan tahun ini?	tanya_penjualan
+Produk apa yang paling jarang terjual?	tanya_penjualan
+Berapa margin keuntungan Paket 20K?	tanya_penjualan
+Apakah omzet memenuhi target mingguan?	tanya_penjualan
+Berapa transaksi lewat GoFood?	tanya_penjualan
+Bagaimana perbandingan penjualan siang dan malam?	tanya_penjualan
+Berapa nilai penjualan rata-rata per pelanggan?	tanya_penjualan
+Berapa banyak porsi terjual hari ini?	tanya_penjualan
+Apakah ada kenaikan omzet setelah promo?	tanya_penjualan
+Berapa total omzet periode ini?	tanya_penjualan
+Bagaimana prediksi penjualan akhir pekan?	tanya_penjualan
+Stok bahan apa yang perlu dibeli besok?	tanya_penjualan
+Bahan baku apa yang harus dibeli minggu ini?	tanya_penjualan
+Berapa porsi yang perlu disiapkan untuk besok?	tanya_penjualan
+Menu mana yang stoknya perlu ditambah?	tanya_penjualan
+Stok apa yang perlu ditambah akhir pekan ini?	tanya_penjualan
+Berapa banyak bahan yang harus dibeli besok?	tanya_penjualan
+Input pesanan 2 porsi Paket 22K untuk meja 4	pemesanan
+Catat pesanan 5 paket untuk acara kantor	pemesanan
+Pesanan baru 3 es teh manis dan 2 Paket 18K	pemesanan
+Tambah pesanan 2 es teh untuk meja 3	pemesanan
+Pesanan take away 4 Paket 22K atas nama Rina	pemesanan
+Ada order GoFood 3 Paket 20K masuk	pemesanan
+Pesanan WhatsApp 6 paket 25K untuk besok pagi	pemesanan
+Input pesanan 1 Paket 15K dengan topping ceker	pemesanan
+Pesanan meja 7: 2 bakso aci dan 1 es good day	pemesanan
+Catat pesanan 10 porsi Paket 18K untuk rapat	pemesanan
+Tambah 3 topping ceker ke pesanan meja 2	pemesanan
+Pesanan baru 2 Paket 27K tanpa pedas	pemesanan
+Checkout pesanan 3 paket 22K	pemesanan
+Pesanan atas nama Budi sudah siap diambil	pemesanan
+Pesanan nomor 12 sudah dibayar tunai	pemesanan
+Ada pesanan pre-order 10 paket 20K	pemesanan
+Input pesanan catering 30 porsi untuk Sabtu	pemesanan
+Pesanan GoFood atas nama Sari: 4 Paket 22K	pemesanan
+Tambah 1 Paket 27K ke pesanan meja 5	pemesanan
+Pesanan baru 2 es teh tarik dan 1 paket 15K	pemesanan
+Catat pesanan take away 2 porsi bakso aci	pemesanan
+Pesanan meja 9 minta 3 Paket 18K	pemesanan
+Ada order WhatsApp 2 paket 20K tanpa sambal	pemesanan
+Input pesanan 5 Paket 22K untuk arisan	pemesanan
+Pesanan meja 4 sudah lengkap, siap dibayar	pemesanan
+Tambah pesanan es good day 2 gelas	pemesanan
+Pesanan baru 1 Paket 25K level pedas 2	pemesanan
+Catat order GoFood 3 paket 18K	pemesanan
+Pesanan catering siang 6 paket	pemesanan
+Input pesanan 4 porsi Paket 18K atas nama Dedi	pemesanan
+Pesanan take away 2 Paket 22K dan 2 es teh	pemesanan
+Ada pesanan baru meja 6: 1 Paket 27K	pemesanan
+Tambah 2 porsi bakso aci ke pesanan meja 8	pemesanan
+Pesanan WhatsApp 8 paket 20K untuk pukul 12	pemesanan
+Catat pesanan 1 es teh manis tanpa gula	pemesanan
+Pesanan baru 3 Paket 15K dengan topping tetelan	pemesanan
+Input pesanan meja 1: 2 Paket 22K level 3	pemesanan
+Pesanan GoFood 5 paket 18K sudah masuk	pemesanan
+Tambah 1 Paket 20K untuk pesanan meja 3	pemesanan
+Pesanan take away atas nama Ayu sudah selesai	pemesanan
+Catat pesanan 12 paket 20K untuk acara sekolah	pemesanan
+Pesanan baru 1 Paket 22K dan 1 es good day	pemesanan
+Input pesanan orderan WhatsApp 3 paket 25K	pemesanan
+Pesanan meja 2 minta tambah 2 es teh tawar	pemesanan
+Ada pesanan pre-order 6 paket untuk besok	pemesanan
+Catat pesanan 2 Paket 18K dibungkus	pemesanan
+Pesanan baru meja 5: 4 porsi bakso aci	pemesanan
+Input pesanan 3 Paket 22K bayar QRIS	pemesanan
+Aplikasi error saat menyimpan transaksi	keluhan
+Struk tidak tercetak setelah transaksi	keluhan
+Pembayaran QRIS tidak tercatat di aplikasi	keluhan
+Salah input nominal transaksi, minta koreksi	keluhan
+Transaksi tersimpan dua kali karena tombol diklik dua kali	keluhan
+Data transaksi hilang dari riwayat	keluhan
+Menu yang sudah ditandai habis masih bisa dipilih di kasir	keluhan
+Laporan harian tidak muncul di halaman laporan	keluhan
+Printer struk macet saat mencetak	keluhan
+Data transaksi dari kanal GoFood tidak masuk ke laporan	keluhan
+Login kasir gagal terus	keluhan
+Aplikasi keluar sendiri saat input transaksi	keluhan
+Halaman kasir blank setelah dibuka	keluhan
+Tombol simpan transaksi tidak berfungsi	keluhan
+Pembayaran tunai tidak tersimpan	keluhan
+Total transaksi di aplikasi tidak sesuai	keluhan
+Kembalian di struk salah hitung	keluhan
+Catatan pesanan tidak tercetak di struk	keluhan
+Harga menu di aplikasi berbeda dengan daftar harga	keluhan
+Menu tidak muncul di daftar produk kasir	keluhan
+Kategori menu tidak tampil di halaman kasir	keluhan
+Topping tidak muncul di pilihan pesanan	keluhan
+Level pedas tidak tersimpan pada transaksi	keluhan
+Catatan pesanan hilang setelah transaksi disimpan	keluhan
+Cetak ulang struk gagal dari riwayat	keluhan
+Detail transaksi tidak bisa dibuka	keluhan
+Pembatalan transaksi tidak memperbarui laporan omzet	keluhan
+Transaksi batal masih terhitung di laporan	keluhan
+Ekspor laporan penjualan gagal	keluhan
+Laporan omzet tidak sesuai dengan riwayat transaksi	keluhan
+Data penjualan kemarin tidak muncul di dashboard	keluhan
+Grafik penjualan tidak tampil di laporan	keluhan
+Aplikasi lambat saat membuka halaman kasir	keluhan
+Aplikasi crash saat konfirmasi pembayaran	keluhan
+QRIS timeout padahal dana sudah terpotong	keluhan
+Perubahan harga menu tidak tersimpan	keluhan
+Menu baru tidak muncul setelah ditambahkan	keluhan
+Perubahan status ketersediaan tidak langsung terlihat di kasir	keluhan
+Kategori menu gagal dihapus padahal sudah kosong	keluhan
+Form tambah menu selalu gagal disimpan	keluhan
+Foto menu gagal diunggah	keluhan
+Kode menu ditolak saat menyimpan produk	keluhan
+Perubahan nama menu tidak muncul di kasir	keluhan
+Data menu terhapus padahal tidak diniatkan	keluhan
+Aplikasi tidak bisa dibuka pagi ini	keluhan
+Halaman riwayat transaksi tidak bisa diakses	keluhan
+Filter transaksi berdasarkan tanggal tidak bekerja	keluhan
+Pencarian menu di halaman kasir tidak menemukan hasil	keluhan
+Halo, apa kabar?	lainnya
+Siapa presiden Indonesia sekarang?	lainnya
+Apa itu artificial intelligence?	lainnya
+Besok cuaca bagaimana?	lainnya
+Berapa 25 dikali 4?	lainnya
+Ceritakan lelucon dong	lainnya
+Saya mau belajar bahasa Inggris	lainnya
+Siapa juara piala dunia?	lainnya
+Bagaimana cara membuat kue?	lainnya
+Apa ibukota Jepang?	lainnya
+Bisa bantu tulis puisi?	lainnya
+Terima kasih bantuannya	lainnya
+Selamat pagi semua	lainnya
+Apa itu machine learning?	lainnya
+Bagaimana cara investasi saham?	lainnya
+Berapa harga tiket pesawat ke Bali?	lainnya
+Tolong buatkan jadwal harian saya	lainnya
+Siapa penemu lampu?	lainnya
+Bagaimana cara merawat tanaman?	lainnya
+Apa arti kata capstone?	lainnya
+Bisa terjemahkan kalimat ini ke Inggris?	lainnya
+Rekomendasi film bagus dong	lainnya
+Bagaimana cara menghitung zakat?	lainnya
+Apa penyebab banjir di kota?	lainnya
+Tolong jelaskan teori relativitas	lainnya
+Siapa yang menang pemilu?	lainnya
+Bagaimana cara belajar coding?	lainnya
+Apa itu blockchain?	lainnya
+Berapa lama tidur yang sehat?	lainnya
+Bisa bantu buat caption Instagram?	lainnya
+Apa saja tips wawancara kerja?	lainnya
+Bagaimana cara menurunkan berat badan?	lainnya
+Apa itu inflasi?	lainnya
+Tolong ringkas artikel ini	lainnya
+Siapa pencipta lagu Indonesia Raya?	lainnya
+Bagaimana cara mengurus KTP?	lainnya
+Apa manfaat olahraga?	lainnya
+Berapa jumlah penduduk Indonesia?	lainnya
+Bisa jelaskan cara kerja mesin diesel?	lainnya
+Apa itu fotosintesis?	lainnya
+Tolong buatkan resep nasi goreng	lainnya
+Bagaimana cara membuka rekening bank?	lainnya
+Apa itu pajak penghasilan?	lainnya
+Siapa aktor film itu?	lainnya
+Tolong bantu saya menulis laporan	lainnya
+Apa hukum merokok di tempat umum?	lainnya
+Berapa hasil dari 12 ditambah 8?	lainnya
+Bagaimana cara mengganti oli motor?	lainnya

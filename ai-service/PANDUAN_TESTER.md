@@ -23,9 +23,9 @@ curl.exe http://127.0.0.1:8001/health
 Dari folder `ai-service` (root proyek AI Service):
 
 ```powershell
-# Tanya menu / SOP (RAG)
-.venv\Scripts\python -m scripts.tanya "Berapa harga Paket 22K?"
-.venv\Scripts\python -m scripts.tanya "Bagaimana prosedur tutup kasir?"
+# Tanya SOP / manajemen menu (RAG)
+.venv\Scripts\python -m scripts.tanya "Bagaimana cara mencetak struk?"
+.venv\Scripts\python -m scripts.tanya "Bagaimana cara mengubah harga menu?"
 
 # Tanya prediksi (model + RAG)
 .venv\Scripts\python -m scripts.tanya "Prediksi omzet 7 hari ke depan dan menu apa yang perlu distok?"
@@ -50,7 +50,7 @@ Buka **http://127.0.0.1:8001/docs**:
 2. Isi field header `X-API-Key` dengan key dari `.env`.
 3. Isi body, misalnya:
    ```json
-   { "pertanyaan": "Berapa harga Paket 22K?" }
+   { "pertanyaan": "SOP input transaksi tunai" }
    ```
 4. Klik **Execute**.
 
@@ -96,19 +96,78 @@ $body = @{
 
 | Pertanyaan | Intent | Sumber | Yang diuji |
 |---|---|---|---|
-| "Berapa harga Paket 22K?" | `tanya_produk` | `llm` (RAG) | RAG menu |
-| "Topping apa saja yang tersedia?" | `tanya_produk` | `llm` (RAG) | RAG menu |
-| "Bagaimana prosedur tutup kasir?" | `tanya_produk` | `llm` (RAG) | RAG SOP |
+| "Bagaimana cara mengubah harga menu?" | `tanya_produk` | `llm` (RAG) | RAG manajemen menu |
+| "Bagaimana cara menandai menu stok habis?" | `tanya_produk` | `llm` (RAG) | RAG ketersediaan menu |
+| "Bagaimana cara mencetak struk?" | `tanya_produk` | `llm` (RAG) | RAG SOP |
 | "Prediksi omzet 7 hari ke depan?" | `tanya_penjualan` | `llm` | model prediksi |
 | "Menu apa yang perlu distok minggu depan?" | `tanya_penjualan` | `llm` | prediksi + RAG |
 | "Berapa omzet periode ini?" + `data` | `tanya_penjualan` | `llm` | LLM + data |
-| "Saya mau pesan 2 porsi Paket 22K" | `pemesanan` | `template` | routing |
-| "Pesanan saya telat dan dingin" | `keluhan` | `template` | routing |
-| "Siapa presiden Indonesia?" | `tidak_dikenali` | `ditolak` | penolakan OOD |
+| "Input pesanan 2 porsi Paket 22K untuk meja 4" | `pemesanan` | `template` | routing ke menu Transaksi |
+| "Aplikasi error saat menyimpan transaksi" | `keluhan` | `template` | routing + tiket |
+| "Siapa presiden Indonesia?" | `lainnya` | `ditolak` | penolakan OOD |
+
+> Aplikasi dipakai **kasir & admin/pemilik** (tanpa akun pelanggan). Kasir
+> memakai asisten untuk SOP input transaksi dan melaporkan kendala
+> transaksi/aplikasi; admin memakai untuk data penjualan, prediksi, dan
+> pengelolaan data menu. Tidak ada contoh pertanyaan gaya pelanggan.
+
+> Bila artefak `models/intent_classifier.pkl` tidak ada, classifier memakai
+> aturan kata kunci dan pertanyaan OOD menghasilkan `tidak_dikenali`
+> (sama-sama ditolak).
 
 Pertanyaan prediksi/stok akan mengembalikan field `forecast` berisi 7 item.
 Nilai total 7 hari saat ini **Rp10.329.989** (model Linear Regression,
 MAPE 12,12%).
+
+### Uji model intent tanpa memanggil LLM
+
+```powershell
+$key  = "isi-AI_SERVICE_KEY"
+$body = @{ pertanyaan = "Input pesanan 2 porsi Paket 22K untuk meja 4" } | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri http://127.0.0.1:8001/ai/intent `
+  -Method Post `
+  -Headers @{ "X-API-Key" = $key; "Content-Type" = "application/json" } `
+  -Body $body | ConvertTo-Json -Depth 5
+```
+
+Harapan: `intent=pemesanan`, `tujuan=kasir`, `backend=tfidf-logreg`, dan
+`all_scores` berisi probabilitas 5 kelas. Coba juga:
+
+| Pertanyaan | `intent` | `tujuan` |
+|---|---|---|
+| "Bagaimana cara mengubah harga menu?" | `tanya_produk` | `rag` |
+| "Berapa omzet hari ini?" | `tanya_penjualan` | `data_penjualan` |
+| "Aplikasi error saat menyimpan transaksi" | `keluhan` | `pemilik_usaha` |
+| "Siapa presiden Indonesia?" | `lainnya` | `ditolak` |
+
+### Uji tiket keluhan sampai dibaca pemilik
+
+```powershell
+# 1. Kirim keluhan lewat chat → response berisi field "tiket"
+$body = @{ pertanyaan = "Aplikasi error saat menyimpan transaksi" } | ConvertTo-Json
+Invoke-RestMethod -Uri http://127.0.0.1:8001/ai/chat -Method Post `
+  -Headers @{ "X-API-Key" = $key; "Content-Type" = "application/json" } -Body $body |
+  ConvertTo-Json -Depth 5
+
+# 2. Pemilik membaca daftar tiket
+Invoke-RestMethod -Uri "http://127.0.0.1:8001/ai/keluhan?status=baru" `
+  -Headers @{ "X-API-Key" = $key } | ConvertTo-Json -Depth 5
+
+# 3. Pemilik menandai tiket selesai
+$tiket = "KEL-YYYYMMDD-XXXX"   # ganti dengan tiket dari langkah 2
+$body = @{ status = "selesai" } | ConvertTo-Json
+Invoke-RestMethod -Uri "http://127.0.0.1:8001/ai/keluhan/$tiket" -Method Patch `
+  -Headers @{ "X-API-Key" = $key; "Content-Type" = "application/json" } -Body $body |
+  ConvertTo-Json -Depth 5
+```
+
+Tiket berbentuk `KEL-YYYYMMDD-XXXX` dan tersimpan di `logs/keluhan.jsonl`.
+Di aplikasi, admin membuka tab **Keluhan** (dari kartu "Keluhan kasir" di
+Beranda atau tombol Keluhan di navbar), memfilter **Baru/Selesai/Semua**, lalu
+menekan **Tandai selesai**. Endpoint Laravel yang dipakai:
+`GET /api/ai/keluhan` dan `PATCH /api/ai/keluhan/{tiket}` (keduanya `role:admin`).
 
 ## 6. Uji prediksi langsung
 

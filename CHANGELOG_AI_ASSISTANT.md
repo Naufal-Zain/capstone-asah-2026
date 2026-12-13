@@ -34,6 +34,33 @@
 > Angka pada tabel perbandingan dan Spesifikasi Model di bawah adalah hasil latih
 > periode sebelumnya (s/d 31 Okt 2026) dan disimpan sebagai riwayat.
 
+> **Update 13 Desember 2026 — model intent terlatih + tiket keluhan:**
+> - Model klasifikasi intent **TF-IDF (kata 1–2 gram + karakter 2–4 gram) + Logistic Regression**,
+>   dilatih `ai-service/scripts/train_intent.py` dari `ai-service/data/intent_dataset.tsv`
+>   (298 kalimat, 5 kelas: `tanya_produk` 100, `tanya_penjualan` 54, `pemesanan` 48,
+>   `keluhan` 48, `lainnya` 48). `tanya_produk` lebih besar karena mencakup
+>   pengelolaan data menu sekaligus panduan/SOP aplikasi yang juga dijawab RAG.
+> - Dataset ditulis sebagai percakapan **staf internal** (aplikasi tidak punya akun
+>   pelanggan): `tanya_produk` = pengelolaan menu & SOP, `pemesanan` = pencatatan
+>   transaksi oleh kasir, `keluhan` = kendala transaksi/aplikasi. Tidak ada
+>   pertanyaan gaya pelanggan.
+> - Split stratifikasi 80/20: accuracy uji **0,9833**, macro-F1 **0,9846**
+>   (baseline aturan kata kunci: 0,5833 / 0,5684); CV 5-fold macro-F1 0,8872 ± 0,0597.
+> - Notebook pelatihan: `ai-service/notebooks/Training_Klasifikasi_Intent.ipynb`
+>   (dataset, split, CV, evaluasi, confusion matrix, penyimpanan artefak).
+> - RAG: `knowledge/manajemen_menu.md` ditambahkan dan `sop_kasir.md` diperluas
+>   (54 chunk terindeks); `tanya_produk` tidak lagi memaksa `menu.md`.
+> - Routing `/ai/chat`: panduan/menu → RAG, penjualan → LLM + data, pemesanan → arahan
+>   menu Kasir > Transaksi (asisten tidak membuat transaksi), keluhan → tiket
+>   `KEL-YYYYMMDD-XXXX` di `ai-service/logs/keluhan.jsonl`.
+> - Endpoint baru: `POST /ai/intent` (intent + confidence + tujuan),
+>   `GET /ai/keluhan`, dan `PATCH /ai/keluhan/{tiket}`; Laravel menyediakan
+>   `GET`/`PATCH /api/ai/keluhan` khusus admin.
+> - Admin memantau tiket di tab **Keluhan** (filter baru/selesai/semua, tombol
+>   tandai selesai); kartu ringkas "Keluhan kasir" tampil di Beranda admin.
+> - `AiChatWidget` menampilkan badge intent + confidence dan nomor tiket.
+> - Fallback aturan kata kunci tetap ada; `/health` melaporkan `tfidf-logreg` atau `rules`.
+
 ---
 
 ## Ringkasan Perubahan

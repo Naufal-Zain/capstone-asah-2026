@@ -204,6 +204,39 @@ class IntentInfo(BaseModel):
     all_scores: dict
 
 
+class IntentRequest(BaseModel):
+    pertanyaan: str = Field(min_length=1, max_length=500)
+
+
+class IntentResponse(IntentInfo):
+    """Hasil klasifikasi + tujuan routing (bukti rubrik intent)."""
+
+    pertanyaan: str
+    backend: str
+    tujuan: str = Field(
+        description="rag | data_penjualan | kasir | pemilik_usaha | ditolak"
+    )
+
+
+class KeluhanEntri(BaseModel):
+    tiket: str
+    waktu: str
+    teks: str
+    status: str
+    kanal: str
+    confidence: Optional[float] = None
+    diperbarui: Optional[str] = None
+
+
+class KeluhanStatusUpdate(BaseModel):
+    status: Literal["baru", "selesai"] = "selesai"
+
+
+class KeluhanListResponse(BaseModel):
+    jumlah: int
+    keluhan: List[KeluhanEntri]
+
+
 class ChatResponse(BaseModel):
     jawaban: str
     intent: str
@@ -212,4 +245,8 @@ class ChatResponse(BaseModel):
     catatan: Optional[str] = None
     forecast: Optional[List[ForecastItem]] = Field(
         default=None, description="Diisi bila asisten memakai model prediksi"
+    )
+    tiket: Optional[str] = Field(
+        default=None,
+        description="Nomor tiket keluhan (KEL-YYYYMMDD-XXXX) bila intent=keluhan",
     )

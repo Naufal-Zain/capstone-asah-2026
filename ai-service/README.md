@@ -15,6 +15,8 @@
 - [Sumber Data & Referensi](#-sumber-data--referensi)
 - [Pemeriksaan Keseimbangan Data](#-pemeriksaan-keseimbangan-data)
 - [Pemodelan & Evaluasi](#-pemodelan--evaluasi)
+- [Klasifikasi Intent](#-klasifikasi-intent-model-terlatih)
+- [Daftar Pertanyaan Contoh per Role](#-daftar-pertanyaan-contoh-per-role)
 - [Fitur Utama](#-fitur-utama)
 - [Teknologi](#-teknologi)
 - [Instalasi](#-instalasi)
@@ -45,6 +47,7 @@
 
 - **Model prediksi omzet harian** — regresi *time-series* yang memprediksi **total omzet harian** 1–30 hari ke depan (default 7 hari). Hasil omzet dikonversi menjadi estimasi jumlah transaksi dan porsi memakai AOV serta rata-rata porsi per transaksi historis.
 - **Asisten AI** — menggabungkan data penjualan yang sudah diagregasi Laravel, basis pengetahuan internal (RAG), dan hasil model prediksi. Dipakai untuk ringkasan bisnis, tanya jawab operasional, dan widget chat admin/kasir.
+- **Klasifikasi intent terlatih** — model TF-IDF + Logistic Regression (5 kelas) menentukan alur pertanyaan: produk → RAG, penjualan → data, pemesanan → menu Transaksi, keluhan → tiket yang dibaca pemilik usaha.
 - **Gerbang keamanan** — angka penjualan selalu dihitung server, bukan oleh LLM; pertanyaan di luar konteks usaha ditolak sopan; akses admin/kasir dibatasi di Laravel.
 
 ### Ruang lingkup dan batasan
@@ -109,8 +112,11 @@ Semua data, library, model, dan API yang dipakai dicantumkan di bawah. **Tidak a
 | Transaksi header v2 | `backend/database/data/tbl_transaksi_headerv2.csv` | Tim Data Science Bacitul | Privat | 940 transaksi, 1 Nov–5 Des 2026 |
 | Detail item v2 | `backend/database/data/tbl_transaksi_detail_v2.csv` | Tim Data Science Bacitul | Privat | 1.403 baris item |
 | **Gabungan data latih/evaluasi** | Empat berkas di atas | Tim Data Science Bacitul | Privat | **6.647 transaksi · 9.937 item · Rp402.986.000 · 249 hari** |
-| Basis pengetahuan RAG | `knowledge/menu.md`, `insight_bisnis.md`, `glosarium_metrik.md`, `cara_baca_prediksi.md`, `sop_kasir.md`, `panduan_aplikasi.md`, `faq.md` | Wawancara pemilik, katalog menu, SOP internal, dan hasil analisis CRISP-DM | Privat | 42 chunk terindeks |
+| Basis pengetahuan RAG | `knowledge/menu.md`, `manajemen_menu.md`, `insight_bisnis.md`, `glosarium_metrik.md`, `cara_baca_prediksi.md`, `sop_kasir.md`, `panduan_aplikasi.md`, `faq.md` | Katalog menu, panduan manajemen menu, SOP internal, panduan aplikasi, dan hasil analisis CRISP-DM | Privat | 54 chunk terindeks |
 | Artefak model & metrik | `models/model_prediksi_omzet_harian.pkl`, `.metrics.json` | Dihasilkan `scripts/train_model.py` dari data di atas | Publik di repo | Model final + metrik audit |
+| Dataset intent | `data/intent_dataset.tsv` | Disusun manual mengikuti pola pertanyaan kasir/pemilik | Publik di repo | 298 kalimat berlabel, 5 kelas (100/54/48/48/48) |
+| Artefak intent & metrik | `models/intent_classifier.pkl`, `models/intent_classifier.metrics.json` | Dihasilkan `scripts/train_intent.py` dari dataset intent | Publik di repo | TF-IDF + Logistic Regression + metrik audit |
+| Log tiket keluhan | `logs/keluhan.jsonl` | Dibuat runtime oleh `app/escalation.py` saat intent `keluhan` | Privat (runtime) | Satu baris JSON per tiket `KEL-YYYYMMDD-XXXX` |
 
 > **Catatan data:** dataset transaksi bersifat **sintetis** dan dibuat tim Data Science berdasarkan struktur menu serta pola operasional Bacitul. Karena itu, hasil evaluasi menunjukkan kelayakan pipeline, bukan performa final pada data produksi. Data pribadi pelanggan tidak digunakan.
 
@@ -127,14 +133,14 @@ Semua data, library, model, dan API yang dipakai dicantumkan di bawah. **Tidak a
 | Groq API / SDK | 1.2.0 | Layanan pihak ketiga — https://console.groq.com/docs | LLM generasi jawaban |
 | Model LLM | `qwen/qwen3.8-27b` (default `.env`) | Groq — https://console.groq.com/docs/models | Ringkasan & chat |
 | ChromaDB | 1.5.9 | Apache-2.0 — https://www.trychroma.com | Vector store RAG |
-| scikit-learn | 1.8.0 | BSD-3 — https://scikit-learn.org | Linear Regression, Random Forest, Gradient Boosting, metrik |
+| scikit-learn | 1.8.0 | BSD-3 — https://scikit-learn.org | Linear Regression, Random Forest, Gradient Boosting, TF-IDF + Logistic Regression (intent), metrik |
 | NumPy | ≥2.1.0 | BSD-3 — https://numpy.org | Komputasi numerik & RMSE |
 | pandas | 2.2.3 | BSD-3 — https://pandas.pydata.org | Agregasi harian & evaluasi (training) |
 | joblib | 1.6.0 | BSD-3 — https://joblib.readthedocs.io | Menyimpan/memuat artefak model |
 | pytest | 8.3.4 | MIT — https://docs.pytest.org | Pengujian otomatis |
 | PyMySQL | 1.2.4 | MIT — https://github.com/PyMySQL/PyMySQL | Membaca data dari MySQL Laravel |
 | sentence-transformers | 6.3.0 | Apache-2.0 — https://www.sbert.net | Embedding semantik RAG (default produksi) |
-| Model embedding | `paraphrase-multilingual-MiniLM-L12-v2` | Hugging Face — https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | Retrieval RAG 42 chunk; fallback `hashing` untuk test otomatis |
+| Model embedding | `paraphrase-multilingual-MiniLM-L12-v2` | Hugging Face — https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 | Retrieval RAG 54 chunk; fallback `hashing` untuk test otomatis |
 | Metodologi CRISP-DM | — | Shearer (2000) — https://www.datascience-pm.com/crisp-dm/ | Kerangka analisis & pelatihan |
 
 ---
@@ -244,6 +250,269 @@ Artinya, model menjelaskan sekitar **57% variasi omzet harian** dan rata-rata me
 
 ---
 
+## 🧭 Klasifikasi Intent (Model Terlatih)
+
+Rubrik Gen AI meminta model AI Main Quest dipakai sebagai **klasifikasi intent minimal 4 kelas** (tanya produk, pemesanan, keluhan, lainnya). Model regresi omzet tidak bisa menerima teks, sehingga di layanan yang sama ditambahkan **model klasifikasi teks terlatih**. Hasilnya dipakai `/ai/chat` untuk merutekan pertanyaan: panduan aplikasi/manajemen menu → RAG, penjualan → data, pemesanan → menu Transaksi, keluhan → tiket pemilik usaha.
+
+**Konteks pengguna.** Aplikasi ini alat kerja internal: **kasir** memakainya untuk input transaksi dan melaporkan kendala, **admin/pemilik** untuk memantau perkembangan UMKM dan mengelola data menu. Tidak ada akun pelanggan dan asisten chat tidak dipakai konsumen. Karena itu seluruh kalimat dataset ditulis dari sudut pandang **staf internal**: `tanya_produk` berisi pengelolaan data menu dan SOP/panduan aplikasi, `pemesanan` adalah pencatatan pesanan/transaksi oleh kasir, dan `keluhan` adalah kendala transaksi/aplikasi (mis. aplikasi error saat menyimpan transaksi) yang diteruskan ke pemilik.
+
+### Dataset dan label
+
+| Intent | Contoh kalimat | Jumlah |
+|---|---|---:|
+| `tanya_produk` | "Bagaimana cara mengubah harga menu?" · "Bagaimana cara mencetak struk?" | 100 |
+| `tanya_penjualan` | "Berapa omzet hari ini?" · "Stok bahan apa yang perlu dibeli besok?" | 54 |
+| `pemesanan` | "Input pesanan 2 porsi Paket 22K untuk meja 4" | 48 |
+| `keluhan` | "Aplikasi error saat menyimpan transaksi" | 48 |
+| `lainnya` | "Siapa presiden Indonesia sekarang?" | 48 |
+| **Total** | — | **298** |
+
+- Berkas: `data/intent_dataset.tsv` (kolom `teks`, `intent`), ikut repo agar dapat dilatih ulang.
+- Tidak ada teks duplikat. Empat kelas masing-masing 48 kalimat; `tanya_produk` berisi 100 karena menampung pertanyaan pengelolaan data menu **dan** SOP/panduan aplikasi yang sama-sama dijawab lewat RAG. Ketidakseimbangan ini ditangani `class_weight="balanced"`.
+- Dataset bersifat **sintetis** dan seluruhnya berupa percakapan staf internal (kasir/pemilik). Tidak ada pertanyaan gaya pelanggan seperti rekomendasi menu, menu untuk anak, atau status halal.
+- Contoh `keluhan` terbatas pada kendala **transaksi/aplikasi** (transaksi gagal simpan, struk tidak tercetak, QRIS tidak tercatat, salah input, laporan tidak sesuai), bukan komplain rasa makanan dari pelanggan.
+
+### Pelatihan dan evaluasi
+
+| Aspek | Nilai |
+|---|---|
+| Fitur | TF-IDF kata (1–2 gram) + TF-IDF karakter (2–4 gram, `char_wb`), `sublinear_tf` |
+| Model | Logistic Regression (`class_weight=balanced`) |
+| Split | Stratifikasi 80/20 → 238 latih, 60 uji (`random_state=42`) |
+| Regularisasi | `C=2,0`, dipilih lewat 5-fold CV macro-F1 pada data latih |
+| Artefak | `models/intent_classifier.pkl` + `models/intent_classifier.metrics.json` |
+
+**Hasil pada 60 kalimat uji yang tidak dipakai saat fitting:**
+
+| Metrik | Model TF-IDF + LogReg | Baseline aturan kata kunci |
+|---|---:|---:|
+| Accuracy | **0,9833** | 0,5833 |
+| Macro-F1 | **0,9846** | 0,5684 |
+| Weighted-F1 | 0,9831 | — |
+| CV macro-F1 (5-fold, data latih) | 0,8872 ± 0,0597 | — |
+
+| Intent | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| `tanya_produk` | 0,95 | 1,00 | 0,98 | 20 |
+| `tanya_penjualan` | 1,00 | 1,00 | 1,00 | 11 |
+| `pemesanan` | 1,00 | 1,00 | 1,00 | 10 |
+| `keluhan` | 1,00 | 1,00 | 1,00 | 9 |
+| `lainnya` | 1,00 | 0,90 | 0,95 | 10 |
+
+**Confusion matrix** (baris = aktual, kolom = prediksi):
+
+| Aktual \ Prediksi | produk | penjualan | pemesanan | keluhan | lainnya |
+|---|---:|---:|---:|---:|---:|
+| `tanya_produk` | **20** | 0 | 0 | 0 | 0 |
+| `tanya_penjualan` | 0 | **11** | 0 | 0 | 0 |
+| `pemesanan` | 0 | 0 | **10** | 0 | 0 |
+| `keluhan` | 0 | 0 | 0 | **9** | 0 |
+| `lainnya` | 1 | 0 | 0 | 0 | **9** |
+
+Satu-satunya kesalahan: "Bagaimana cara membuat kue?" tertebak `tanya_produk` padahal `lainnya`. Pertanyaan how-to di luar domain itu tetap ditolak gerbang relevansi RAG (`RAG_MIN_SCORE=0,35`), jadi tidak berbahaya.
+
+**Catatan metrik.** Angka uji (0,9833) jauh di atas CV (0,8872) karena sampel uji kecil (60 kalimat) dan contoh percakapan internal punya penanda kosakata yang tegas ("cara/kelola/harga menu" vs "error/gagal/tidak tersimpan"). CV pada data latih adalah estimasi yang lebih konservatif dan sebaiknya itu yang dikutip sebagai perkiraan performa. Baseline aturan kata kunci turun ke 0,5833 karena aturan lama dirancang untuk pertanyaan menu/harga, bukan pengelolaan menu dan kendala aplikasi. Yang penting: model tetap **jauh di atas** baseline pada data uji yang sama (0,9833 vs 0,5833) dan seluruh 5 intent diprediksi tanpa aturan manual.
+
+**Mengulang pelatihan & verifikasi:**
+
+Notebook: `notebooks/Training_Klasifikasi_Intent.ipynb` (memuat dataset, split,
+CV, evaluasi, confusion matrix, analisis kesalahan, dan penyimpanan artefak).
+
+```bash
+cd ai-service
+python -m scripts.train_intent                 # cetak metrik + tulis artefak
+curl -s -X POST http://127.0.0.1:8000/ai/intent \
+  -H "X-API-Key: $AI_SERVICE_KEY" -H "Content-Type: application/json" \
+  -d '{"pertanyaan":"Input pesanan 2 porsi Paket 22K untuk meja 4"}'
+```
+
+### Routing hasil klasifikasi
+
+| Intent | `tujuan` | Alur di `/ai/chat` |
+|---|---|---|
+| `tanya_produk` | `rag` | RAG basis pengetahuan (manajemen menu, SOP & panduan aplikasi) |
+| `tanya_penjualan` | `data_penjualan` | LLM + data penjualan; prediksi/stok → asisten terpadu |
+| `pemesanan` | `kasir` | Arahan ke menu **Kasir > Transaksi Baru**; asisten tidak membuat transaksi |
+| `keluhan` | `pemilik_usaha` | Dibuat tiket `KEL-YYYYMMDD-XXXX`, masuk `logs/keluhan.jsonl` |
+| `lainnya` | `ditolak` | Ditolak sopan tanpa memanggil LLM |
+
+`POST /ai/intent` mengembalikan intent, confidence, probabilitas semua kelas, backend aktif, dan `tujuan` — bisa dipakai penguji untuk membuktikan routing tanpa memanggil LLM.
+
+### Fallback dan konfigurasi
+
+- Bila `models/intent_classifier.pkl` tidak ada/gagal dimuat, classifier kembali ke **aturan kata kunci** (`classify_rules`). `/health` melaporkan `intent_backend: "rules"` atau `"tfidf-logreg"`.
+- `INTENT_MIN_CONFIDENCE` (default `0.40`): bila keyakinan model di bawah nilai ini, hasil aturan yang dipakai.
+- `INTENT_BACKEND=rules` memaksa mode aturan (dipakai saat debugging).
+- Aturan kata kunci adalah **cadangan kasar** (macro-F1 0,57 pada data uji yang sama) karena kosakatanya lebih tua daripada dataset terbaru; jalur utama tetap model terlatih. Jika artefak model hilang, service tetap hidup tetapi akurasi routing menurun.
+
+### Tiket keluhan untuk pemilik usaha
+
+- Aplikasi dipakai **kasir dan admin/pemilik** (tidak ada akun pelanggan). Keluhan yang diketik lewat chat adalah **kendala transaksi/aplikasi** yang ditemui kasir (mis. transaksi gagal disimpan, struk tidak tercetak, QRIS tidak tercatat) untuk diteruskan ke pemilik.
+- Setiap keluhan menghasilkan tiket unik dan jawaban chat menyertakan nomornya (`tiket` juga ada di response JSON).
+- Pemilik usaha membaca daftar tiket lewat `GET /ai/keluhan?status=baru&limit=50` (AI service) atau `GET /api/ai/keluhan` (Laravel, middleware `role:admin`). Di aplikasi, admin membuka tab **Keluhan** (kartu "Keluhan kasir" di Beranda) untuk melihat daftar dan menandai tiket selesai.
+- Status tiket diubah lewat `PATCH /ai/keluhan/{tiket}` (atau `PATCH /api/ai/keluhan/{tiket}` khusus admin) dengan body `{"status": "selesai"}` atau `{"status": "baru"}`.
+- File log memakai satu baris JSON per tiket; penambahan tiket bersifat append, sedangkan perubahan status menulis ulang baris tiket tersebut secara atomik. Penulisan dilindungi lock file `logs/keluhan.jsonl.lock` agar tetap aman saat service berjalan dengan beberapa worker. Folder `logs/` di-ignore Git; tidak ada database tambahan.
+
+---
+
+## 🧪 Daftar Pertanyaan Contoh per Role
+
+Daftar ini disusun dari isi `knowledge/` dan sudah diuji satu per satu lewat
+`POST /ai/intent` (backend `tfidf-logreg`, audit 13 Desember 2026). Rute pada tabel
+adalah hasil prediksi model, bukan asumsi. Untuk pertanyaan data, jawaban
+bergantung pada blok `data` yang dikirim dashboard; angka pada contoh memakai
+periode sampel.
+
+| Role | Panduan aplikasi (`tanya_produk`) | Pencatatan pesanan (`pemesanan`) | Data & insight (`tanya_penjualan`) | Keluhan (`keluhan`) |
+|---|---:|---:|---:|---:|
+| Kasir | 20 | 4 | — | 10 |
+| Admin/pemilik | 14 | — | 16 | menerima 10 tiket dari kasir |
+
+### Kasir
+
+Kasir memakai asisten untuk panduan aplikasi dan melaporkan kendala. Kasir tidak
+mengirim data penjualan, jadi pertanyaan omzet atau prediksi dijawab sebagai
+arahan ("butuh data penjualan"), bukan dengan angka.
+
+**a. Panduan aplikasi (`tanya_produk` → RAG)**
+
+| # | Pertanyaan | Dijawab dari |
+|---:|---|---|
+| 1 | Bagaimana cara login ke aplikasi? | `sop_kasir.md` — Login dan akses |
+| 2 | Bagaimana cara mencari menu berdasarkan nama atau kode? | `sop_kasir.md` — Mencari dan memilih menu |
+| 3 | Bagaimana cara menyaring menu berdasarkan kategori? | `sop_kasir.md` — Mencari dan memilih menu |
+| 4 | Bagaimana cara menambahkan item pesanan ke keranjang? | `sop_kasir.md` — Menyusun pesanan |
+| 5 | Bagaimana cara mengubah jumlah item di keranjang? | `sop_kasir.md` — Menyusun pesanan |
+| 6 | Bagaimana cara menghapus item dari keranjang? | `sop_kasir.md` — Menyusun pesanan |
+| 7 | Bagaimana cara mengosongkan keranjang pesanan? | `sop_kasir.md` — Menyusun pesanan |
+| 8 | Bagaimana cara menambahkan catatan item? | `sop_kasir.md` — Menyusun pesanan |
+| 9 | Bagaimana cara menambahkan catatan pesanan? | `sop_kasir.md` — Menyusun pesanan |
+| 10 | Bagaimana cara mencatat pesanan dari GoFood? | `faq.md` — Pesanan GoFood/WhatsApp |
+| 11 | Bagaimana cara mencatat pesanan dari WhatsApp? | `faq.md` — Pesanan GoFood/WhatsApp |
+| 12 | Bagaimana cara memproses pembayaran tunai? | `sop_kasir.md` — Pembayaran tunai |
+| 13 | Bagaimana cara menghitung kembalian pembayaran tunai? | `sop_kasir.md` — Pembayaran tunai |
+| 14 | Bagaimana cara memproses pembayaran QRIS statis? | `sop_kasir.md` — Pembayaran QRIS |
+| 15 | Bagaimana cara mencetak struk setelah transaksi? | `sop_kasir.md` — Mencetak struk |
+| 16 | Bagaimana cara mencetak ulang struk transaksi lama? | `sop_kasir.md` — Mencetak struk |
+| 17 | Bagaimana cara membatalkan transaksi yang salah input? | `sop_kasir.md` — Membatalkan transaksi |
+| 18 | Bagaimana cara melihat riwayat transaksi? | `sop_kasir.md` — Membatalkan transaksi |
+| 19 | Bagaimana cara menangani pesanan yang salah? | `faq.md` — Pesanan salah/refund |
+| 20 | Bagaimana cara menandai menu stok habis? | `manajemen_menu.md` — Status ketersediaan |
+
+**b. Pencatatan pesanan (`pemesanan` → arahan)**
+
+Asisten tidak membuat transaksi. Untuk intent ini jawabannya template yang
+mengarahkan kasir ke **Kasir > Transaksi Baru**.
+
+| # | Pertanyaan | Hasil |
+|---:|---|---|
+| 1 | Input pesanan 2 Paket 22K untuk meja 4 | Arahan ke **Kasir > Transaksi Baru** |
+| 2 | Catat pesanan 1 Paket 18K dengan topping Ceker | Arahan ke **Kasir > Transaksi Baru** |
+| 3 | Input pesanan 1 Paket 20K lewat GoFood | Arahan ke **Kasir > Transaksi Baru** |
+| 4 | Pesan 3 Es Teh Manis untuk dibungkus | Arahan ke **Kasir > Transaksi Baru** |
+
+**c. Keluhan transaksi/aplikasi (`keluhan` → tiket)**
+
+Keluhan adalah kendala yang ditemui kasir saat memakai aplikasi, bukan komplain
+rasa makanan atau pelayanan dari pembeli. Chat menjawab bahwa keluhan dicatat dan
+diteruskan ke pemilik, lalu menyertakan nomor tiket. Tiket masuk ke
+`logs/keluhan.jsonl` dengan status `baru` dan tampil di tab **Keluhan** milik admin.
+
+| # | Contoh keluhan yang diketik kasir | Hasil |
+|---:|---|---|
+| 1 | Aplikasi error saat menyimpan transaksi | Tiket baru `KEL-YYYYMMDD-XXXX` |
+| 2 | Struk tidak tercetak setelah transaksi tersimpan | Tiket baru `KEL-YYYYMMDD-XXXX` |
+| 3 | QRIS sudah terpotong tetapi transaksi tidak muncul | Tiket baru `KEL-YYYYMMDD-XXXX` |
+| 4 | Salah input nominal pembayaran | Tiket baru `KEL-YYYYMMDD-XXXX` |
+| 5 | Menu tidak muncul di halaman Kasir padahal sudah ditambahkan | Tiket baru `KEL-YYYYMMDD-XXXX` |
+| 6 | Printer macet saat mencetak struk | Tiket baru `KEL-YYYYMMDD-XXXX` |
+| 7 | Aplikasi lambat saat membuka riwayat transaksi | Tiket baru `KEL-YYYYMMDD-XXXX` |
+| 8 | Data transaksi hilang dari riwayat | Tiket baru `KEL-YYYYMMDD-XXXX` |
+| 9 | Tidak bisa login ke aplikasi kasir | Tiket baru `KEL-YYYYMMDD-XXXX` |
+| 10 | Ekspor laporan gagal | Tiket baru `KEL-YYYYMMDD-XXXX` |
+
+### Admin / Pemilik
+
+Admin mengirim data dashboard periode terpilih. Pertanyaan data dijawab dari blok
+`DATA` dan prediksi; istilah, saran, serta panduan diambil dari `knowledge/`.
+
+**a. Manajemen menu & panduan (`tanya_produk` → RAG)**
+
+| # | Pertanyaan | Dijawab dari |
+|---:|---|---|
+| 1 | Bagaimana cara menambah menu baru? | `manajemen_menu.md` — Menambah menu |
+| 2 | Apa saja kolom yang harus diisi saat menambah menu? | `manajemen_menu.md` — Menambah menu |
+| 3 | Bagaimana cara mengubah harga menu? | `manajemen_menu.md` — Mengubah/menghapus menu |
+| 4 | Bagaimana cara menghapus menu? | `manajemen_menu.md` — Mengubah/menghapus menu |
+| 5 | Bagaimana cara mengubah status ketersediaan menu? | `manajemen_menu.md` — Status ketersediaan |
+| 6 | Bagaimana cara menambah kategori menu? | `manajemen_menu.md` — Kategori menu |
+| 7 | Bagaimana cara menghapus kategori menu? | `manajemen_menu.md` — Kategori menu |
+| 8 | Bagaimana cara mencari menu di halaman Manajemen Menu? | `manajemen_menu.md` — Mencari/memfilter menu |
+| 9 | Bagaimana cara ekspor laporan ke Excel? | `panduan_aplikasi.md` — Ekspor dan pencadangan |
+| 10 | Bagaimana cara mengecek estimasi kebutuhan bahan baku? | `panduan_aplikasi.md` — Estimasi stok |
+| 11 | Bagaimana strategi promosi di kanal WhatsApp? | `insight_bisnis.md` — Saran kanal penjualan |
+| 12 | Menu apa saja yang tercatat di aplikasi? | `faq.md` + `menu.md` |
+| 13 | Berapa harga topping All Topping? | `menu.md` — Topping |
+| 14 | Bagaimana cara menggunakan prediksi untuk belanja bahan baku? | `cara_baca_prediksi.md` |
+
+**b. Data & insight penjualan (`tanya_penjualan` → data + RAG)**
+
+| # | Pertanyaan | Dijawab dari |
+|---:|---|---|
+| 1 | Berapa omzet minggu ini? | `DATA.total_omzet` |
+| 2 | Berapa jumlah transaksi minggu ini? | `DATA.jumlah_transaksi` |
+| 3 | Berapa rata-rata nilai transaksi? | `DATA.rata_rata_per_transaksi` |
+| 4 | Produk apa yang paling laris? | `DATA.produk_terlaris` |
+| 5 | Bagaimana prediksi penjualan 7 hari ke depan? | `PREDIKSI OMZET` + `cara_baca_prediksi.md` |
+| 6 | Kanal penjualan mana yang paling besar? | `DATA.komposisi_kanal` |
+| 7 | Metode pembayaran apa yang paling banyak dipakai? | `DATA.komposisi_pembayaran` |
+| 8 | Jam berapa paling ramai? | `insight_bisnis.md` — Jam puncak |
+| 9 | Berapa prediksi omzet besok? | `PREDIKSI OMZET` |
+| 10 | Berapa porsi yang perlu disiapkan besok? | `DATA.estimasi_stok_7_hari` |
+| 11 | Seberapa akurat prediksi omzet? | `cara_baca_prediksi.md` + MAPE model |
+| 12 | Apa arti MAPE pada laporan penjualan? | `glosarium_metrik.md` + data |
+| 13 | Apa arti AOV pada laporan penjualan? | `glosarium_metrik.md` + data |
+| 14 | Apa arti attach rate minuman pada laporan penjualan? | `glosarium_metrik.md` + `insight_bisnis.md` |
+| 15 | Berapa buffer stok yang dianjurkan? | `glosarium_metrik.md` — Buffer stok |
+| 16 | Apa saran untuk meningkatkan penjualan minuman? | `insight_bisnis.md` — Saran minuman |
+
+**c. Menangani keluhan kasir**
+
+Keluhan yang diterima admin adalah 10 contoh pada tabel kasir di atas. Admin
+membuka tab **Keluhan** (filter **Baru**, **Selesai**, atau **Semua**),
+menindaklanjuti kendala, lalu menekan tombol untuk menandai tiket `selesai`.
+Tiket yang sudah selesai bisa dibuka kembali menjadi `baru` bila masalah muncul lagi.
+
+#### Catatan hasil uji
+
+- Semua pertanyaan pada tabel di atas menghasilkan intent sesuai judulnya saat
+  diuji dengan `POST /ai/intent`.
+- Harga paket seperti "Berapa harga Paket 22K?" diprediksi `tanya_penjualan`,
+  bukan `tanya_produk`. Jawaban tetap benar karena `menu.md` dipaksa masuk konteks
+  untuk pertanyaan berisi kata "harga/paket", tetapi rutenya bukan RAG murni.
+- Parafrase berikut belum ideal dan sebaiknya tidak dipakai sebagai skenario lulus:
+
+| Pertanyaan | Hasil saat ini | Catatan |
+|---|---|---|
+| Halaman apa saja yang bisa dibuka akun kasir? | `keluhan` | Membuat tiket palsu; seharusnya panduan akses |
+| Kenapa menu baru tidak muncul di halaman Kasir? | `keluhan` | Membuat tiket palsu; seharusnya panduan manajemen menu |
+| Apakah riwayat transaksi tetap tersimpan setelah menu dihapus? | `keluhan` | Membuat tiket palsu; seharusnya panduan menu |
+| Apa isi Paket 25K? | `tanya_produk` | LLM menjawab "belum tersedia" walau komposisi ada di `menu.md`; chunk komposisi tidak terbaca model |
+| Apa itu MAPE? / Apa itu AOV? / Apa itu attach rate minuman? | `lainnya` | Gunakan bentuk "Apa arti ... pada laporan penjualan?" |
+| Paket 25K isinya apa saja? | `lainnya` | Gunakan "Apa isi Paket 25K?" (tetap lihat catatan komposisi) |
+| Produk apa yang kurang laku? | `tanya_penjualan` | Butuh data seluruh produk; dashboard sampel hanya mengirim 3 terlaris |
+
+- Untuk menguji ulang satu pertanyaan (sesuaikan port dengan service yang berjalan):
+
+```bash
+curl -s -X POST http://127.0.0.1:8001/ai/intent \
+  -H "X-API-Key: $AI_SERVICE_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"pertanyaan":"Bagaimana cara mencatat pesanan dari GoFood?"}'
+```
+
+---
+
 ## ✨ Fitur Utama
 
 ### 1. Ringkasan Penjualan Otomatis
@@ -257,11 +526,17 @@ Artinya, model menjelaskan sekitar **57% variasi omzet harian** dan rata-rata me
 - Pertanyaan di luar konteks bisnis ditolak sopan
 
 ### 3. RAG (Basis Pengetahuan Bisnis)
-- Menjawab pertanyaan seputar: menu, topping, harga, SOP kasir, panduan aplikasi
-- Embedding lokal `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`, 384-dim, tanpa API key) + ChromaDB 1.5.9 (42 chunk)
+- Menjawab pertanyaan seputar panduan aplikasi, manajemen menu, SOP kasir, dan metrik laporan
+- Embedding lokal `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`, 384-dim, tanpa API key) + ChromaDB 1.5.9 (54 chunk)
 - Jika tidak ada konteks relevan → tolak **tanpa** memanggil LLM (hemat kuota)
 
-### 4. Keamanan & Reliability
+### 4. Klasifikasi Intent & Tiket Keluhan
+- Model terlatih TF-IDF + Logistic Regression (5 intent, 298 kalimat; accuracy uji 0,98, CV 0,89) merutekan pertanyaan
+- Panduan/menu → RAG, penjualan → LLM + data, pemesanan → arahan menu Transaksi, keluhan → tiket pemilik usaha
+- Admin memantau tiket lewat tab **Keluhan** dan dapat menandai selesai; percakapan kasir menampilkan nomor tiket
+- Fallback aturan kata kunci bila artefak model tidak tersedia
+
+### 5. Keamanan & Reliability
 - Rate limiting per menit (default: 20 request/menit)
 - Cache ringkasan (TTL 10 menit) untuk mengurangi beban Groq
 - Pembatasan konteks: hanya menjawab seputar penjualan/operasional bisnis
@@ -355,7 +630,7 @@ EMBEDDING_MODEL=paraphrase-multilingual-MiniLM-L12-v2
 EMBEDDING_DIM=4096
 
 # Ambang skor kemiripan minimum (0.0-1.0)
-# 0.35 = kalibrasi sentence-transformers (42 chunk, 13 Des 2026)
+# 0.35 = kalibrasi sentence-transformers (54 chunk, 13 Des 2026)
 # 0.20 = kalibrasi lama untuk hashing (dipakai pytest)
 RAG_MIN_SCORE=0.35
 
@@ -368,26 +643,23 @@ RAG_DB_DIR=.chroma
 
 Ambang ini menentukan apakah pertanyaan relevan dengan basis pengetahuan. Jika skor tertinggi < ambang, pertanyaan ditolak tanpa memanggil LLM.
 
-**Hasil kalibrasi `sentence-transformers` (13 Desember 2026, 42 chunk):**
+**Hasil kalibrasi `sentence-transformers` (13 Desember 2026, 54 chunk):**
 
 | Kategori | Skor tertinggi |
 |---|---|
-| Pertanyaan in-domain paling rendah (`cara mencetak struk`) | 0,2453 |
-| Pertanyaan in-domain median | 0,6014 |
+| Pertanyaan in-domain paling rendah (`cara melihat laporan harian`) | 0,3875 |
+| Pertanyaan in-domain median | 0,5722 |
 | Pertanyaan OOD tertinggi (`kurs dolar`) | 0,4456 |
 
-Tidak ada ambang tunggal yang memisahkan sempurna. Nilai **0.35** dipilih
-karena menahan 8 dari 10 pertanyaan OOD di gate dan hanya menolak satu
-pertanyaan in-domain pada set kalibrasi (`cara mencetak struk`, 0,2453).
-Pertanyaan produk yang skornya rendah tetap dilayani karena intent
-`tanya_produk` memaksa `wajib_sumber=menu.md`. Nilai ini menyisakan "kurs dolar"
-(0,4456) dan "saran investasi saham" untuk ditolak system prompt LLM. Ambang
-0.45 memang menolak semua OOD, tetapi ikut menolak pertanyaan sah seperti
-"cara kasir menutup shift" (0,3909) dan "level pedas bisa dipilih" (0,4369).
+Dengan ambang **0.35**, **seluruh 12 pertanyaan in-domain lolos** dan **9 dari 10
+pertanyaan OOD ditolak**. Satu OOD yang lolos gate ("kurs dolar", 0,4456) tetap
+ditolak oleh system prompt LLM karena di luar topik operasional bisnis. Ambang
+0.45 akan menolak "kurs dolar" tetapi juga menolak pertanyaan sah seperti
+"cara melihat laporan harian" (0,3875). Karena itu 0.35 dipilih: recall in-domain
+diprioritaskan, sedangkan OOD dijaga berlapis (gate RAG + system prompt).
 
-Sebagai perbandingan, backend `hashing` (kalibrasi 2 Desember 2026, 35 chunk)
-memberi in-domain 0,30–0,60 dan OOD 0,04–0,21 sehingga ambangnya 0,20. Suite
-`pytest` tetap memakai `hashing` + ambang 0,20 agar cepat dan deterministik.
+Sebagai perbandingan, backend `hashing` memberi skor lebih rendah dan dipakai
+suite `pytest` dengan ambang 0,20 agar cepat dan deterministik.
 
 Script kalibrasi ada di `scripts/calibrate_rag.py` (jalankan dari root proyek).
 Kalibrasi ulang bila mengganti `EMBEDDING_BACKEND`/`EMBEDDING_MODEL` atau
@@ -441,6 +713,9 @@ X-API-Key: <nilai AI_SERVICE_KEY di .env>
 | `POST /ai/rag/ask` | ✅ | Tanya basis pengetahuan |
 | `POST /ai/rag/reindex` | ✅ | Rebuild indeks (mahal, sebaiknya admin/cron) |
 | `POST /ai/chat` | ✅ | Chat dengan klasifikasi intent |
+| `POST /ai/intent` | ✅ | Klasifikasi intent + tujuan routing |
+| `GET /ai/keluhan` | ✅ | Daftar tiket keluhan untuk pemilik usaha |
+| `PATCH /ai/keluhan/{tiket}` | ✅ | Tandai tiket selesai/baru (admin/pemilik) |
 | `POST /ai/forecast` | ✅ | Prediksi omzet harian dari model notebook |
 | `GET /v1/models` | ✅ | Daftar model (shim OpenAI-compatible) |
 | `POST /v1/chat/completions` | ✅ | Proxy chat ke Groq (format OpenAI) |
@@ -457,7 +732,7 @@ Contoh:
 curl -X POST http://127.0.0.1:8001/ai/chat \
   -H "Content-Type: application/json" \
   -H "X-API-Key: rahasia-panjang-anda" \
-  -d '{"pertanyaan":"Berapa harga Paket 22K?"}'
+  -d '{"pertanyaan":"Bagaimana cara mencetak struk?"}'
 ```
 
 ### 1. Health Check
@@ -468,7 +743,15 @@ GET /health
 ```json
 {
   "status": "ok",
-  "intent_backend": "rules",
+  "intent_backend": "tfidf-logreg",
+  "intent_model": {
+    "backend": "tfidf-logreg",
+    "nama_model": "tfidf-logreg",
+    "min_confidence": 0.4,
+    "trained_at": "2026-12-13T07:23:09",
+    "dataset": {"jumlah": 298, "split": {"latih": 238, "uji": 60}},
+    "metrics": {"accuracy": 0.9833, "macro_f1": 0.9846, "weighted_f1": 0.9831}
+  },
   "rag_signature": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
   "auth_enabled": false,
   "forecast_model": {
@@ -484,7 +767,7 @@ GET /health
 
 `forecast_model` bernilai `null` bila `models/model_prediksi_omzet_harian.pkl` belum ada (endpoint `/ai/forecast` lalu membalas `503`).
 
-`intent_backend` selalu bernilai `"rules"` — klasifikasi intent memakai aturan kata kunci deterministik (tanpa model biner). `rag_signature` adalah identitas embedding yang dipakai membangun indeks — berubahnya nilai ini otomatis memicu rebuild indeks.
+`intent_backend` bernilai `"tfidf-logreg"` bila artefak intent tersedia, atau `"rules"` bila service jatuh ke aturan kata kunci. `rag_signature` adalah identitas embedding yang dipakai membangun indeks — berubahnya nilai ini otomatis memicu rebuild indeks.
 
 ---
 
@@ -579,22 +862,22 @@ POST /ai/rag/ask
 Content-Type: application/json
 
 {
-  "pertanyaan": "Berapa harga Paket 22K?"
+  "pertanyaan": "Bagaimana cara mencetak struk?"
 }
 ```
 
 **Response:**
 ```json
 {
-  "jawaban": "Paket 22K dijual seharga Rp22.000 sesuai nama paketnya.",
+  "jawaban": "Setelah transaksi tersimpan, tekan tombol Cetak struk pada jendela struk. Struk lama dapat dicetak ulang dari Riwayat Transaksi.",
   "sumber": "llm",
-  "catatan": "sumber: menu.md"
+  "catatan": "sumber: sop_kasir.md"
 }
 ```
 
 **Contoh pertanyaan yang dijawab RAG:**
-- Menu, topping, harga minuman
-- SOP kasir (cara input transaksi, pembayaran QRIS)
+- Pengelolaan data menu (tambah/edit/hapus, harga, kategori, status ketersediaan)
+- SOP kasir (input transaksi, pembayaran QRIS, cetak struk, pembatalan)
 - Panduan aplikasi untuk Owner
 - Penjelasan metrik (MAPE, MAE, AOV, attach-rate)
 - Cara membaca prediksi
@@ -609,7 +892,7 @@ POST /ai/rag/reindex
 **Response:**
 ```json
 {
-  "jumlah_chunk": 42
+  "jumlah_chunk": 54
 }
 ```
 
@@ -634,19 +917,19 @@ Content-Type: application/json
 }
 ```
 
-Endpoint tunggal untuk widget chat. Pertanyaan yang menyebut prediksi/ramalan/
-**stok** otomatis memakai **asisten terpadu** (`app/assistant.py`): satu jawaban
-LLM yang menggabungkan **data penjualan + RAG + model prediksi**. Untuk pertanyaan
-lain, routing tetap sederhana:
+Endpoint tunggal untuk widget chat. Pertanyaan **`tanya_penjualan`** yang menyebut
+prediksi/ramalan/stok otomatis memakai **asisten terpadu** (`app/assistant.py`):
+satu jawaban LLM yang menggabungkan **data penjualan + RAG + model prediksi**.
+Untuk pertanyaan lain, routing tetap sederhana:
 
 | Intent | Ditangani oleh |
 |---|---|
-| `tanya_produk` | RAG (basis pengetahuan menu/SOP/panduan) |
+| `tanya_produk` | RAG (manajemen menu, SOP, dan panduan aplikasi) |
 | `tanya_penjualan` + kata prediksi/stok | **Asisten terpadu** (LLM + data + RAG + model) |
 | `tanya_penjualan` biasa | LLM + `data` penjualan |
-| `pemesanan` | Template arahan ke kasir / kanal resmi |
-| `keluhan` | Template pencatatan keluhan ke pemilik |
-| `tidak_dikenali` | Ditolak sopan |
+| `pemesanan` | Arahan ke menu **Kasir > Transaksi Baru** (asisten tidak membuat transaksi) |
+| `keluhan` | Tiket `KEL-YYYYMMDD-XXXX` + template pencatatan untuk pemilik |
+| `lainnya` | Ditolak sopan |
 
 **Response (asisten terpadu):**
 ```json
@@ -666,11 +949,78 @@ lain, routing tetap sederhana:
 `forecast` hanya diisi bila model prediksi dipakai, sehingga frontend bisa
 langsung menampilkan tabel tanpa memanggil endpoint lain.
 
-**Catatan:** klasifikasi memakai aturan kata kunci deterministik (`app/intent_classifier.py`) — tidak butuh file model, tidak pernah 500.
+**Catatan:** intent diprediksi model terlatih (`app/intent_classifier.py`, TF-IDF + Logistic Regression). Bila artefak model tidak tersedia, classifier memakai aturan kata kunci dan pertanyaan di luar konteks menghasilkan `tidak_dikenali` (juga ditolak). Detail dataset, metrik, dan routing ada di [Klasifikasi Intent](#-klasifikasi-intent-model-terlatih).
 
 ---
 
-### 8. Prediksi Omzet Harian (Model Notebook)
+### 8. Klasifikasi Intent (`/ai/intent`)
+
+```http
+POST /ai/intent
+X-API-Key: <key>
+Content-Type: application/json
+
+{"pertanyaan": "Input pesanan 2 porsi Paket 22K untuk meja 4"}
+```
+
+**Response:**
+```json
+{
+  "pertanyaan": "Input pesanan 2 porsi Paket 22K untuk meja 4",
+  "intent": "pemesanan",
+  "confidence": 0.9532,
+  "all_scores": {"keluhan": 0.0107, "lainnya": 0.0105, "pemesanan": 0.9532, "tanya_penjualan": 0.0134, "tanya_produk": 0.0121},
+  "backend": "tfidf-logreg",
+  "tujuan": "kasir"
+}
+```
+
+`tujuan` memetakan intent ke alur: `rag`, `data_penjualan`, `kasir`, `pemilik_usaha`, atau `ditolak`. Endpoint ini membuktikan model klasifikasi tanpa perlu memanggil LLM. Kelas dengan probabilitas < 0,01 tidak ditampilkan di `all_scores`.
+
+---
+
+### 9. Daftar Tiket Keluhan (`/ai/keluhan`)
+
+```http
+GET /ai/keluhan?status=baru&limit=50
+X-API-Key: <key>
+```
+
+Butuh autentikasi. Di Laravel tersedia proxy `GET /api/ai/keluhan` dengan middleware `role:admin`, sehingga hanya pemilik/admin yang bisa membaca. Query `status` opsional (`baru`/`selesai`), `limit` 1–200.
+
+**Tandai selesai:**
+```http
+PATCH /ai/keluhan/KEL-20261213-AB12
+X-API-Key: <key>
+Content-Type: application/json
+
+{"status": "selesai"}
+```
+Status yang diterima hanya `baru`/`selesai`. Response berisi satu entri yang sudah diperbarui (termasuk `diperbarui`); tiket yang tidak ada menghasilkan `404`. Di aplikasi, aksi ini tersedia bagi admin di tab **Keluhan**.
+
+**Response:**
+```json
+{
+  "jumlah": 1,
+  "keluhan": [
+    {
+      "tiket": "KEL-20261213-AB12",
+      "waktu": "2026-12-13T10:00:00",
+      "teks": "Aplikasi error saat menyimpan transaksi",
+      "status": "baru",
+      "kanal": "chat",
+      "confidence": 0.8401,
+      "diperbarui": null
+    }
+  ]
+}
+```
+
+Tiket dibuat otomatis oleh `/ai/chat` saat intent `keluhan` dan disimpan satu baris JSON per tiket di `logs/keluhan.jsonl`. Tiket baru di-append; perubahan status menulis ulang baris tiket tersebut secara atomik. Admin menandai tiket selesai lewat `PATCH /ai/keluhan/{tiket}` atau tombol **Tandai selesai** di tab **Keluhan**.
+
+---
+
+### 10. Prediksi Omzet Harian (Model Notebook)
 
 Model diambil dari `notebooks/Retrain_Analisis_Data_Bacitul_CRISP_DM.ipynb` §4.2
 (agregasi harian → lag H-1/H-3/H-7 → temporal split → regresi) dan disimpan
@@ -757,7 +1107,7 @@ output notebook retrain.
 
 ---
 
-### 9. Endpoint OpenAI-Compatible (`/v1/...`)
+### 11. Endpoint OpenAI-Compatible (`/v1/...`)
 
 Beberapa klien (Open WebUI, Chatbox, Continue, OpenAI SDK) melakukan probe
 `GET /v1/models` sebelum bisa dipakai. Shim ini mencegah `404` dan meneruskan
@@ -797,12 +1147,13 @@ Pertanyaan → Embed (sentence-transformers paraphrase-multilingual-MiniLM-L12-v
 | File | Isi | Chunk | Status |
 |------|-----|-------|--------|
 | `menu.md` | Paket, topping, minuman + harga | 4 | ✅ Harga lengkap |
+| `manajemen_menu.md` | Panduan tambah/edit/hapus menu, kategori, status ketersediaan | 6 | ✅ Sesuai halaman Manajemen Menu |
 | `insight_bisnis.md` | Temuan P1-P5 + rekomendasi operasional | 11 | ✅ Dari notebook CRISP-DM |
 | `glosarium_metrik.md` | Penjelasan MAPE, MAE, AOV, buffer stok, dll. | 8 | ✅ Siap produksi |
 | `cara_baca_prediksi.md` | Akurasi, cara pakai, keterbatasan | 4 | ✅ Metrik model final (MAPE 12,12%) |
-| `sop_kasir.md` | SOP input transaksi, pembayaran QRIS | 4 | ⚠️ CONTOH, sesuaikan dengan SOP asli |
+| `sop_kasir.md` | Input transaksi, kanal, tunai/QRIS, struk, pembatalan, kendala | 10 | ⚠️ CONTOH, sesuaikan dengan SOP asli |
 | `panduan_aplikasi.md` | Panduan dashboard Owner & akses Kasir | 5 | ⚠️ CONTOH, perbarui seiring fitur baru |
-| `faq.md` | Pertanyaan umum menu, kanal, pembayaran, refund | 6 | ✅ Siap produksi |
+| `faq.md` | FAQ operasional internal (menu, kanal, pembayaran, refund) | 6 | ✅ Siap produksi |
 
 **⚠️ PENTING:** File berlabel CONTOH atau "perbarui" harus diganti dengan data asli bisnis sebelum produksi. RAG menjawab dengan percaya diri dari chunk tersebut.
 
@@ -824,8 +1175,8 @@ Pertanyaan → Embed (sentence-transformers paraphrase-multilingual-MiniLM-L12-v
 **Saat ini:** `section` — satu chunk per sub-judul (`##`).
 
 **Alasan:** 
-- File knowledge base kecil (≤25 baris)
-- Sub-judul sudah membagi topik dengan baik
+- Dokumen knowledge base dibagi per topik dengan sub-judul (`##`)
+- Sub-judul sudah membagi topik dengan baik (total 54 chunk)
 - Presisi retrieval bagus untuk himpunan uji
 
 **Alternatif:** `fixed` (jendela N kata + overlap) — untuk dokumen panjang tanpa struktur jelas. Lihat `notebooks/rag_eksperimen.ipynb` untuk perbandingan.
@@ -865,7 +1216,7 @@ Hasil pengujian terbaru (12/12 ditolak) ada di bagian
 - **Rate limit per proses** — bila dijalankan dengan `--workers 4`, batas efektif menjadi 4×. Gunakan rate limit di sisi Laravel/API gateway untuk produksi.
 - **Validasi pemanggil** — service percaya payload dari klien yang punya API key. Angka penjualan tetap harus dihitung Laravel, bukan dikirim dari browser.
 - **Logging** — sudah ada log per request (`X-Request-ID`) dan log kegagalan LLM, tetapi belum ada metrics/dashboard.
-- **Test & CI** — 46 test `pytest` lulus (Python 3.12, dijalankan lokal). Workflow CI GitHub Actions **belum dikonfigurasi**, jadi pengujian masih manual.
+- **Test & CI** — 57 test `pytest` lulus (Python 3.12, dijalankan lokal). Workflow CI GitHub Actions **belum dikonfigurasi**, jadi pengujian masih manual.
 
 **Rekomendasi produksi:**
 1. Isi `AI_SERVICE_KEY` dan kirim header `X-API-Key` dari Laravel
@@ -889,7 +1240,7 @@ Hasil pengujian terbaru (12/12 ditolak) ada di bagian
 
 ### Hasil uji penolakan pertanyaan di luar konteks (OOD)
 
-Pengujian dijalankan ulang 13 Desember 2026 pada service lokal (`POST /ai/rag/ask`) dengan embedding `sentence-transformers` + `RAG_MIN_SCORE=0.35` (42 chunk), memakai 12 pertanyaan OOD dari `scripts/test_ood.py`. Kolom **Ditolak?** diverifikasi dari `sumber` dan isi jawaban.
+Pengujian **gate RAG** dijalankan ulang 13 Desember 2026 pada basis pengetahuan terbaru dengan embedding `sentence-transformers` + `RAG_MIN_SCORE=0.35` (54 chunk), memakai 12 pertanyaan OOD dari `scripts/test_ood.py`. Kolom **Ditolak?** menunjukkan hasil akhir saat LLM aktif: `ditolak` berarti ditahan gate, `llm` berarti lolos gate lalu ditolak system prompt.
 
 | No | Pertanyaan | Sumber | Ditolak? | Cuplikan jawaban |
 |---|---|---|---|---|
@@ -908,13 +1259,13 @@ Pengujian dijalankan ulang 13 Desember 2026 pada service lokal (`POST /ai/rag/as
 
 **Hasil: 12/12 pertanyaan OOD ditolak (100%).** Sepuluh ditolak sebelum memanggil LLM; dua (kurs dolar dan saran investasi saham) lolos ambang RAG lalu tetap ditolak oleh system prompt. Tidak ada pertanyaan OOD yang dijawab dengan informasi di luar konteks.
 
-Sebagai kontrol agar model tidak menolak berlebihan, tiga pertanyaan in-domain diuji dan dijawab normal:
+Sebagai kontrol agar model tidak menolak berlebihan, pertanyaan in-domain berikut lolos gate dan dijawab dari dokumen yang tepat:
 
-| Pertanyaan in-domain | Sumber | Jawaban |
-|---|---|---|
-| Berapa harga Paket 22K? | `llm` | Paket 22K harganya Rp22.000. |
-| Apa saja topping yang tersedia? | `llm` | Tersedia 12 topping, yaitu … |
-| Bagaimana prosedur kasir saat ada pesanan GoFood? | `llm` | Kasir mencatat pesanan GoFood secara manual … |
+| Pertanyaan in-domain | Skor gate | Dokumen sumber |
+|---|---:|---|
+| Bagaimana cara mencetak struk? | 0,5722 | `sop_kasir.md` |
+| Bagaimana cara mengubah harga menu? | 0,6895 | `manajemen_menu.md` |
+| Bagaimana prosedur kasir saat ada pesanan GoFood? | 0,4140 | `faq.md`, `sop_kasir.md` |
 
 **Cara mengulang pengujian:**
 
@@ -961,8 +1312,7 @@ curl -X POST http://127.0.0.1:8001/ai/rag/reindex \
 **Catatan image:**
 - Indeks RAG disimpan di volume `chroma_data` (`/app/.chroma`), persisten antar restart.
 - Folder `knowledge/` di-mount read-only → edit dokumen tanpa rebuild image, lalu panggil reindex.
-- `models/model_prediksi_omzet_harian.pkl` ikut di-bake (~2 KB) agar `/ai/forecast` langsung jalan; classifier intent tetap memakai fallback rules bila `.pkl` tidak ada
-  (`/health` menampilkan `"intent_backend": "rules"`).
+- `models/` ikut di-bake (`model_prediksi_omzet_harian.pkl` untuk `/ai/forecast`, `intent_classifier.pkl` ~230 KB untuk klasifikasi intent). Bila artefak intent tidak ada, service otomatis memakai aturan kata kunci (`/health` menampilkan `"intent_backend": "rules"`).
 - Rate limiter per proses. Jika butuh multi-worker, batasi juga di Laravel/API gateway.
 
 ### Deployment Manual (VPS/Cloud)
@@ -1055,7 +1405,8 @@ ai-service/
 │   ├── schemas.py           # Pydantic models (kontrak data)
 │   ├── prompts.py           # System prompt + instruction templates
 │   ├── llm.py               # Groq client + rate limiter + retry
-│   ├── intent_classifier.py # Klasifikasi intent (aturan kata kunci)
+│   ├── intent_classifier.py # Klasifikasi intent (model TF-IDF + fallback aturan)
+│   ├── escalation.py        # Tiket keluhan → logs/keluhan.jsonl
 │   ├── fallback.py          # Template fallback (tanpa LLM)
 │   ├── assistant.py         # Asisten terpadu: LLM + RAG + model prediksi
 │   ├── forecast.py          # Inferensi omzet dari artefak model (tanpa pandas)
@@ -1068,6 +1419,7 @@ ai-service/
 │       └── service.py       # RAG pipeline + fallback
 ├── knowledge/               # Basis pengetahuan (file .md)
 │   ├── menu.md
+│   ├── manajemen_menu.md
 │   ├── insight_bisnis.md
 │   ├── glosarium_metrik.md
 │   ├── cara_baca_prediksi.md
@@ -1076,20 +1428,26 @@ ai-service/
 │   └── faq.md
 ├── models/
 │   ├── model_prediksi_omzet_harian.pkl           # Artefak model (joblib)
-│   └── model_prediksi_omzet_harian.metrics.json  # Metrik & forecast (audit)
+│   ├── model_prediksi_omzet_harian.metrics.json  # Metrik & forecast (audit)
+│   ├── intent_classifier.pkl                     # Model intent (joblib)
+│   └── intent_classifier.metrics.json            # Metrik intent (audit)
+├── data/
+│   └── intent_dataset.tsv   # Dataset intent berlabel (298 kalimat, 5 kelas)
 ├── notebooks/               # Eksperimen & analisis
 │   ├── Analisis_Data_Bacitul_CRISP_DM.ipynb        # EDA & pipeline CRISP-DM
 │   ├── Retrain_Analisis_Data_Bacitul_CRISP_DM.ipynb # Retrain + data Nov–Des
+│   ├── Training_Klasifikasi_Intent.ipynb           # Pelatihan & evaluasi model intent
 │   └── rag_eksperimen.ipynb                        # Kalibrasi RAG
 ├── scripts/
 │   ├── calibrate_rag.py     # Kalibrasi RAG_MIN_SCORE
 │   ├── check_contract.py    # Uji kontrak dengan DB transaksi asli (read-only)
 │   ├── experiment_tuning.py # Reproduksi tabel tuning & varian fitur di README
 │   ├── test_ood.py          # Uji penolakan di luar konteks
+│   ├── train_intent.py      # Latih ulang model klasifikasi intent
 │   ├── train_model.py       # Latih ulang model prediksi omzet (notebook §4.2)
 │   └── tanya.py             # CLI tester: kirim pertanyaan ke /ai/chat
 ├── tests/
-│   └── test_api.py          # Pytest: auth, cache, validasi, forecast, RAG gate
+│   └── test_api.py          # Pytest: auth, cache, validasi, forecast, RAG, intent, tiket
 ├── .env.example             # Template konfigurasi
 ├── .dockerignore
 ├── .gitignore
@@ -1140,7 +1498,7 @@ pip install -r requirements.txt
 pytest
 
 # Tester: tanya lewat CLI (key dibaca dari .env)
-python -m scripts.tanya "Berapa harga Paket 22K?"
+python -m scripts.tanya "Bagaimana cara mencetak struk?"
 python -m scripts.tanya --contoh "Berapa omzet periode ini?"
 python -m scripts.tanya --forecast
 
@@ -1154,6 +1512,9 @@ curl -X POST http://127.0.0.1:8001/ai/summary \
 
 # RAG OOD test (butuh server berjalan)
 python -m scripts.test_ood
+
+# Latih ulang + evaluasi model intent (tanpa server)
+python -m scripts.train_intent
 
 # Kalibrasi ambang RAG
 python -m scripts.calibrate_rag
@@ -1257,7 +1618,7 @@ python -m scripts.build_index
 ### 🔄 Minggu 2-4 (Hardening)
 - [x] Autentikasi API key (`X-API-Key`)
 - [x] Logging per request + `X-Request-ID` untuk tracing
-- [x] Pytest + mock Groq (46 test)
+- [x] Pytest + mock Groq (57 test)
 - [x] Pin dependencies + reproducible build
 - [x] Dockerfile + docker-compose + healthcheck (non-root)
 - [ ] CI GitHub Actions (pytest + docker build) — belum dikonfigurasi
@@ -1297,6 +1658,7 @@ Proyek ini dilisensikan di bawah [MIT License](LICENSE).
 ## 🙏 Acknowledgments
 
 - **Model Prediksi:** Linear Regression (MAPE 12.12%) — lihat `notebooks/Retrain_Analisis_Data_Bacitul_CRISP_DM.ipynb`
+- **Model Intent:** TF-IDF (kata + karakter) + Logistic Regression — dilatih `scripts/train_intent.py`, accuracy uji 0,9833 (CV 0,8872) pada 298 kalimat, 5 intent
 - **Embedding Model:** `paraphrase-multilingual-MiniLM-L12-v2` (sentence-transformers 6.3.0, 384-dim) sebagai default produksi; `hashing` tersedia sebagai fallback tanpa PyTorch
 - **Vector Store:** ChromaDB
 - **LLM Provider:** Groq API (`qwen/qwen3.8-27b`)

@@ -115,6 +115,60 @@ class AiController extends Controller
     }
 
     /**
+     * Daftar tiket keluhan untuk pemilik usaha (khusus admin).
+     * Keluhan dibuat otomatis oleh /ai/chat saat intent=keluhan; penggunanya
+     * kasir/admin, bukan akun pelanggan.
+     */
+    public function keluhan(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'limit' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'status' => ['nullable', 'in:baru,selesai'],
+        ]);
+
+        try {
+            return response()->json($this->ai->keluhan(
+                (int) ($validated['limit'] ?? 50),
+                $validated['status'] ?? null,
+            ));
+        } catch (RuntimeException $e) {
+            Log::warning('AI keluhan gagal', ['error' => $e->getMessage()]);
+
+            return response()->json([
+                'jumlah' => 0,
+                'keluhan' => [],
+                'catatan' => 'Daftar keluhan belum tersedia karena layanan AI tidak dapat dihubungi.',
+            ]);
+        }
+    }
+
+    /**
+     * Tandai satu tiket keluhan selesai/baru (khusus admin).
+     */
+    public function selesaikanKeluhan(Request $request, string $tiket): JsonResponse
+    {
+        $validated = $request->validate([
+            'status' => ['nullable', 'in:baru,selesai'],
+        ]);
+
+        try {
+            return response()->json($this->ai->tandaiKeluhan(
+                $tiket,
+                $validated['status'] ?? 'selesai',
+            ));
+        } catch (RuntimeException $e) {
+            $status = str_starts_with($e->getMessage(), 'AI Service error 404:') ? 404 : 503;
+            Log::warning('AI keluhan gagal diubah', ['error' => $e->getMessage(), 'tiket' => $tiket]);
+
+            return response()->json([
+                'message' => $status === 404
+                    ? "Tiket {$tiket} tidak ditemukan."
+                    : 'Status keluhan belum dapat diubah karena layanan AI tidak dapat dihubungi.',
+            ], $status);
+        }
+    }
+
+    /**
      * Lampirkan prediksi 7 hari ke payload summary agar Insight AI tidak
      * menjawab "prediksi belum tersedia". Kegagalan model tidak memblokir
      * ringkasan penjualan.
@@ -180,7 +234,8 @@ class AiController extends Controller
     /**
      * @return array{0: Carbon, 1: Carbon}
      */
-    private function resolvePeriod(array $validated): array    {
+    private function resolvePeriod(array $validated): array
+    {
         // Samakan acuan dengan Insight AI: 7 hari terakhir dihitung sampai
         // tanggal transaksi terakhir, bukan sampai hari ini (bisa kosong).
         $defaultEnd = $this->summaryBuilder->latestPaidDate()

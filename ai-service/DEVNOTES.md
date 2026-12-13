@@ -2,11 +2,35 @@
 
 ## Changelog
 
+### 2026-12-13 - Model intent terlatih + tiket keluhan
+- `scripts/train_intent.py`: TF-IDF kata (1–2 gram) + karakter (2–4 gram) +
+  Logistic Regression; C dipilih 5-fold CV (C=2,0)
+- Dataset `data/intent_dataset.tsv` (298 kalimat, 5 kelas: 100 `tanya_produk`,
+  54 `tanya_penjualan`, 48 `pemesanan`, 48 `keluhan`, 48 `lainnya`) ikut repo
+  (exception di `.gitignore`); seluruh kalimat adalah percakapan staf internal —
+  `tanya_produk` berisi pengelolaan data menu + SOP aplikasi, `keluhan` berisi
+  kendala transaksi/aplikasi, bukan pertanyaan atau komplain pelanggan
+- Evaluasi data uji 60 kalimat: accuracy 0,9833, macro-F1 0,9846 (baseline aturan
+  0,5833/0,5684); CV 5-fold 0,8872 ± 0,0597; artefak `models/intent_classifier.pkl` + `.metrics.json`
+- Notebook `notebooks/Training_Klasifikasi_Intent.ipynb`: alur yang sama plus
+  tabel evaluasi, confusion matrix, analisis kesalahan, dan sel kesimpulan otomatis
+- `app/intent_classifier.py`: model primer + fallback aturan bila artefak tidak ada
+  atau confidence < `INTENT_MIN_CONFIDENCE` (default 0,40)
+- `app/escalation.py` + `logs/keluhan.jsonl`: tiket `KEL-YYYYMMDD-XXXX` untuk keluhan
+- Endpoint baru `POST /ai/intent`, `GET /ai/keluhan`, dan `PATCH /ai/keluhan/{tiket}`;
+  Laravel proxy `GET`/`PATCH /api/ai/keluhan` (role:admin); widget menampilkan
+  intent + tiket, dan admin memantau tiket di tab **Keluhan**
+- `knowledge/manajemen_menu.md` ditambahkan dan `sop_kasir.md` diperluas
+  (total indeks 54 chunk); `tanya_produk` tidak lagi memaksa `menu.md`, dan
+  asisten prediksi hanya dipakai untuk `tanya_penjualan`
+- Test: 57 pytest (termasuk intent, tiket, auth) + 8 feature test AI Laravel
+
 ### 2026-12-13 - Embedding sentence-transformers jadi default produksi
 - `EMBEDDING_BACKEND=sentence-transformers` + `paraphrase-multilingual-MiniLM-L12-v2`
-  (384-dim) dipakai untuk RAG produksi; indeks 42 chunk dibangun ulang
+  (384-dim) dipakai untuk RAG produksi; indeks dibangun ulang (42 chunk saat itu,
+  menjadi 54 chunk setelah panduan manajemen menu dan SOP diperluas)
 - `RAG_MIN_SCORE` dinaikkan 0,20 → **0,35** setelah kalibrasi ulang: OOD tertinggi
-  0,4456, in-domain terendah 0,2453, median 0,6014 (ambang 0,45 menolak pertanyaan sah)
+  0,4456, in-domain terendah 0,3875, median 0,5722 (ambang 0,45 menolak pertanyaan sah)
 - `requirements.txt`: `sentence-transformers==6.3.0` menjadi dependensi default
   (sebelumnya baris opsional yang dikomentari); `torch` mengikuti wheel OS
 - `pytest` tetap memakai `hashing` + ambang 0,20 (cepat & deterministik)
@@ -120,7 +144,7 @@
 - `threading.Lock` di `RateLimiter` + retry 429/5xx
 - Logging per request + `X-Request-ID`
 - `/health` informatif (intent backend, signature embedding, status auth)
-- `pytest` 46 test + mock Groq
+- `pytest` 57 test + mock Groq
 - Metadata signature embedding di koleksi Chroma (auto-rebuild)
 - Validasi silang `RingkasanData`
 - `Dockerfile` + `docker-compose.yml` (non-root, healthcheck)
@@ -141,7 +165,7 @@
 ## Known Issues
 
 1. **Git repo sebelumnya di C:\Users\Asus** - sudah dipindah ke proyek
-2. **Knowledge base sudah 42 chunk data asli** (`menu`, `sop_kasir`, `panduan_aplikasi`, `faq`, `insight_bisnis`); selaraskan bila master produk final berubah
+2. **Knowledge base sudah 54 chunk** (`menu`, `manajemen_menu`, `sop_kasir`, `panduan_aplikasi`, `faq`, `insight_bisnis`); selaraskan bila master produk final berubah
 3. **Notebooks belum di .gitignore** - 1.6 MB, pertimbangkan Git LFS
 4. **Tidak ada .gitattributes** - line ending inconsistent (LF vs CRLF)
 

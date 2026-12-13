@@ -61,6 +61,8 @@ logs/
 
 # Data (jangan commit data sensitif)
 data/*
+# Dataset intent sintetis ikut repo agar model dapat dilatih ulang penguji
+!data/intent_dataset.tsv
 *.csv
 *.xlsx
 

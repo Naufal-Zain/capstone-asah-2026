@@ -59,7 +59,7 @@ curl http://127.0.0.1:8001/ai/summary/sample
 curl -X POST http://127.0.0.1:8001/ai/rag/ask \
   -H "Content-Type: application/json" \
   -H "X-API-Key: <AI_SERVICE_KEY>" \
-  -d "{\"pertanyaan\":\"Berapa harga Paket 22K?\"}"
+  -d "{\"pertanyaan\":\"Bagaimana cara mencetak struk?\"}"
 
 # Prediksi omzet 7 hari (model notebook CRISP-DM)
 curl -X POST http://127.0.0.1:8001/ai/forecast \
@@ -71,7 +71,7 @@ curl -X POST http://127.0.0.1:8001/ai/forecast \
 ### Untuk tester (tanpa curl)
 
 ```bash
-python -m scripts.tanya "Berapa harga Paket 22K?"
+python -m scripts.tanya "Bagaimana cara mencetak struk?"
 python -m scripts.tanya --contoh "Berapa omzet periode ini?"
 python -m scripts.tanya --forecast
 ```
@@ -170,7 +170,7 @@ Lihat **[README.md](README.md)** untuk:
 - Validasi silang data penjualan (rata-rata, omzet produk, periode, kanal)
 - Model prediksi omzet dilatih dari data asli (MAPE 12,12%) + `POST /ai/forecast`
 - Asisten terpadu LLM + RAG + model prediksi (`/ai/chat`)
-- 46 test otomatis (`pytest`, dijalankan manual — belum ada CI)
+- 57 test otomatis (`pytest`, dijalankan manual — belum ada CI)
 - `Dockerfile` + `docker-compose` (non-root, healthcheck)
 
 ⚠️ **Belum produksi-ready:**

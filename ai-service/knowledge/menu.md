@@ -16,7 +16,7 @@ Komposisi atau isi setiap paket makanan:
 - Paket 27K: Indomie, Baso Urat Besar (1), Baso Kecil (2), Baso Aci (3), Tulang (1), Ceker (1), All Topping.
 
 ## Topping
-Tersedia 12 topping: All Topping, Ceker, Tulang, Sayap, Kikil, Tetelan, Tahu Bakso, Bakso Besar, Bakso Kecil, Lidah, Jamur Enoki, dan Indomie. Pelanggan boleh memesan tanpa topping. Topping yang paling sering dipilih adalah All Topping, Ceker, dan Tulang.
+Tersedia 12 topping: All Topping, Ceker, Tulang, Sayap, Kikil, Tetelan, Tahu Bakso, Bakso Besar, Bakso Kecil, Lidah, Jamur Enoki, dan Indomie. Topping bersifat opsional; pesanan boleh dicatat tanpa topping. Topping yang paling sering dipilih adalah All Topping, Ceker, dan Tulang.
 
 Harga per topping: Rp3.000 untuk Ceker, Tulang, Sayap, Kikil, Tetelan, dan Tahu Bakso; Rp4.000 untuk Bakso Besar; Rp5.000 untuk Bakso Kecil, Lidah, dan Jamur Enoki; Rp6.000 untuk Indomie dan All Topping. Jadi topping paling murah adalah Ceker, Tulang, Sayap, Kikil, Tetelan, dan Tahu Bakso (Rp3.000), sedangkan topping paling mahal adalah Indomie dan All Topping (Rp6.000).
 

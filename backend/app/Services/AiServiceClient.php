@@ -61,7 +61,26 @@ class AiServiceClient
         return $this->post('/ai/rag/ask', ['pertanyaan' => $pertanyaan]);
     }
 
-    private function post(string $path, array $payload): array
+    /**
+     * Daftar tiket keluhan dari /ai/keluhan (khusus admin/pemilik).
+     */
+    public function keluhan(int $limit = 50, ?string $status = null): array
+    {
+        return $this->get('/ai/keluhan', array_filter([
+            'limit' => $limit,
+            'status' => $status,
+        ], fn ($value) => $value !== null));
+    }
+
+    /**
+     * Ubah status satu tiket keluhan (khusus admin/pemilik).
+     */
+    public function tandaiKeluhan(string $tiket, string $status = 'selesai'): array
+    {
+        return $this->patch('/ai/keluhan/'.rawurlencode($tiket), ['status' => $status]);
+    }
+
+    private function headers(): array
     {
         $headers = ['Accept' => 'application/json'];
 
@@ -69,12 +88,59 @@ class AiServiceClient
             $headers['X-API-Key'] = $this->apiKey;
         }
 
+        return $headers;
+    }
+
+    private function get(string $path, array $query = []): array
+    {
         try {
             $response = Http::baseUrl($this->baseUrl)
-                ->withHeaders($headers)
+                ->withHeaders($this->headers())
+                ->timeout($this->timeout)
+                ->retry(2, 300, throw: false)
+                ->get($path, $query);
+        } catch (ConnectionException $e) {
+            throw new RuntimeException('AI Service tidak dapat dihubungi.', 0, $e);
+        }
+
+        if ($response->failed()) {
+            throw new RuntimeException(
+                "AI Service error {$response->status()}: ".$response->body()
+            );
+        }
+
+        return $response->json() ?? [];
+    }
+
+    private function post(string $path, array $payload): array
+    {
+        try {
+            $response = Http::baseUrl($this->baseUrl)
+                ->withHeaders($this->headers())
                 ->timeout($this->timeout)
                 ->retry(2, 300, throw: false)
                 ->post($path, $payload);
+        } catch (ConnectionException $e) {
+            throw new RuntimeException('AI Service tidak dapat dihubungi.', 0, $e);
+        }
+
+        if ($response->failed()) {
+            throw new RuntimeException(
+                "AI Service error {$response->status()}: ".$response->body()
+            );
+        }
+
+        return $response->json() ?? [];
+    }
+
+    private function patch(string $path, array $payload): array
+    {
+        try {
+            $response = Http::baseUrl($this->baseUrl)
+                ->withHeaders($this->headers())
+                ->timeout($this->timeout)
+                ->retry(2, 300, throw: false)
+                ->patch($path, $payload);
         } catch (ConnectionException $e) {
             throw new RuntimeException('AI Service tidak dapat dihubungi.', 0, $e);
         }

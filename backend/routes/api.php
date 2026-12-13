@@ -46,12 +46,20 @@ Route::middleware('auth:api')->group(function () {
     Route::get('/reports/export-excel', [ReportController::class, 'exportExcel']);
 
     // AI Assistant (chat tersedia untuk admin & kasir; data penjualan hanya admin)
-    Route::prefix('ai')->middleware('throttle:ai')->group(function () {
-        Route::post('/chat', [AiController::class, 'chat']);
+    Route::prefix('ai')->group(function () {
+        // Panggilan LLM/model: kuota lebih ketat.
+        Route::post('/chat', [AiController::class, 'chat'])->middleware('throttle:ai');
 
         Route::middleware('role:admin')->group(function () {
-            Route::post('/summary', [AiController::class, 'summary']);
-            Route::post('/forecast', [AiController::class, 'forecast']);
+            Route::post('/summary', [AiController::class, 'summary'])->middleware('throttle:ai');
+            Route::post('/forecast', [AiController::class, 'forecast'])->middleware('throttle:ai');
+        });
+
+        // Tiket keluhan tidak memanggil LLM; kuota baca/tulis terpisah agar
+        // membuka tab Keluhan tidak ikut menghabiskan kuota chat.
+        Route::middleware(['role:admin', 'throttle:ai-read'])->group(function () {
+            Route::get('/keluhan', [AiController::class, 'keluhan']);
+            Route::patch('/keluhan/{tiket}', [AiController::class, 'selesaikanKeluhan']);
         });
     });
 

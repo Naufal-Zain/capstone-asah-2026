@@ -160,7 +160,7 @@ def jawab(
 
     if butuh_rag(pertanyaan, intent):
         q_lower = (pertanyaan or "").lower()
-        wajib = ("menu.md",) if intent == "tanya_produk" or any(k in q_lower for k in SINYAL_MENU) else ()
+        wajib = ("menu.md",) if any(k in q_lower for k in SINYAL_MENU) else ()
         kutipan, refs = _blok_rag(pertanyaan, wajib_sumber=wajib)
         if kutipan:
             bagian.append(kutipan)

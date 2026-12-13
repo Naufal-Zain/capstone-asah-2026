@@ -1,6 +1,13 @@
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 
 class ApiClient {
+  constructor() {
+    // Permintaan GET identik yang masih berjalan (mis. efek React StrictMode)
+    // berbagi satu promise agar tidak menghabiskan kuota rate limit.
+    // Hanya GET: mutasi tetap dikirim ulang supaya data tidak pernah basi.
+    this.inFlight = new Map();
+  }
+
   getToken() {
     return localStorage.getItem('pos_token');
   }
@@ -28,29 +35,56 @@ class ApiClient {
 
     const url = endpoint.startsWith('http') ? endpoint : `${BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
 
-    try {
-      const response = await fetch(url, {
-        ...options,
-        headers,
-      });
-
-      if (response.status === 401) {
-        this.setToken(null);
-        window.dispatchEvent(new CustomEvent('auth:unauthorized'));
-      }
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        const error = new Error(errorData.message || errorData.response || `Request failed with status ${response.status}`);
-        error.status = response.status;
-        error.errors = errorData.errors;
-        throw error;
-      }
-
-      return await response.json();
-    } catch (err) {
-      throw err;
+    // FormData tidak punya representasi stabil, jadi lewati deduplikasi.
+    if (options.body instanceof FormData) {
+      return this._send(url, options, headers);
     }
+
+    // Hanya baca (GET/HEAD) yang boleh digabung.
+    const method = (options.method || 'GET').toUpperCase();
+    if (method !== 'GET' && method !== 'HEAD') {
+      return this._send(url, options, headers);
+    }
+
+    const key = `${method} ${url}`;
+    if (this.inFlight.has(key)) {
+      return this.inFlight.get(key);
+    }
+
+    const promise = this._send(url, options, headers).finally(() => {
+      this.inFlight.delete(key);
+    });
+
+    this.inFlight.set(key, promise);
+    return promise;
+  }
+
+  async _send(url, options, headers) {
+    const response = await fetch(url, {
+      ...options,
+      headers,
+    });
+
+    if (response.status === 401) {
+      this.setToken(null);
+      window.dispatchEvent(new CustomEvent('auth:unauthorized'));
+    }
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      // Laravel mengirim "Too Many Attempts." mentah untuk 429. Terjemahkan
+      // sekali di sini agar semua komponen menampilkan pesan yang ramah.
+      const error = new Error(
+        response.status === 429
+          ? 'Terlalu banyak permintaan. Coba lagi sebentar.'
+          : errorData.message || errorData.response || `Request failed with status ${response.status}`
+      );
+      error.status = response.status;
+      error.errors = errorData.errors;
+      throw error;
+    }
+
+    return await response.json();
   }
 
   get(endpoint, params = {}) {
