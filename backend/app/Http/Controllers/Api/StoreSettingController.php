@@ -14,10 +14,10 @@ class StoreSettingController extends Controller
         $setting = StoreSetting::firstOrCreate(
             ['id' => 1],
             [
-                'store_name' => 'Baso Aci Juara & Es Segar',
-                'address' => 'Jl. Pajajaran No. 45, Bandung',
-                'phone' => '0812-3456-7890',
-                'receipt_footer' => 'Terima kasih atas kunjungan Anda! Selamat menikmati hidangan baso aci & es segar.',
+                'store_name' => 'Bacitul Pekayon',
+                'address' => 'Jl. Ketapang Raya Blok DD 45 No.1',
+                'phone' => '0812-9051-3224',
+                'receipt_footer' => 'Terima kasih atas kunjungan Anda! Selamat menikmati hidangannya.',
             ]
         );
 
