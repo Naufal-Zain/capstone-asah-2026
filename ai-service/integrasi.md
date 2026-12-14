@@ -965,17 +965,17 @@ Gunakan 1 worker untuk capstone agar cache & rate limiter konsisten. Jika multi-
 
 ## 🔒 Keamanan
 
-- [ ] `GROQ_API_KEY` hanya ada di environment server, tidak di repo/browser.
-- [ ] `AI_SERVICE_KEY` panjang & acak; beda dari key Groq.
-- [ ] AI Service tidak diekspos ke internet (tanpa `ports` di Compose / listen `127.0.0.1`).
-- [ ] `/ai/rag/reindex` hanya bisa dipanggil admin/CLI, bukan route publik.
-- [ ] Endpoint Laravel memakai `auth:sanctum` + role Owner.
-- [ ] Rate limit per user di Laravel; rate limit AI Service sebagai lapis kedua.
-- [ ] Validasi panjang pertanyaan (≤500) dan payload.
-- [ ] Jangan log API key, isi `.env`, atau data pelanggan mentah.
-- [ ] Catat di privacy policy: data agregat dikirim ke Groq (pihak ketiga).
-- [ ] HTTPS di Laravel/domain publik.
-- [ ] Rotasi key Groq jika pernah terekspos (mis. di history Git).
+- [x] `GROQ_API_KEY` hanya ada di environment server, tidak di repo/browser.
+- [x] `AI_SERVICE_KEY` panjang & acak; beda dari key Groq.
+- [x] Di lokal AI Service hanya listen `127.0.0.1:8001`; artefak deployment sudah tersedia tetapi belum diekspos ke publik.
+- [x] `/ai/rag/reindex` hanya bisa dipanggil dengan `X-API-Key`; Laravel tidak menyediakan route yang meneruskannya.
+- [x] Endpoint Laravel memakai `auth:api` + `role:admin` untuk summary/forecast/keluhan; chat terbuka untuk admin & kasir.
+- [x] Rate limit per user di Laravel (30/menit LLM, 60/menit tiket) sebagai lapis pertama.
+- [x] Validasi panjang pertanyaan (≤500) dan payload.
+- [x] Log tidak memuat API key; hanya method, path, status, dan `X-Request-ID`.
+- [ ] Privacy policy: data agregat dikirim ke Groq (pihak ketiga) — belum ada halaman kebijakan privasi.
+- [ ] HTTPS di domain publik — menunggu deployment.
+- [ ] Rotasi key Groq bila pernah terekspos (mis. di history Git).
 
 ---
 
@@ -1063,43 +1063,50 @@ it('meneruskan pertanyaan ke ai service', function () {
 
 ### AI Service
 
-- [ ] Key Groq dirotasi & hanya di environment
-- [ ] `chromadb` masuk `requirements.txt`
-- [ ] `/ai/chat` tidak 500 (model tersedia atau fallback)
-- [ ] `X-API-Key` diterapkan
-- [ ] `/ai/rag/reindex` terlindungi
-- [ ] Threshold RAG dikalibrasi
-- [ ] Knowledge base bukan CONTOH
-- [ ] `pytest` + mock Groq
-- [ ] Logging terstruktur
-- [ ] Dockerfile + healthcheck
+- [x] Key Groq hanya di environment; tidak masuk repo
+- [x] `chromadb` + `sentence-transformers` masuk `requirements.txt`
+- [x] `/ai/chat` tidak 500 (model tersedia atau fallback rules)
+- [x] `X-API-Key` diterapkan pada endpoint mahal
+- [x] `/ai/rag/reindex` terlindungi API key
+- [x] Threshold RAG dikalibrasi (`0.35`, 54 chunk)
+- [x] Knowledge base berisi dokumen internal asli (bukan CONTOH)
+- [x] `pytest` + mock Groq (57 test lulus)
+- [x] Logging terstruktur + `X-Request-ID`
+- [x] Dockerfile + `docker-compose.yml` + healthcheck (non-root)
+- [x] Model intent 5 kelas + artefak `.pkl` + notebook pelatihan
+- [x] Tiket keluhan `GET/PATCH` + lock lintas proses
+- [ ] Model sentimen ulasan pelanggan (opsional; dataset berlabel belum tersedia)
+- [ ] CI GitHub Actions (pytest + docker build)
 
 ### Laravel
 
-- [ ] `config/services.php` + `.env`
-- [ ] `AiServiceClient`
-- [ ] `AiSummaryBuilder` sesuai skema DB
-- [ ] Route `auth:sanctum` + role Owner
-- [ ] Rate limit per user
-- [ ] Cache ringkasan
-- [ ] Error handling & logging
-- [ ] Feature test dengan `Http::fake`
+- [x] `config/services.php` + `.env`
+- [x] `AiServiceClient` (timeout 30 detik, retry 2×, log URL saat koneksi gagal)
+- [x] `AiSummaryBuilder` sesuai skema DB
+- [x] Route `auth:api`; summary/forecast/keluhan memakai `role:admin`
+- [x] Rate limit per user (30/menit LLM, 60/menit tiket)
+- [x] Cache ringkasan 10 menit per user
+- [x] Error handling & logging + fallback template
+- [x] Feature test dengan `Http::fake` (17 test, 8 khusus AI)
+- [x] Proxy tiket keluhan untuk admin
 
 ### React
 
-- [ ] Halaman/ widget Asisten AI
-- [ ] Loading & error state
-- [ ] Batas 500 karakter
-- [ ] Badge sumber (`llm`/`template`)
-- [ ] Tidak mengirim data penjualan dari browser
-- [ ] Uji end-to-end dengan role Owner & Kasir
+- [x] Halaman/widget Asisten AI
+- [x] Loading & error state (termasuk tombol coba lagi)
+- [x] Batas 500 karakter
+- [x] Badge sumber (`AI`/`Template`/`Gagal`) + intent + confidence
+- [x] Tidak mengirim data penjualan dari browser
+- [x] Uji end-to-end dengan role admin & kasir
+- [x] Halaman Keluhan: filter Baru/Selesai/Semua + ubah status
+- [x] GET dedup + pesan 429 ramah di `src/api/client.js`
 
 ### Deployment
 
-- [ ] AI Service tidak terekspos publik
+- [x] Dockerfile AI Service + backend, healthcheck, restart policy
+- [ ] AI Service tidak terekspos publik (saat ini masih `127.0.0.1:8001`)
 - [ ] HTTPS
 - [ ] Backup `.chroma` / knowledge
-- [ ] Healthcheck & restart policy
 - [ ] Monitoring error rate & latency
 
 ---

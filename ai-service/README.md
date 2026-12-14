@@ -28,7 +28,6 @@
 - [Deployment](#-deployment)
 - [Pengembangan](#-pengembangan)
 - [Troubleshooting](#-troubleshooting)
-- [Roadmap](#-roadmap)
 - [Lisensi](#-lisensi)
 
 ---
@@ -1603,42 +1602,6 @@ python -m scripts.build_index
 1. Jalankan `notebooks/rag_eksperimen.ipynb`
 2. Lihat distribusi skor pertanyaan in-domain vs OOD
 3. Naikkan `RAG_MIN_SCORE` di `.env` (trade-off: lebih ketat = lebih banyak false negative)
-
----
-
-## 🗺️ Roadmap
-
-### ✅ Minggu 1 (Prototipe)
-- [x] Endpoint ringkasan + tanya jawab data penjualan
-- [x] RAG basis pengetahuan lokal
-- [x] Fallback template tanpa LLM
-- [x] Rate limiting + cache
-- [x] Notebook CRISP-DM + kalibrasi RAG
-
-### 🔄 Minggu 2-4 (Hardening)
-- [x] Autentikasi API key (`X-API-Key`)
-- [x] Logging per request + `X-Request-ID` untuk tracing
-- [x] Pytest + mock Groq (57 test)
-- [x] Pin dependencies + reproducible build
-- [x] Dockerfile + docker-compose + healthcheck (non-root)
-- [ ] CI GitHub Actions (pytest + docker build) — belum dikonfigurasi
-- [x] Validasi silang `RingkasanData`
-- [x] `/health` detail: signature embedding, status auth
-
-### 📅 Fase 2 (Integrasi Produksi)
-- [x] Endpoint inferensi `.pkl`: `POST /ai/forecast` (model notebook, MAPE 12,12%)
-- [ ] Webhook untuk reindex otomatis saat knowledge base update
-- [ ] Dashboard observability (Grafana/Prometheus)
-- [ ] Alert Telegram/email saat MAPE model >20% atau LLM sering gagal
-- [ ] A/B testing prompt variants
-- [ ] Dukungan multi-bahasa (Inggris + Indonesia)
-
-### 🚀 Fase 3 (Fitur Lanjutan)
-- [ ] Market basket analysis (rekomendasi bundling berbasis data)
-- [ ] Segmentasi pelanggan (RFM)
-- [ ] Fine-tuning LLM lokal (Llama 3.1 8B) untuk mengurangi ketergantungan Groq
-- [ ] Streaming response (`EventSource` / SSE)
-- [ ] Multi-tenancy (satu service untuk banyak UMKM)
 
 ---
 
