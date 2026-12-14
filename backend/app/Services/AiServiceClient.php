@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 class AiServiceClient
@@ -100,6 +101,10 @@ class AiServiceClient
                 ->retry(2, 300, throw: false)
                 ->get($path, $query);
         } catch (ConnectionException $e) {
+            Log::error('AI Service connection error', [
+                'url' => $this->baseUrl.$path,
+                'error' => $e->getMessage(),
+            ]);
             throw new RuntimeException('AI Service tidak dapat dihubungi.', 0, $e);
         }
 
@@ -121,6 +126,10 @@ class AiServiceClient
                 ->retry(2, 300, throw: false)
                 ->post($path, $payload);
         } catch (ConnectionException $e) {
+            Log::error('AI Service connection error', [
+                'url' => $this->baseUrl.$path,
+                'error' => $e->getMessage(),
+            ]);
             throw new RuntimeException('AI Service tidak dapat dihubungi.', 0, $e);
         }
 
@@ -142,6 +151,10 @@ class AiServiceClient
                 ->retry(2, 300, throw: false)
                 ->patch($path, $payload);
         } catch (ConnectionException $e) {
+            Log::error('AI Service connection error', [
+                'url' => $this->baseUrl.$path,
+                'error' => $e->getMessage(),
+            ]);
             throw new RuntimeException('AI Service tidak dapat dihubungi.', 0, $e);
         }
 
