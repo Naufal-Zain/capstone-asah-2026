@@ -226,6 +226,12 @@ PESAN_PEMESANAN = (
     "asisten tidak membuat atau mengubah transaksi."
 )
 
+PESAN_KASIR_TERBATAS = (
+    "Data penjualan dan prediksi hanya bisa diakses pemilik usaha. Untuk "
+    "panduan input transaksi, menu, atau kendala aplikasi, silakan tanyakan "
+    "di sini."
+)
+
 PESAN_TIDAK_DIKENALI = (
     "Maaf, saya tidak dapat memahami pertanyaan Anda. Saya hanya bisa membantu "
     "seputar panduan aplikasi (input transaksi, struk, manajemen menu), data "
@@ -316,6 +322,19 @@ def chat(req: ChatRequest):
     intent = result["intent"]
     confidence = result["confidence"]
     catatan = f"intent={intent}, confidence={confidence:.0%}"
+
+    # Kasir hanya boleh bertanya menu/SOP/panduan. Pertanyaan penjualan dan
+    # prediksi ditolak di server, bukan hanya disembunyikan di frontend.
+    if req.peran != "admin" and intent == "tanya_penjualan":
+        logger.info("Akses kasir ditolak untuk intent penjualan: %s", req.pertanyaan[:60])
+        return ChatResponse(
+            jawaban=PESAN_KASIR_TERBATAS,
+            intent=intent,
+            confidence=confidence,
+            sumber="ditolak",
+            catatan=f"{catatan}; dibatasi oleh peran kasir",
+            forecast=None,
+        )
 
     # Pertanyaan yang butuh ramalan omzet/stok: pakai asisten terpadu
     # (model prediksi + data penjualan + RAG dalam satu jawaban). Khusus

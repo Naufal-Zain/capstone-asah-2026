@@ -36,14 +36,39 @@ class AiAccessTest extends TestCase
                 'sumber' => 'llm',
                 'catatan' => null,
             ]),
-            '*/ai/chat' => Http::response([
-                'jawaban' => 'Setelah transaksi tersimpan, tekan tombol Cetak struk.',
-                'intent' => 'tanya_produk',
-                'confidence' => 0.9,
-                'sumber' => 'llm',
-                'catatan' => null,
-                'forecast' => null,
-            ]),
+            '*/ai/chat' => function ($request) {
+                // Simulasi AI Service versi lama yang tetap menjawab prediksi.
+                // Backend harus menyaring jawaban itu untuk akun kasir.
+                $pertanyaan = strtolower((string) ($request['pertanyaan'] ?? ''));
+
+                if (str_contains($pertanyaan, 'prediksi')) {
+                    return Http::response([
+                        'jawaban' => 'Total Prediksi 7 Hari: Rp10.329.989.',
+                        'intent' => 'tanya_penjualan',
+                        'confidence' => 0.97,
+                        'sumber' => 'llm',
+                        'catatan' => null,
+                        'forecast' => [
+                            [
+                                'tanggal' => '2026-12-06',
+                                'hari' => 'Minggu',
+                                'prediksi_omzet' => 2000206,
+                                'estimasi_transaksi' => 33,
+                                'estimasi_porsi' => 96,
+                            ],
+                        ],
+                    ]);
+                }
+
+                return Http::response([
+                    'jawaban' => 'Setelah transaksi tersimpan, tekan tombol Cetak struk.',
+                    'intent' => 'tanya_produk',
+                    'confidence' => 0.9,
+                    'sumber' => 'llm',
+                    'catatan' => null,
+                    'forecast' => null,
+                ]);
+            },
             '*/ai/keluhan*' => function ($request) {
                 if (str_contains($request->url(), 'KEL-19700101-ZZZZ')) {
                     return Http::response(['detail' => 'Tiket tidak ditemukan'], 404);
@@ -147,6 +172,28 @@ class AiAccessTest extends TestCase
         });
     }
 
+    public function test_cashier_chat_never_receives_forecast_or_sales_answer(): void
+    {
+        $cashier = User::where('email', 'kasir@basoaci.com')->firstOrFail();
+
+        $response = $this->actingAs($cashier, 'api')
+            ->postJson('/api/ai/chat', ['pertanyaan' => 'prediksi omzet 7 hari']);
+
+        $response->assertOk()
+            ->assertJsonPath('sumber', 'ditolak')
+            ->assertJsonPath('forecast', null);
+
+        $this->assertStringContainsString('pemilik usaha', $response->json('jawaban'));
+        $this->assertStringNotContainsString('Total Prediksi', $response->json('jawaban'));
+
+        Http::assertSent(function ($request) {
+            return str_contains($request->url(), '/ai/chat')
+                && $request['peran'] === 'kasir'
+                && ! isset($request['data'])
+                && ! isset($request['riwayat']);
+        });
+    }
+
     public function test_admin_chat_sends_sales_data(): void
     {
         $admin = User::where('email', 'admin@basoaci.com')->firstOrFail();
@@ -157,6 +204,7 @@ class AiAccessTest extends TestCase
 
         Http::assertSent(function ($request) {
             return str_contains($request->url(), '/ai/chat')
+                && $request['peran'] === 'admin'
                 && isset($request['data']['total_omzet'])
                 && count($request['riwayat']) === 14;
         });

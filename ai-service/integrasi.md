@@ -192,6 +192,7 @@ Request:
 ```json
 {
   "pertanyaan": "Prediksi omzet 7 hari ke depan dan menu apa yang perlu distok?",
+  "peran": "admin",
   "data": { "...": "RingkasanData (opsional)" },
   "riwayat": [
     { "tanggal": "2026-10-25", "omzet": 1375000 },
@@ -207,6 +208,11 @@ Request:
 
 `riwayat` opsional (minimal 7 hari berurutan). Kirim ini agar lag model
 mengikuti transaksi terbaru; bila kosong, dipakai riwayat di artefak model.
+
+`peran` diisi backend (`admin`/`kasir`, default `admin`). Bila `peran=kasir`
+dan intent `tanya_penjualan` (termasuk prediksi), server membalas
+`sumber: "ditolak"` dengan `forecast: null`; backend Laravel juga menyaring
+ulang respons sebelum diteruskan ke frontend.
 
 Response (pertanyaan prediksi memakai asisten terpadu):
 
@@ -1070,7 +1076,7 @@ it('meneruskan pertanyaan ke ai service', function () {
 - [x] `/ai/rag/reindex` terlindungi API key
 - [x] Threshold RAG dikalibrasi (`0.35`, 54 chunk)
 - [x] Knowledge base berisi dokumen internal asli (bukan CONTOH)
-- [x] `pytest` + mock Groq (57 test lulus)
+- [x] `pytest` + mock Groq (58 test lulus)
 - [x] Logging terstruktur + `X-Request-ID`
 - [x] Dockerfile + `docker-compose.yml` + healthcheck (non-root)
 - [x] Model intent 5 kelas + artefak `.pkl` + notebook pelatihan
@@ -1087,7 +1093,7 @@ it('meneruskan pertanyaan ke ai service', function () {
 - [x] Rate limit per user (30/menit LLM, 60/menit tiket)
 - [x] Cache ringkasan 10 menit per user
 - [x] Error handling & logging + fallback template
-- [x] Feature test dengan `Http::fake` (17 test, 8 khusus AI)
+- [x] Feature test dengan `Http::fake` (18 test, 9 khusus AI)
 - [x] Proxy tiket keluhan untuk admin
 
 ### React

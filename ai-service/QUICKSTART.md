@@ -169,7 +169,7 @@ Lihat **[README.md](README.md)** untuk:
 - RAG default (lokal/`Dockerfile`) memakai `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`) + ChromaDB, 54 chunk, ambang `RAG_MIN_SCORE=0.35`. Deployment free tier memakai `hashing` (`Dockerfile.render`, ambang 0.20).
 - Model prediksi omzet dari data asli: MAE Rp207.560, MAPE 12,12%, R² 0,5685 + `POST /ai/forecast`.
 - Tiket keluhan `GET/PATCH /ai/keluhan` dengan lock lintas proses.
-- 57 test `pytest` + 17 test Laravel (8 khusus AI), dijalankan manual.
+- 58 test `pytest` + 18 test Laravel (9 khusus AI), dijalankan manual.
 - `Dockerfile`, `Dockerfile.render`, dan `docker-compose.yml` (non-root, healthcheck).
 - Deployment online: frontend di Vercel, backend + AI Service di Railway (MySQL Railway).
 - UAT dengan pemilik UMKM (12 Desember 2026): seluruh skenario lulus.

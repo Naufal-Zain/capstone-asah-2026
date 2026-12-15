@@ -198,11 +198,11 @@ dan `ai-service/PANDUAN_TESTER.md`.
 ## 🧪 Pengujian
 
 ```bash
-# AI Service — 57 test
+# AI Service — 58 test
 cd ai-service
 .venv\Scripts\python.exe -m pytest -q
 
-# Backend — 17 test / 129 assertion (phpunit.xml memakai SQLite in-memory)
+# Backend — 18 test / 135 assertion (phpunit.xml memakai SQLite in-memory)
 cd backend
 php -d extension=pdo_sqlite -d extension=sqlite3 vendor\bin\phpunit
 

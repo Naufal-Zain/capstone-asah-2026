@@ -911,10 +911,16 @@ Content-Type: application/json
 
 {
   "pertanyaan": "Prediksi omzet 7 hari ke depan dan menu apa yang perlu distok?",
+  "peran": "admin",
   "data": { /* opsional */ },
   "riwayat": [ /* opsional, 7 hari terakhir untuk lag terbaru */ ]
 }
 ```
+
+`peran` diisi backend (`admin`/`kasir`). Bila `peran=kasir`, pertanyaan
+`tanya_penjualan` (termasuk prediksi) ditolak dengan `sumber: "ditolak"` dan
+`forecast: null` — angka penjualan tidak pernah dikirim ke kasir. Laravel
+menyaring ulang respons sebagai pertahanan berlapis.
 
 Endpoint tunggal untuk widget chat. Pertanyaan **`tanya_penjualan`** yang menyebut
 prediksi/ramalan/stok otomatis memakai **asisten terpadu** (`app/assistant.py`):
@@ -1215,7 +1221,7 @@ Hasil pengujian terbaru (12/12 ditolak) ada di bagian
 - **Rate limit per proses** — bila dijalankan dengan `--workers 4`, batas efektif menjadi 4×. Gunakan rate limit di sisi Laravel/API gateway untuk produksi.
 - **Validasi pemanggil** — service percaya payload dari klien yang punya API key. Angka penjualan tetap harus dihitung Laravel, bukan dikirim dari browser.
 - **Logging** — sudah ada log per request (`X-Request-ID`) dan log kegagalan LLM, tetapi belum ada metrics/dashboard.
-- **Test & CI** — 57 test `pytest` lulus (Python 3.12, dijalankan lokal). Workflow CI GitHub Actions **belum dikonfigurasi**, jadi pengujian masih manual.
+- **Test & CI** — 58 test `pytest` lulus (Python 3.12, dijalankan lokal). Workflow CI GitHub Actions **belum dikonfigurasi**, jadi pengujian masih manual.
 
 **Rekomendasi produksi:**
 1. Isi `AI_SERVICE_KEY` dan kirim header `X-API-Key` dari Laravel
