@@ -259,7 +259,7 @@ Aplikasi sudah di-deploy online dengan pembagian platform:
 - Tanpa integrasi: jalankan redeploy manual dari dashboard masing-masing.
 - Basis pengetahuan RAG ada di `ai-service/knowledge/`; panggil `POST /ai/rag/reindex` setelah dokumen berubah.
 
-> UAT dengan pemilik UMKM belum dijalankan.
+> UAT dengan pemilik UMKM: **12 Desember 2026**, seluruh skenario lulus.
 
 ### Alternatif VPS
 

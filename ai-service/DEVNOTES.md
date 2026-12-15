@@ -160,7 +160,7 @@
 4. Rate limit terdistribusi (Redis) bila jalan multi-worker
 5. Git LFS untuk `notebooks/*.ipynb` bila ingin di-commit
 6. CI GitHub Actions (pytest + docker build) — workflow **belum dikonfigurasi**
-7. UAT dengan pemilik UMKM + deployment publik
+7. ~~UAT dengan pemilik UMKM + deployment publik~~ → selesai: UAT 12 Des 2026 (semua skenario lulus); deployment aktif di Vercel + Railway.
 
 ## Known Issues
 

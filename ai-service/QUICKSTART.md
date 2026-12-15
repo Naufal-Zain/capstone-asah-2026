@@ -172,10 +172,10 @@ Lihat **[README.md](README.md)** untuk:
 - 57 test `pytest` + 17 test Laravel (8 khusus AI), dijalankan manual.
 - `Dockerfile`, `Dockerfile.render`, dan `docker-compose.yml` (non-root, healthcheck).
 - Deployment online: frontend di Vercel, backend + AI Service di Railway (MySQL Railway).
+- UAT dengan pemilik UMKM (12 Desember 2026): seluruh skenario lulus.
 - Integrasi Laravel + React lengkap: insight, forecast, chat, serta halaman Keluhan khusus admin.
 
 ⚠️ **Belum selesai:**
-- UAT dengan pemilik UMKM belum dijalankan.
 - CI GitHub Actions belum dikonfigurasi.
 - Model sentimen ulasan pelanggan (Side Quest opsional) belum dibuat karena belum ada dataset berlabel.
 - Estimasi stok masih perkiraan dari konversi porsi, belum divalidasi dapur.
