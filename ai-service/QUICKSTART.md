@@ -171,10 +171,11 @@ Lihat **[README.md](README.md)** untuk:
 - Tiket keluhan `GET/PATCH /ai/keluhan` dengan lock lintas proses.
 - 57 test `pytest` + 17 test Laravel (8 khusus AI), dijalankan manual.
 - `Dockerfile`, `Dockerfile.render`, dan `docker-compose.yml` (non-root, healthcheck).
+- Deployment online: frontend di Vercel, backend + AI Service di Railway (MySQL Railway).
 - Integrasi Laravel + React lengkap: insight, forecast, chat, serta halaman Keluhan khusus admin.
 
 ⚠️ **Belum selesai:**
-- UAT dengan pemilik UMKM dan deployment publik; URL masih `127.0.0.1:8001`.
+- UAT dengan pemilik UMKM belum dijalankan.
 - CI GitHub Actions belum dikonfigurasi.
 - Model sentimen ulasan pelanggan (Side Quest opsional) belum dibuat karena belum ada dataset berlabel.
 - Estimasi stok masih perkiraan dari konversi porsi, belum divalidasi dapur.

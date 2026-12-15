@@ -216,38 +216,46 @@ Groq atau AI Service yang hidup. Pengujian dilakukan manual; CI belum dikonfigur
 
 ---
 
-## 🌐 Panduan Deployment Online
+## 🌐 Deployment
 
-> Deployment publik belum dilakukan. Alamat AI Service saat ini masih lokal
-> (`127.0.0.1:8001`), dan UAT dengan pemilik UMKM belum dijalankan.
+Aplikasi sudah di-deploy online dengan pembagian platform:
 
-### Opsi A: VPS (Ubuntu 22.04 / 24.04 + Nginx + MySQL + Node)
+| Komponen | Platform | Artefak |
+|---|---|---|
+| Frontend (React + Vite) | Vercel | build `npm run build` dari folder `frontend/` |
+| Backend (Laravel) | Railway | `backend/Dockerfile` + `backend/docker-entrypoint.sh` |
+| AI Service (FastAPI) | Railway | `ai-service/Dockerfile.render` |
+| Database | MySQL (Railway) | `php artisan migrate --force` |
 
-1. **Database**: buat database MySQL:
-   ```sql
-   CREATE DATABASE pos_baso_aci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-2. **Backend**:
-   - Clone repo ke `/var/www/pos-baso-aci/backend`.
-   - `composer install --no-dev --optimize-autoloader`.
-   - `.env`: kredensial DB, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.namadomain.com`, `AI_SERVICE_URL=http://127.0.0.1:8001`.
-   - `php artisan key:generate`, `php artisan jwt:secret`, `php artisan migrate --force`, `php artisan storage:link`.
-   - Arahkan Nginx root ke `backend/public`.
-3. **AI Service**:
-   - Jalankan `uvicorn app.main:app --host 127.0.0.1 --port 8001` lewat systemd/supervisor.
-   - Isi `GROQ_API_KEY` dan `AI_SERVICE_KEY`; jangan ekspos port 8001 ke publik.
-   - Build indeks RAG sekali: `python -m scripts.build_index`.
-4. **Frontend**:
-   - Set `VITE_API_URL=https://api.namadomain.com/api`, jalankan `npm run build`.
-   - Salin `dist/` ke web server; Nginx SPA: `try_files $uri $uri/ /index.html;`.
-5. **SSL**: pasang Let's Encrypt dengan `certbot --nginx`.
+### Environment variable produksi
 
-### Opsi B: Cloud Hosting Terpisah
+**Backend (Railway)**
+- `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL`
+- `JWT_SECRET` (dari `php artisan jwt:secret`)
+- Kredensial MySQL Railway
+- `AI_SERVICE_URL` → alamat AI Service di Railway (private networking)
+- `AI_SERVICE_KEY` → harus sama dengan nilai di AI Service
+- `RUN_MIGRATIONS=true` bila ingin migrasi otomatis saat container start
 
-1. **Database**: managed MySQL (Railway MySQL, Aiven, dsb.).
-2. **Backend**: deploy `backend/` (sudah ada `Dockerfile` + `docker-entrypoint.sh`) ke Railway/Render; build `composer install && php artisan migrate --force`.
-3. **AI Service**: deploy `ai-service/` memakai `Dockerfile.render` (Railway/Render) atau `docker compose up -d --build` untuk VPS; set `AI_SERVICE_KEY`, `GROQ_API_KEY`, dan hubungkan `backend/.env` ke URL internal service.
-4. **Frontend**: deploy `frontend/` ke Vercel/Netlify dengan `VITE_API_URL=https://url-backend/api`.
+**AI Service (Railway)**
+- `GROQ_API_KEY`, `AI_SERVICE_KEY`
+- `CORS_ORIGINS` → domain frontend Vercel
+- Port mengikuti `$PORT` dari Railway; service hanya dipanggil backend
+
+**Frontend (Vercel)**
+- `VITE_API_URL` → `https://<domain-backend>/api`, lalu redeploy
+
+### Deploy ulang
+
+- Integrasi GitHub aktif: push ke `main` memicu build Vercel dan Railway.
+- Tanpa integrasi: jalankan redeploy manual dari dashboard masing-masing.
+- Basis pengetahuan RAG ada di `ai-service/knowledge/`; panggil `POST /ai/rag/reindex` setelah dokumen berubah.
+
+> UAT dengan pemilik UMKM belum dijalankan.
+
+### Alternatif VPS
+
+Kalau tidak memakai Railway/Vercel: backend di `/var/www/pos-baso-aci/backend` dengan Nginx root ke `backend/public`, AI Service lewat systemd (`uvicorn app.main:app --host 127.0.0.1 --port 8001`), frontend hasil `npm run build` disajikan Nginx dengan `try_files $uri $uri/ /index.html;`, lalu SSL Let's Encrypt.
 
 ---
 

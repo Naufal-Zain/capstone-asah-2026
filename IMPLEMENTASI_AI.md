@@ -184,7 +184,7 @@ npm run dev
 - Tiket keluhan ditulis ke JSONL dengan lock lintas proses; folder `logs/` di-ignore Git.
 
 ⚠️ **Catatan produksi:**
-- Untuk pemakaian lokal, bind AI Service ke `127.0.0.1:8001` saja. Artefak deployment sudah tersedia (`ai-service/Dockerfile`, `ai-service/Dockerfile.render`, `backend/Dockerfile`), tetapi bila diekspos ke publik wajib memakai HTTPS dan `AI_SERVICE_KEY` yang kuat.
+- Deployment online: frontend di Vercel, backend + AI Service di Railway (MySQL Railway). AI Service dipanggil backend lewat jaringan internal Railway dan tetap memakai `AI_SERVICE_KEY`. Untuk pengembangan lokal, bind ke `127.0.0.1:8001`.
 - Rotate `GROQ_API_KEY` bila pernah ter-commit.
 - Pantau kuota Groq sesuai paket akun yang dipakai.
 - Basis pengetahuan `ai-service/knowledge/*.md` berisi 54 chunk (menu, manajemen menu, SOP, panduan, FAQ, insight); reindex bila dokumen berubah.

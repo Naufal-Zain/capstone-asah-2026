@@ -1282,6 +1282,10 @@ python -m scripts.test_ood
 
 ## 🐳 Deployment
 
+> **Status:** AI Service dan backend Laravel berjalan di Railway, frontend di Vercel.
+> Di Railway, backend memanggil AI Service lewat private networking dan `AI_SERVICE_KEY`
+> wajib aktif. Panduan di bawah dipakai untuk deployment ulang atau lingkungan lain.
+
 ### Docker (Recommended)
 
 File nyata ada di repo: **`Dockerfile`** (Python 3.12-slim, non-root, healthcheck)
