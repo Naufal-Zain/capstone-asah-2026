@@ -14,7 +14,7 @@ Aplikasi kasir (Point of Sale) dan pencatatan penjualan modern khusus kedai baso
 - **Database**: MySQL 8.x / MariaDB 10.x (InnoDB, foreign key, database transaction)
 - **Ekspor Excel**: Laravel Excel (`maatwebsite/excel` v4 + `phpoffice/phpspreadsheet`)
 - **AI Service**: FastAPI (Python 3.12) + Groq LLM + RAG ChromaDB + model scikit-learn
-  - Embedding RAG: `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`, 54 chunk)
+  - Embedding RAG: `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`, 54 chunk); deployment free tier memakai `hashing`
   - Model omzet: Linear Regression (MAE Rp207.560, MAPE 12,12%, R² 0,5685)
   - Model intent: TF-IDF + Logistic Regression, 5 kelas, dataset 298 kalimat (238 latih / 60 uji)
 - **Zona Waktu**: `Asia/Jakarta` (WIB) & format mata uang Rupiah (`IDR`)
@@ -173,6 +173,7 @@ Model omzet (`models/model_prediksi_omzet_harian.pkl`) dan model intent
 (`models/intent_classifier.pkl`) sudah ikut repo, jadi prediksi dan klasifikasi
 intent langsung berjalan. Indeks RAG dibangun otomatis saat query pertama
 (embedding `sentence-transformers`, 54 chunk, ambang `RAG_MIN_SCORE=0.35`).
+Deployment free tier memakai embedding `hashing` dengan ambang `0.20`.
 
 Hubungkan Laravel ke AI Service lewat `backend/.env`:
 
@@ -224,8 +225,14 @@ Aplikasi sudah di-deploy online dengan pembagian platform:
 |---|---|---|
 | Frontend (React + Vite) | Vercel | build `npm run build` dari folder `frontend/` |
 | Backend (Laravel) | Railway | `backend/Dockerfile` + `backend/docker-entrypoint.sh` |
-| AI Service (FastAPI) | Railway | `ai-service/Dockerfile.render` |
+| AI Service (FastAPI) | Railway | `ai-service/Dockerfile.render` — embedding `hashing` (free tier) |
 | Database | MySQL (Railway) | `php artisan migrate --force` |
+
+> **Embedding di deployment:** karena hosting free tier (RAM terbatas), AI Service
+> dibangun dari `Dockerfile.render` tanpa PyTorch sehingga RAG memakai backend
+> `hashing`, bukan MiniLM. Default lokal/produksi penuh tetap
+> `sentence-transformers` MiniLM lewat `Dockerfile`. Untuk backend `hashing`,
+> `RAG_MIN_SCORE` harus `0.20` — nilai `0.35` dikalibrasi untuk MiniLM.
 
 ### Environment variable produksi
 
@@ -240,6 +247,7 @@ Aplikasi sudah di-deploy online dengan pembagian platform:
 **AI Service (Railway)**
 - `GROQ_API_KEY`, `AI_SERVICE_KEY`
 - `CORS_ORIGINS` → domain frontend Vercel
+- `EMBEDDING_BACKEND=hashing` (bawaan `Dockerfile.render`) dan `RAG_MIN_SCORE=0.20`
 - Port mengikuti `$PORT` dari Railway; service hanya dipanggil backend
 
 **Frontend (Vercel)**

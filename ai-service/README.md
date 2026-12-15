@@ -1283,8 +1283,10 @@ python -m scripts.test_ood
 ## 🐳 Deployment
 
 > **Status:** AI Service dan backend Laravel berjalan di Railway, frontend di Vercel.
-> Di Railway, backend memanggil AI Service lewat private networking dan `AI_SERVICE_KEY`
-> wajib aktif. Panduan di bawah dipakai untuk deployment ulang atau lingkungan lain.
+> AI Service memakai `Dockerfile.render` karena hosting free tier: embedding RAG
+> berjalan dengan backend `hashing` (tanpa PyTorch, `RAG_MIN_SCORE=0.20`), bukan
+> MiniLM. Default lokal/produksi penuh tetap `sentence-transformers` lewat `Dockerfile`.
+> Backend memanggil AI Service lewat private networking dan `AI_SERVICE_KEY` wajib aktif.
 
 ### Docker (Recommended)
 

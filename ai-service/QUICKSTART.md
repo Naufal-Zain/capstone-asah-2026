@@ -166,7 +166,7 @@ Lihat **[README.md](README.md)** untuk:
 - Autentikasi `X-API-Key` untuk endpoint mahal; hanya `/health` dan `/ai/summary/sample` yang publik.
 - Model intent terlatih (TF-IDF + Logistic Regression, 5 kelas, 298 kalimat): accuracy uji 0,9833; CV macro-F1 0,8872.
 - Routing chat: `tanya_produk` → RAG, `tanya_penjualan` → LLM + data, `pemesanan` → arahan Kasir, `keluhan` → tiket pemilik, `lainnya` → ditolak.
-- RAG produksi memakai `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`) + ChromaDB, 54 chunk, ambang `RAG_MIN_SCORE=0.35`.
+- RAG default (lokal/`Dockerfile`) memakai `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`) + ChromaDB, 54 chunk, ambang `RAG_MIN_SCORE=0.35`. Deployment free tier memakai `hashing` (`Dockerfile.render`, ambang 0.20).
 - Model prediksi omzet dari data asli: MAE Rp207.560, MAPE 12,12%, R² 0,5685 + `POST /ai/forecast`.
 - Tiket keluhan `GET/PATCH /ai/keluhan` dengan lock lintas proses.
 - 57 test `pytest` + 17 test Laravel (8 khusus AI), dijalankan manual.
