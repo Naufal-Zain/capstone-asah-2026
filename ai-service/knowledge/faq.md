@@ -3,7 +3,7 @@
 > Untuk kasir dan owner/admin. Bukan panduan untuk pembeli.
 
 ## Menu apa saja yang tercatat di aplikasi?
-Daftar lengkap ada di `menu.md`: enam paket makanan, 12 topping, dan 14 minuman.
+Daftar lengkap ada di `menu.md`: enam paket makanan, 13 topping, dan 17 minuman.
 Halaman Kasir hanya menampilkan menu yang berstatus **Tersedia**.
 
 ## Berapa kisaran harga menu makanan dan minuman?

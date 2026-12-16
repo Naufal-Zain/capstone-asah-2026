@@ -165,7 +165,7 @@
 ## Known Issues
 
 1. **Git repo sebelumnya di C:\Users\Asus** - sudah dipindah ke proyek
-2. **Knowledge base sudah 54 chunk** (`menu`, `manajemen_menu`, `sop_kasir`, `panduan_aplikasi`, `faq`, `insight_bisnis`); selaraskan bila master produk final berubah
+2. ~~**Knowledge base sudah 54 chunk** (`menu`, `manajemen_menu`, `sop_kasir`, `panduan_aplikasi`, `faq`, `insight_bisnis`); selaraskan bila master produk final berubah~~ → selesai 16 Des 2026: master produk (3 kategori/36 item) dan `knowledge/menu.md` sudah disamakan dengan DB `pos_baso_aci`.
 3. **Notebooks belum di .gitignore** - 1.6 MB, pertimbangkan Git LFS
 4. **Tidak ada .gitattributes** - line ending inconsistent (LF vs CRLF)
 
