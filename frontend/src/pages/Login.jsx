@@ -4,14 +4,26 @@ import { Lock, Mail, ArrowRight, ShieldCheck, UserCheck } from 'lucide-react';
 
 export default function Login() {
   const { login } = useAuth();
-  const [email, setEmail] = useState('kasir@basoaci.com');
-  const [password, setPassword] = useState('kasir123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [selectedRole, setSelectedRole] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    
+    // Validasi role jika dipilih
+    if (selectedRole === 'cashier' && email !== 'kasir@basoaci.com') {
+      setError('Gunakan email kasir untuk login sebagai Kasir');
+      return;
+    }
+    if (selectedRole === 'admin' && email !== 'admin@basoaci.com') {
+      setError('Gunakan email admin untuk login sebagai Admin');
+      return;
+    }
+    
     setLoading(true);
     try {
       await login(email, password);
@@ -23,13 +35,7 @@ export default function Login() {
   };
 
   const setDemoAccount = (role) => {
-    if (role === 'admin') {
-      setEmail('admin@basoaci.com');
-      setPassword('admin123');
-    } else {
-      setEmail('kasir@basoaci.com');
-      setPassword('kasir123');
-    }
+    setSelectedRole(role);
     setError('');
   };
 
@@ -87,7 +93,6 @@ export default function Login() {
                   autoCapitalize="none"
                   spellCheck={false}
                   aria-invalid={Boolean(error)}
-                  placeholder="nama@toko.com"
                   className="app-input pl-9"
                 />
               </div>
@@ -109,7 +114,6 @@ export default function Login() {
                   required
                   autoComplete="current-password"
                   aria-invalid={Boolean(error)}
-                  placeholder="Kata sandi"
                   className="app-input pl-9"
                 />
               </div>
@@ -141,9 +145,9 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setDemoAccount('cashier')}
-                aria-pressed={email === 'kasir@basoaci.com'}
+                aria-pressed={selectedRole === 'cashier'}
                 className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
-                  email === 'kasir@basoaci.com'
+                  selectedRole === 'cashier'
                     ? 'border-amber-300 bg-amber-50 text-amber-900'
                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                 }`}
@@ -154,9 +158,9 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setDemoAccount('admin')}
-                aria-pressed={email === 'admin@basoaci.com'}
+                aria-pressed={selectedRole === 'admin'}
                 className={`flex min-h-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors ${
-                  email === 'admin@basoaci.com'
+                  selectedRole === 'admin'
                     ? 'border-amber-300 bg-amber-50 text-amber-900'
                     : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                 }`}

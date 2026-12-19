@@ -91,14 +91,12 @@ composer install
 php artisan key:generate
 php artisan jwt:secret
 
-# Buat database (via phpMyAdmin / MySQL CLI)
-# CREATE DATABASE pos_baso_aci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-# Jalankan migrasi dan seeder (data transaksi dari CSV)
-php artisan migrate:fresh --seed
-
 # Hubungkan symlink storage publik
 php artisan storage:link
+
+# Jika ai gagal berjalan bersihkan cache dan config di backend
+php artisan cache:clear
+php artisan config:clear
 
 # Jalankan server API backend
 php artisan serve --port=8000 --host=0.0.0.0
@@ -150,11 +148,7 @@ Cek service:
 curl http://127.0.0.1:8001/health
 ```
 
-```bash
-# Jika ai gagal berjalan bersihkan cache dan coffig di backend
-php artisan cache:clear
-php artisan config:clear
-```
+
 
 Dokumentasi AI Service: `ai-service/README.md` dan `ai-service/PANDUAN_TESTER.md`.
 Model prediksi (`ai-service/models/*.pkl`) sudah ikut repo; arsitektur RAG +
