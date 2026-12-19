@@ -25,10 +25,10 @@ export default function Login() {
   const setDemoAccount = (role) => {
     if (role === 'admin') {
       setEmail(' ');
-      setPassword(' ');
+      setPassword('');
     } else {
       setEmail(' ');
-      setPassword(' ');
+      setPassword('');
     }
     setError('');
   };
