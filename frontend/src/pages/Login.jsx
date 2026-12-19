@@ -24,11 +24,11 @@ export default function Login() {
 
   const setDemoAccount = (role) => {
     if (role === 'admin') {
-      setEmail('');
-      setPassword('');
+      setEmail('admin@basoaci.com');
+      setPassword('admin123');
     } else {
-      setEmail('');
-      setPassword('');
+      setEmail('kasir@basoaci.com');
+      setPassword('kasir123');
     }
     setError('');
   };
