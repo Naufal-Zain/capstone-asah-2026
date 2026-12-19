@@ -25,10 +25,11 @@ class AiServiceClient
     /**
      * Kirim pertanyaan ke endpoint /ai/chat.
      */
-    public function chat(string $pertanyaan, ?array $data = null, ?array $riwayat = null): array
+    public function chat(string $pertanyaan, ?array $data = null, ?array $riwayat = null, string $peran = 'admin'): array
     {
         return $this->post('/ai/chat', array_filter([
             'pertanyaan' => $pertanyaan,
+            'peran' => $peran,
             'data' => $data,
             'riwayat' => $riwayat,
         ], fn ($value) => $value !== null));

@@ -185,6 +185,13 @@ class ForecastResponse(BaseModel):
 
 class ChatRequest(BaseModel):
     pertanyaan: str = Field(min_length=1, max_length=500)
+    peran: Literal["admin", "kasir"] = Field(
+        default="admin",
+        description=(
+            "Peran pemanggil. Kasir tidak boleh menerima data penjualan maupun "
+            "prediksi; permintaan seperti itu ditolak di server."
+        ),
+    )
     data: Optional[RingkasanData] = Field(
         default=None,
         description="Data penjualan (opsional, dipakai bila pertanyaan menyangkut penjualan)"

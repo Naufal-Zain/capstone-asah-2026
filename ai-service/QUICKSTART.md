@@ -158,27 +158,29 @@ Lihat **[README.md](README.md)** untuk:
 - Konfigurasi RAG + kalibrasi ambang
 - Deployment (Docker, VPS, Cloud)
 - Security & best practices
-- Roadmap pengembangan
+- Batasan dan status proyek
 
 ## Status Proyek
 
-✅ **Siap integrasi (P0 + P1 + P2 + model ML selesai):**
-- Autentikasi `X-API-Key` (endpoint mahal diproteksi)
-- `/ai/chat` tidak lagi 500 (fallback rules)
-- Instalasi Windows tanpa C++ Build Tools
-- Log per request + `X-Request-ID`
-- Validasi silang data penjualan (rata-rata, omzet produk, periode, kanal)
-- Model prediksi omzet dilatih dari data asli (MAPE 12,12%) + `POST /ai/forecast`
-- Asisten terpadu LLM + RAG + model prediksi (`/ai/chat`)
-- 57 test otomatis (`pytest`, dijalankan manual — belum ada CI)
-- `Dockerfile` + `docker-compose` (non-root, healthcheck)
+✅ **Selesai dan siap diuji:**
+- Autentikasi `X-API-Key` untuk endpoint mahal; hanya `/health` dan `/ai/summary/sample` yang publik.
+- Model intent terlatih (TF-IDF + Logistic Regression, 5 kelas, 298 kalimat): accuracy uji 0,9833; CV macro-F1 0,8872.
+- Routing chat: `tanya_produk` → RAG, `tanya_penjualan` → LLM + data, `pemesanan` → arahan Kasir, `keluhan` → tiket pemilik, `lainnya` → ditolak.
+- RAG default (lokal/`Dockerfile`) memakai `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`) + ChromaDB, 54 chunk, ambang `RAG_MIN_SCORE=0.35`. Deployment free tier memakai `hashing` (`Dockerfile.render`, ambang 0.20).
+- Model prediksi omzet dari data asli: MAE Rp207.560, MAPE 12,12%, R² 0,5685 + `POST /ai/forecast`.
+- Tiket keluhan `GET/PATCH /ai/keluhan` dengan lock lintas proses.
+- 58 test `pytest` + 18 test Laravel (9 khusus AI), dijalankan manual.
+- `Dockerfile`, `Dockerfile.render`, dan `docker-compose.yml` (non-root, healthcheck).
+- Deployment online: frontend di Vercel, backend + AI Service di Railway (MySQL Railway).
+- UAT dengan pemilik UMKM (12 Desember 2026): seluruh skenario lulus.
+- Integrasi Laravel + React lengkap: insight, forecast, chat, serta halaman Keluhan khusus admin.
 
-⚠️ **Belum produksi-ready:**
-- UAT dengan pemilik UMKM dan deployment publik belum dilakukan
-- Nama produk master belum disamakan dengan data historis
-- Estimasi stok masih perkiraan dari konversi porsi, belum validasi dapur
+⚠️ **Belum selesai:**
+- CI GitHub Actions belum dikonfigurasi.
+- Model sentimen ulasan pelanggan (Side Quest opsional) belum dibuat karena belum ada dataset berlabel.
+- Estimasi stok masih perkiraan dari konversi porsi, belum divalidasi dapur.
 
-Lihat **Roadmap** di README.md untuk rencana hardening.
+Detail batasan ada di [README.md](README.md#ruang-lingkup-dan-batasan).
 
 ---
 

@@ -1,4 +1,6 @@
-# Lightweight Dockerfile for Render Free Tier (no PyTorch, reads $PORT dynamically)
+# Dockerfile ringan untuk hosting free tier (RAM terbatas): tanpa PyTorch,
+# membaca $PORT. Embedding memakai "hashing" (bukan MiniLM), kualitas retrieval
+# lebih rendah. Untuk RAG semantik penuh gunakan Dockerfile + sentence-transformers.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

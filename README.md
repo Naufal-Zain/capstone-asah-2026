@@ -1,67 +1,89 @@
 # Aplikasi Kasir Baso Aci & Minuman Es (POS Mobile-First)
 
-Aplikasi kasir (Point of Sale) dan pencatatan penjualan modern khusus kedai baso aci dan minuman es. Dirancang khusus dengan pengalaman pengguna mobile-first (optimal di layar HP mulai dari 360px), alur kasir cepat, pencatatan transaksi atomic, validasi ganda, dan ekspor laporan penjualan ke file Excel `.xlsx` nyata.
+Aplikasi kasir (Point of Sale) dan pencatatan penjualan modern khusus kedai baso aci dan minuman es. Dirancang mobile-first (optimal di layar HP mulai 360px), dengan alur kasir cepat, pencatatan transaksi atomic, validasi ganda, ekspor laporan Excel `.xlsx`, serta asisten AI internal untuk admin dan kasir.
 
 ---
 
 ## 🛠️ Arsitektur Teknologi
 
 - **Frontend**: React 19 + Vite 8 + JavaScript
-- **Styling**: Tailwind CSS v4 (Mobile-First responsive viewport 360px hingga Desktop)
+- **Styling**: Tailwind CSS v4 (Mobile-First, 360px hingga desktop)
 - **Icons**: Lucide React
 - **Backend**: Laravel REST API + PHP 8.3
-- **Autentikasi**: Laravel Sanctum (Bearer Token)
-- **Database**: MySQL 8.4 (InnoDB, Foreign Key, Database Transaction)
+- **Autentikasi**: JWT Bearer Token (`php-open-source-saver/jwt-auth`, guard `api`)
+- **Database**: MySQL 8.x / MariaDB 10.x (InnoDB, foreign key, database transaction)
 - **Ekspor Excel**: Laravel Excel (`maatwebsite/excel` v4 + `phpoffice/phpspreadsheet`)
-- **AI Service**: FastAPI (Python 3.12) + Groq LLM + RAG (ChromaDB) + model prediksi omzet (scikit-learn)
-- **Zona Waktu**: `Asia/Jakarta` (WIB) & Format Mata Uang Rupiah (`IDR`)
+- **AI Service**: FastAPI (Python 3.12) + Groq LLM + RAG ChromaDB + model scikit-learn
+  - Embedding RAG: `sentence-transformers` (`paraphrase-multilingual-MiniLM-L12-v2`, 54 chunk); deployment free tier memakai `hashing`
+  - Model omzet: Linear Regression (MAE Rp207.560, MAPE 12,12%, R² 0,5685)
+  - Model intent: TF-IDF + Logistic Regression, 5 kelas, dataset 298 kalimat (238 latih / 60 uji)
+- **Zona Waktu**: `Asia/Jakarta` (WIB) & format mata uang Rupiah (`IDR`)
 
 ---
 
-## 📱 Fitur Utama (MVP)
+## 📱 Fitur Utama
 
 1. **Autentikasi & Role Multi-User**:
-   - **Kasir**: Akses Kasir/POS, Keranjang, Konfirmasi Tunai/QRIS, Cetak Struk Digital, Riwayat Transaksi, dan Toggle Ketersediaan Menu.
-   - **Admin / Owner**: Akses penuh termasuk Dashboard Omzet, Laporan Penjualan (Harian/Mingguan/Bulanan), Download Excel `.xlsx`, Manajemen Menu & Kategori, serta Pengaturan Toko.
+   - **Kasir**: POS/Kasir, keranjang, konfirmasi tunai/QRIS, cetak struk, riwayat transaksi, toggle ketersediaan menu, dan pelaporan kendala lewat chat.
+   - **Admin / Owner**: akses penuh ke dashboard, laporan (harian/mingguan/bulanan), unduh Excel, manajemen menu & kategori, pengaturan toko, insight AI, prediksi omzet, serta tiket keluhan kasir.
 2. **Dashboard Penjualan**:
-   - Total omzet hari ini (hanya transaksi lunas).
-   - Jumlah transaksi lunas.
-   - Rekap omzet Tunai vs QRIS Statis.
-   - Peringkat 5 Menu Terlaris & riwayat transaksi terkini.
+   - Omzet hari ini (hanya transaksi lunas), jumlah transaksi lunas, dan rekap Tunai vs QRIS.
+   - Peringkat 5 menu terlaris dan riwayat transaksi terkini.
+   - Kartu **Insight AI** (admin): ringkasan naratif penjualan + prediksi 7 hari.
+   - Kartu **Keluhan kasir** (admin): jumlah tiket baru dan tiket terbaru.
 3. **Kasir Mobile-First (POS)**:
-   - Pencarian menu instan & filter kategori berbasis horizontal chips.
-   - Menu habis otomatis berlabel "Habis" dan terkunci sehingga tidak bisa dipesan.
-   - Keranjang belanja melayang (floating sheet) dengan stepper kuantitas (+/-) dan catatan khusus per item (misal: "Level 3 pedas", "Es sedikit").
-   - Catatan pesanan keseluruhan (misal: "Meja 4 / Bungkus").
+   - Pencarian menu instan, filter kategori berbasis chips, dan foto menu.
+   - Menu habis otomatis berlabel "Habis" dan tidak bisa dipesan.
+   - Keranjang melayang dengan stepper kuantitas dan catatan per item.
+   - Catatan pesanan keseluruhan (mis. "Meja 4 / Bungkus").
    - Penghitungan subtotal dan total otomatis.
 4. **Metode Pembayaran**:
-   - **Tunai (Cash)**: Tombol nominal cepat ("Uang Pas", Rp 20.000, 50.000, 100.000, dll.), validasi uang diterima tidak boleh kurang, dan hitung kembalian instan.
-   - **QRIS Statis (Manual)**: Tampilan QRIS statis toko dan instruksi verifikasi manual di aplikasi perbankan/e-wallet kasir sebelum konfirmasi.
-   - Transaksi diproses dalam **Database Transaction** atomic dengan nomor invoice unik terurut: `TR-YYYYMMDD-XXXX`.
-   - Snapshot harga dan nama menu disimpan pada `transaction_items` agar histori tidak berubah bila menu di kemudian hari diedit harganya.
+   - **Tunai**: nominal cepat ("Uang Pas", Rp20.000, Rp50.000, Rp100.000), validasi uang diterima, hitung kembalian instan.
+   - **QRIS Statis (Manual)**: tampilan QRIS toko dan verifikasi manual sebelum konfirmasi.
+   - Transaksi diproses dalam **database transaction** dengan nomor invoice `TR-YYYYMMDD-XXXX`.
+   - Snapshot harga dan nama menu disimpan di `transaction_items` agar histori tidak berubah saat menu diedit.
 5. **Struk Digital & Cetak**:
-   - Nota digital otomatis muncul setelah pembayaran sukses dengan format siap cetak printer thermal (`window.print()`).
+   - Nota digital otomatis setelah pembayaran, siap cetak thermal (`window.print()`).
 6. **Riwayat & Pembatalan Transaksi**:
    - Filter invoice, rentang tanggal, status, dan metode bayar.
-   - Pembatalan transaksi wajib mencantumkan alasan, menyimpan jejak audit (`cancelled_at`, `cancelled_by`), dan otomatis **dikeluarkan dari omzet**.
+   - Pembatalan wajib beralasan, menyimpan audit (`cancelled_at`, `cancelled_by`), dan otomatis dikeluarkan dari omzet.
 7. **Laporan & Ekspor Excel (.xlsx)**:
-   - Periode: Hari Ini, Minggu Ini, Bulan Ini, dan Rentang Tanggal Kustom.
-   - Ekspor file Excel nyata dengan 2 sheet:
-     - **Sheet 1**: _Rekap Penjualan_ (Omzet lunas, rekap tunai, rekap QRIS, Top 5 menu terlaris).
-     - **Sheet 2**: _Detail Transaksi_ (Nomor invoice, tanggal & jam, kasir, status, rincian menu x kuantitas @ harga, total tagihan, nominal tunai & kembalian).
-8. **Pengaturan Toko**:
-   - Kustomisasi nama kedai, alamat, nomor telepon/WA, dan pesan footer struk belanja.
+   - Periode: Hari Ini, Minggu Ini, Bulan Ini, dan rentang kustom.
+   - Sheet 1 _Rekap Penjualan_; Sheet 2 _Detail Transaksi_.
+   - Kartu **Prediksi Omzet** (admin): proyeksi 1–30 hari dari model terlatih.
+8. **Manajemen Menu**:
+   - CRUD menu & kategori (admin), upload foto menu, dan toggle ketersediaan untuk kasir.
+9. **Asisten AI Internal** (lihat `IMPLEMENTASI_AI.md`):
+   - **Chat** untuk admin dan kasir, dengan routing 5 intent:
+     `tanya_produk` → RAG, `tanya_penjualan` → LLM + data, `pemesanan` → arahan Kasir, `keluhan` → tiket pemilik, `lainnya` → ditolak.
+   - **RAG** menjawab pertanyaan pengelolaan menu, SOP, dan panduan aplikasi dari 54 chunk knowledge internal.
+   - **Tiket keluhan** `KEL-YYYYMMDD-XXXX` untuk kendala transaksi/aplikasi, dikelola admin di tab **Keluhan** (filter Baru/Selesai/Semua).
+   - Penolakan pertanyaan di luar konteks (uji 12/12 OOD ditolak) dan fallback template saat LLM mati/kuota habis.
+10. **Pengaturan Toko**:
+    - Nama kedai, alamat, telepon/WA, dan pesan footer struk.
 
 ---
 
 ## 🔑 Akun Default untuk Pengujian
 
-| Role              | Email               | Password   | Hak Akses                                                                                      |
-| ----------------- | ------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| **Admin (Owner)** | `admin@basoaci.com` | `admin123` | Akses Penuh (Dashboard, Kasir, Transaksi, Laporan, Excel, CRUD Menu & Kategori, Pengaturan)    |
-| **Kasir**         | `kasir@basoaci.com` | `kasir123` | Operasional Kasir (POS, Checkout Tunai/QRIS, Cetak Struk, Riwayat Transaksi, Toggle Stok Menu) |
+| Role | Email | Password | Hak Akses |
+| --- | --- | --- | --- |
+| **Admin (Owner)** | `admin@basoaci.com` | `admin123` | Penuh: dashboard, kasir, transaksi, laporan, Excel, CRUD menu & kategori, pengaturan, insight/prediksi AI, dan tiket keluhan |
+| **Kasir** | `kasir@basoaci.com` | `kasir123` | POS, checkout tunai/QRIS, cetak struk, riwayat, toggle stok menu, chat menu/SOP/panduan, dan pelaporan kendala |
 
-> Catatan: Pada halaman login kasir, tersedia tombol switcher 1-klik untuk berganti antara akun Kasir dan Admin dengan cepat.
+> Pada halaman login tersedia tombol switcher 1-klik untuk berganti akun Kasir/Admin.
+
+---
+
+## 📂 Struktur Proyek
+
+```
+capstone-asah-2026/
+├── backend/        # Laravel REST API (auth JWT, POS, laporan, proxy AI)
+├── frontend/       # React + Vite (kasir, dashboard, laporan, keluhan, widget AI)
+├── ai-service/     # FastAPI (LLM + RAG + model omzet & intent)
+└── README.md
+```
 
 ---
 
@@ -69,10 +91,11 @@ Aplikasi kasir (Point of Sale) dan pencatatan penjualan modern khusus kedai baso
 
 ### Prasyarat
 
-- PHP >= 8.2 (dengan ekstensi `pdo_mysql`, `zip`, `gd`, `openssl`, `mbstring`)
+- PHP >= 8.3 (ekstensi `pdo_mysql`, `zip`, `gd`, `openssl`, `mbstring`)
 - Composer >= 2.0
-- MySQL / MariaDB (sudah berjalan pada port 3306)
+- MySQL 8.x / MariaDB 10.x berjalan di port `3306`
 - Node.js >= 18 & npm
+- Python 3.12 (untuk AI Service)
 
 ### 1. Menjalankan Backend (Laravel)
 
@@ -91,7 +114,13 @@ composer install
 php artisan key:generate
 php artisan jwt:secret
 
-# Hubungkan symlink storage publik
+# Buat database (via phpMyAdmin / MySQL CLI)
+# CREATE DATABASE pos_baso_aci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+# Jalankan migrasi dan seeder
+php artisan migrate:fresh --seed
+
+# Hubungkan symlink storage publik (foto menu)
 php artisan storage:link
 
 # Jika ai gagal berjalan bersihkan cache dan config di backend
@@ -102,39 +131,35 @@ php artisan config:clear
 php artisan serve --port=8000 --host=0.0.0.0
 ```
 
-API backend akan aktif pada `http://localhost:8000/api`.
+API backend aktif di `http://localhost:8000/api`.
 
-> **Catatan**: Data transaksi awal (25 transaksi + 30 item) di-import otomatis dari CSV di `backend/database/data/` saat seeder dijalankan.
+> **Catatan data:** seeder membaca 4 CSV di `backend/database/data/` (v1 + v2) dan mengimpor **6.647 transaksi / 9.937 item** (1 Apr–5 Des 2026). Dataset ini sintetis dan disiapkan tim Data Science.
 
 ### 2. Menjalankan Frontend (React + Vite)
 
 ```bash
 cd frontend
 
-# Pasang dependensi jika baru di-clone
 npm install
-
-# Jalankan development server
 npm run dev -- --host 0.0.0.0 --port 5173
 ```
 
-Aplikasi kasir siap dibuka di browser desktop atau HP (melalui IP WiFi yang sama) pada `http://localhost:5173`.
+Buka `http://localhost:5173` (bisa juga dari HP di WiFi yang sama).
 
 ### 3. Menjalankan AI Service (FastAPI)
 
-AI Service berada di folder `ai-service/` dan berjalan di port **8001** karena
-Laravel memakai port 8000.
+AI Service berjalan di port **8001** karena Laravel memakai port 8000.
 
 ```bash
 cd ai-service
 
-# Sekali saja: buat virtual environment & install dependensi
+# Sekali saja: virtual environment & dependensi
 python -m venv .venv
 .venv\Scripts\activate        # Windows
 # source .venv/bin/activate   # macOS/Linux
 pip install -r requirements.txt
 
-# Konfigurasi (isi GROQ_API_KEY & AI_SERVICE_KEY)
+# Konfigurasi: isi GROQ_API_KEY dan AI_SERVICE_KEY
 copy .env.example .env         # Windows
 # cp .env.example .env         # macOS/Linux
 
@@ -148,48 +173,109 @@ Cek service:
 curl http://127.0.0.1:8001/health
 ```
 
+Model omzet (`models/model_prediksi_omzet_harian.pkl`) dan model intent
+(`models/intent_classifier.pkl`) sudah ikut repo, jadi prediksi dan klasifikasi
+intent langsung berjalan. Indeks RAG dibangun otomatis saat query pertama
+(embedding `sentence-transformers`, 54 chunk, ambang `RAG_MIN_SCORE=0.35`).
+Deployment free tier memakai embedding `hashing` dengan ambang `0.20`.
 
-
-Dokumentasi AI Service: `ai-service/README.md` dan `ai-service/PANDUAN_TESTER.md`.
-Model prediksi (`ai-service/models/*.pkl`) sudah ikut repo; arsitektur RAG +
-prediksi dijelaskan di sana.
-
-Untuk menghubungkan Laravel ke AI Service, isi `backend/.env`:
+Hubungkan Laravel ke AI Service lewat `backend/.env`:
 
 ```env
 AI_SERVICE_URL=http://127.0.0.1:8001
 AI_SERVICE_KEY=<sama dengan AI_SERVICE_KEY di ai-service/.env>
+# AI_SERVICE_TIMEOUT=30   # opsional, default 30 detik
 ```
+
+Jika route/config Laravel berubah:
+
+```bash
+php artisan cache:clear
+php artisan config:clear
+```
+
+Dokumentasi AI Service: `ai-service/README.md`, `ai-service/QUICKSTART.md`,
+dan `ai-service/PANDUAN_TESTER.md`.
 
 ---
 
-## 🌐 Panduan Deployment Online
+## 🧪 Pengujian
 
-Untuk membawa aplikasi ini online:
+```bash
+# AI Service — 58 test
+cd ai-service
+.venv\Scripts\python.exe -m pytest -q
 
-### Opsi A: VPS (Ubuntu 22.04 / 24.04 dengan Nginx + MySQL + Node)
+# Backend — 18 test / 135 assertion (phpunit.xml memakai SQLite in-memory)
+cd backend
+php -d extension=pdo_sqlite -d extension=sqlite3 vendor\bin\phpunit
 
-1. **Database**: Buat database MySQL di server:
-   ```sql
-   CREATE DATABASE pos_baso_aci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-2. **Backend**:
-   - Clone repo ke `/var/www/pos-baso-aci/backend`.
-   - Jalankan `composer install --no-dev --optimize-autoloader`.
-   - Setup `.env` dengan kredensial database server, `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://api.namadomain.com`.
-   - Jalankan `php artisan key:generate`, `php artisan migrate:fresh --seed`, `php artisan storage:link`.
-   - Arahkan Nginx root ke `/var/www/pos-baso-aci/backend/public`.
-3. **Frontend**:
-   - Di folder `frontend`, atur environment variable `VITE_API_URL=https://api.namadomain.com/api`.
-   - Jalankan `npm run build`.
-   - Salin isi folder `dist/` ke direktori web server (misal `/var/www/pos-baso-aci/frontend/dist`).
-   - Konfigurasi Nginx untuk React SPA (`try_files $uri $uri/ /index.html;`).
-4. **SSL / HTTPS**:
-   - Pasang sertifikat Let's Encrypt gratis menggunakan `certbot --nginx`.
+# Frontend — lint + build produksi
+cd frontend
+npm run lint
+npm run build
+```
 
-### Opsi B: Cloud Hosting Terpisah (Frontend di Vercel / Netlify + Backend di Railway / Render / Fly.io)
+Feature test AI di backend memakai `Http::fake`, sehingga tidak membutuhkan
+Groq atau AI Service yang hidup. Pengujian dilakukan manual; CI belum dikonfigurasi.
 
-1. **Database**: Gunakan managed MySQL seperti Railway MySQL, TiDB Serverless, atau Aiven.
-2. **Backend**: Deploy folder `backend/` ke Railway / Render Web Service dengan build command `composer install && php artisan migrate --force`.
-3. **Frontend**: Deploy folder `frontend/` ke Vercel dengan environment variable:
-   `VITE_API_URL=https://url-backend-kamu.up.railway.app/api`.
+---
+
+## 🌐 Deployment
+
+Aplikasi sudah di-deploy online dengan pembagian platform:
+
+| Komponen | Platform | Artefak |
+|---|---|---|
+| Frontend (React + Vite) | Vercel | build `npm run build` dari folder `frontend/` |
+| Backend (Laravel) | Railway | `backend/Dockerfile` + `backend/docker-entrypoint.sh` |
+| AI Service (FastAPI) | Railway | `ai-service/Dockerfile.render` — embedding `hashing` (free tier) |
+| Database | MySQL (Railway) | `php artisan migrate --force` |
+
+> **Embedding di deployment:** karena hosting free tier (RAM terbatas), AI Service
+> dibangun dari `Dockerfile.render` tanpa PyTorch sehingga RAG memakai backend
+> `hashing`, bukan MiniLM. Default lokal/produksi penuh tetap
+> `sentence-transformers` MiniLM lewat `Dockerfile`. Untuk backend `hashing`,
+> `RAG_MIN_SCORE` harus `0.20` — nilai `0.35` dikalibrasi untuk MiniLM.
+
+### Environment variable produksi
+
+**Backend (Railway)**
+- `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, `APP_URL`
+- `JWT_SECRET` (dari `php artisan jwt:secret`)
+- Kredensial MySQL Railway
+- `AI_SERVICE_URL` → alamat AI Service di Railway (private networking)
+- `AI_SERVICE_KEY` → harus sama dengan nilai di AI Service
+- `RUN_MIGRATIONS=true` bila ingin migrasi otomatis saat container start
+
+**AI Service (Railway)**
+- `GROQ_API_KEY`, `AI_SERVICE_KEY`
+- `CORS_ORIGINS` → domain frontend Vercel
+- `EMBEDDING_BACKEND=hashing` (bawaan `Dockerfile.render`) dan `RAG_MIN_SCORE=0.20`
+- Port mengikuti `$PORT` dari Railway; service hanya dipanggil backend
+
+**Frontend (Vercel)**
+- `VITE_API_URL` → `https://<domain-backend>/api`, lalu redeploy
+
+### Deploy ulang
+
+- Integrasi GitHub aktif: push ke `main` memicu build Vercel dan Railway.
+- Tanpa integrasi: jalankan redeploy manual dari dashboard masing-masing.
+- Basis pengetahuan RAG ada di `ai-service/knowledge/`; panggil `POST /ai/rag/reindex` setelah dokumen berubah.
+
+> UAT dengan pemilik UMKM: **12 Desember 2026**, seluruh skenario lulus.
+
+### Alternatif VPS
+
+Kalau tidak memakai Railway/Vercel: backend di `/var/www/pos-baso-aci/backend` dengan Nginx root ke `backend/public`, AI Service lewat systemd (`uvicorn app.main:app --host 127.0.0.1 --port 8001`), frontend hasil `npm run build` disajikan Nginx dengan `try_files $uri $uri/ /index.html;`, lalu SSL Let's Encrypt.
+
+---
+
+## 📚 Dokumentasi Tambahan
+
+- `IMPLEMENTASI_AI.md` — pemetaan fitur AI di backend Laravel & frontend React
+- `ai-service/README.md` — arsitektur, dataset, model, RAG, intent, endpoint, deployment
+- `ai-service/integrasi.md` — kontrak API dan checklist integrasi
+- `ai-service/PANDUAN_TESTER.md` — daftar pertanyaan & skenario uji per role
+- `ai-service/DEVNOTES.md` — catatan pengembangan dan hasil pengujian
+- `CHANGELOG_AI_ASSISTANT.md` — riwayat perubahan fitur AI

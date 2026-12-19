@@ -206,6 +206,9 @@ export default function PosCashier() {
     switch (slug) {
       case 'baso-aci':
         return <Soup {...iconProps} />;
+      // Database memakai slug `minuman`; `minuman-es` dipertahankan agar
+      // kategori lama (bila masih ada di instalasi lain) tetap dapat ikon.
+      case 'minuman':
       case 'minuman-es':
         return <GlassWater {...iconProps} />;
       case 'topping-ekstra':
