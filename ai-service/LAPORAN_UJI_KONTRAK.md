@@ -103,9 +103,13 @@ angka.
 |---|---|---|---|
 | 1 | DB `pos_baso_aci` belum ada; `bacitul_db` korup | Backend Laravel tidak bisa jalan | Sudah dibuat + `migrate --seed`. `bacitul_db` boleh dihapus |
 | 2 | `prediksi_7_hari` & `estimasi_stok_7_hari` kosong | Ringkasan menyebut "prediksi belum tersedia" | Sambungkan output model/forecast Laravel ke builder payload |
-| 3 | Nama produk di tabel `products` ("Baso Aci Komplit Juara") berbeda dengan `transaction_items.nama_produk` ("Paket 15K".."Paket 27K") | Laporan "produk terlaris" bisa bercampur dua penamaan setelah POS baru dipakai | Samakan master produk dengan data historis (atau mapping), sebelum go-live |
+| 3 | Nama produk di tabel `products` ("Baso Aci Komplit Juara") berbeda dengan `transaction_items.nama_produk` ("Paket 15K".."Paket 27K") | Laporan "produk terlaris" bisa bercampur dua penamaan setelah POS baru dipakai | **Selesai 16 Des 2026** — `DatabaseSeeder` disamakan dengan DB `pos_baso_aci`: 3 kategori, 36 produk (Paket 15K–27K), harga/kode/foto mengikuti baris asli |
 | 4 | `AI_SERVICE_KEY` kosong saat uji | Auth mati (mode dev) | Isi key di `.env` AI Service + Laravel |
-| 5 | Knowledge base hanya mengenal nama paket, bukan nama produk master baru | Pertanyaan tentang nama produk master dijawab "belum tersedia" | Perbarui `knowledge/menu.md` setelah master produk disamakan |
+| 5 | Knowledge base hanya mengenal nama paket, bukan nama produk master baru | Pertanyaan tentang nama produk master dijawab "belum tersedia" | **Selesai 16 Des 2026** — `knowledge/menu.md` dan `faq.md` disamakan dengan master produk: 13 topping (termasuk Turing) dan 17 minuman, harga Tetelan dikoreksi |
+
+> Catatan 16 Des 2026: indeks RAG tidak rebuild otomatis saat isi knowledge berubah.
+> Setelah deploy, bangun ulang indeks (`python scripts/build_index.py`) agar menu
+> terbaru ikut terindeks.
 
 ---
 

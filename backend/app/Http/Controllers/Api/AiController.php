@@ -35,9 +35,10 @@ class AiController extends Controller
         // Kasir hanya boleh bertanya menu/SOP; data penjualan tidak dikirim.
         $data = $isAdmin ? $this->summaryBuilder->build($start, $end) : null;
         $riwayat = $isAdmin ? $this->summaryBuilder->dailyHistory(14) : null;
+        $peran = $isAdmin ? 'admin' : 'kasir';
 
         try {
-            $result = $this->ai->chat($validated['pertanyaan'], $data, $riwayat);
+            $result = $this->ai->chat($validated['pertanyaan'], $data, $riwayat, $peran);
         } catch (RuntimeException $e) {
             Log::warning('AI chat gagal', ['error' => $e->getMessage(), 'user_id' => $user?->id]);
 
@@ -51,7 +52,40 @@ class AiController extends Controller
             ]);
         }
 
+        // Pertahanan berlapis: AI Service sudah menolak, tetapi backend tetap
+        // tidak boleh meneruskan angka penjualan/prediksi ke akun kasir.
+        if (! $isAdmin) {
+            $result = $this->batasiChatKasir($result);
+        }
+
         return response()->json($result);
+    }
+
+    /**
+     * Buang jawaban penjualan/prediksi untuk akun kasir, walau AI Service
+     * (versi lama atau salah konfigurasi) mengembalikannya.
+     */
+    private function batasiChatKasir(array $result): array
+    {
+        $bocor = ($result['intent'] ?? null) === 'tanya_penjualan'
+            || ! empty($result['forecast']);
+
+        if (! $bocor) {
+            $result['forecast'] = null;
+
+            return $result;
+        }
+
+        return [
+            'jawaban' => 'Data penjualan dan prediksi hanya bisa diakses pemilik usaha. '
+                .'Untuk panduan input transaksi, menu, atau kendala aplikasi, silakan tanyakan di sini.',
+            'intent' => 'tanya_penjualan',
+            'confidence' => $result['confidence'] ?? 0.0,
+            'sumber' => 'ditolak',
+            'catatan' => 'dibatasi oleh peran kasir',
+            'forecast' => null,
+            'tiket' => null,
+        ];
     }
 
     public function summary(Request $request): JsonResponse

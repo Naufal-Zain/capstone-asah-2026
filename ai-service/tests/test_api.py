@@ -233,6 +233,35 @@ def test_chat_penjualan_dengan_data(client, sample_payload, monkeypatch):
     assert r.json()["sumber"] == "llm"
 
 
+def test_chat_kasir_tidak_mendapat_prediksi(client, monkeypatch):
+    """Kasir tidak boleh menerima data penjualan/prediksi dari /ai/chat."""
+    from app import assistant, main
+
+    monkeypatch.setattr(
+        main,
+        "classify_intent",
+        lambda q: {"intent": "tanya_penjualan", "confidence": 0.95},
+    )
+
+    def _tolak_jawab(*args, **kwargs):
+        raise AssertionError("kasir tidak boleh masuk ke asisten penjualan")
+
+    monkeypatch.setattr(assistant, "jawab", _tolak_jawab)
+
+    r = client.post(
+        "/ai/chat",
+        json={"pertanyaan": "prediksi omzet 7 hari", "peran": "kasir"},
+        headers=KEY,
+    )
+
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["sumber"] == "ditolak"
+    assert body["forecast"] is None
+    assert "pemilik usaha" in body["jawaban"]
+    assert "dibatasi oleh peran kasir" in (body["catatan"] or "")
+
+
 # ── Model intent terlatih + tiket keluhan ───────────────────────────────────
 
 

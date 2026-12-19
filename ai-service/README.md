@@ -28,7 +28,6 @@
 - [Deployment](#-deployment)
 - [Pengembangan](#-pengembangan)
 - [Troubleshooting](#-troubleshooting)
-- [Roadmap](#-roadmap)
 - [Lisensi](#-lisensi)
 
 ---
@@ -912,10 +911,16 @@ Content-Type: application/json
 
 {
   "pertanyaan": "Prediksi omzet 7 hari ke depan dan menu apa yang perlu distok?",
+  "peran": "admin",
   "data": { /* opsional */ },
   "riwayat": [ /* opsional, 7 hari terakhir untuk lag terbaru */ ]
 }
 ```
+
+`peran` diisi backend (`admin`/`kasir`). Bila `peran=kasir`, pertanyaan
+`tanya_penjualan` (termasuk prediksi) ditolak dengan `sumber: "ditolak"` dan
+`forecast: null` — angka penjualan tidak pernah dikirim ke kasir. Laravel
+menyaring ulang respons sebagai pertahanan berlapis.
 
 Endpoint tunggal untuk widget chat. Pertanyaan **`tanya_penjualan`** yang menyebut
 prediksi/ramalan/stok otomatis memakai **asisten terpadu** (`app/assistant.py`):
@@ -1216,7 +1221,7 @@ Hasil pengujian terbaru (12/12 ditolak) ada di bagian
 - **Rate limit per proses** — bila dijalankan dengan `--workers 4`, batas efektif menjadi 4×. Gunakan rate limit di sisi Laravel/API gateway untuk produksi.
 - **Validasi pemanggil** — service percaya payload dari klien yang punya API key. Angka penjualan tetap harus dihitung Laravel, bukan dikirim dari browser.
 - **Logging** — sudah ada log per request (`X-Request-ID`) dan log kegagalan LLM, tetapi belum ada metrics/dashboard.
-- **Test & CI** — 57 test `pytest` lulus (Python 3.12, dijalankan lokal). Workflow CI GitHub Actions **belum dikonfigurasi**, jadi pengujian masih manual.
+- **Test & CI** — 58 test `pytest` lulus (Python 3.12, dijalankan lokal). Workflow CI GitHub Actions **belum dikonfigurasi**, jadi pengujian masih manual.
 
 **Rekomendasi produksi:**
 1. Isi `AI_SERVICE_KEY` dan kirim header `X-API-Key` dari Laravel
@@ -1282,6 +1287,12 @@ python -m scripts.test_ood
 ---
 
 ## 🐳 Deployment
+
+> **Status:** AI Service dan backend Laravel berjalan di Railway, frontend di Vercel.
+> AI Service memakai `Dockerfile.render` karena hosting free tier: embedding RAG
+> berjalan dengan backend `hashing` (tanpa PyTorch, `RAG_MIN_SCORE=0.20`), bukan
+> MiniLM. Default lokal/produksi penuh tetap `sentence-transformers` lewat `Dockerfile`.
+> Backend memanggil AI Service lewat private networking dan `AI_SERVICE_KEY` wajib aktif.
 
 ### Docker (Recommended)
 
@@ -1603,42 +1614,6 @@ python -m scripts.build_index
 1. Jalankan `notebooks/rag_eksperimen.ipynb`
 2. Lihat distribusi skor pertanyaan in-domain vs OOD
 3. Naikkan `RAG_MIN_SCORE` di `.env` (trade-off: lebih ketat = lebih banyak false negative)
-
----
-
-## 🗺️ Roadmap
-
-### ✅ Minggu 1 (Prototipe)
-- [x] Endpoint ringkasan + tanya jawab data penjualan
-- [x] RAG basis pengetahuan lokal
-- [x] Fallback template tanpa LLM
-- [x] Rate limiting + cache
-- [x] Notebook CRISP-DM + kalibrasi RAG
-
-### 🔄 Minggu 2-4 (Hardening)
-- [x] Autentikasi API key (`X-API-Key`)
-- [x] Logging per request + `X-Request-ID` untuk tracing
-- [x] Pytest + mock Groq (57 test)
-- [x] Pin dependencies + reproducible build
-- [x] Dockerfile + docker-compose + healthcheck (non-root)
-- [ ] CI GitHub Actions (pytest + docker build) — belum dikonfigurasi
-- [x] Validasi silang `RingkasanData`
-- [x] `/health` detail: signature embedding, status auth
-
-### 📅 Fase 2 (Integrasi Produksi)
-- [x] Endpoint inferensi `.pkl`: `POST /ai/forecast` (model notebook, MAPE 12,12%)
-- [ ] Webhook untuk reindex otomatis saat knowledge base update
-- [ ] Dashboard observability (Grafana/Prometheus)
-- [ ] Alert Telegram/email saat MAPE model >20% atau LLM sering gagal
-- [ ] A/B testing prompt variants
-- [ ] Dukungan multi-bahasa (Inggris + Indonesia)
-
-### 🚀 Fase 3 (Fitur Lanjutan)
-- [ ] Market basket analysis (rekomendasi bundling berbasis data)
-- [ ] Segmentasi pelanggan (RFM)
-- [ ] Fine-tuning LLM lokal (Llama 3.1 8B) untuk mengurangi ketergantungan Groq
-- [ ] Streaming response (`EventSource` / SSE)
-- [ ] Multi-tenancy (satu service untuk banyak UMKM)
 
 ---
 
